@@ -1,0 +1,360 @@
+/* shared/neon1.css - neon1 design shared by neon1.tech and 1NEON: fonts, brand tokens, the rain
+ * layers, glass panes, and the rain controls. Pages add their own layout on top. */
+
+/* Fonts: self-hosted, SIL OFL (see /fonts) */
+/* Figtree for reading and interface text, JetBrains Mono for the wordmark, labels, and code. Inter's file stays in
+   /fonts for pages that still preload it */
+@font-face { font-family: "Figtree"; src: url(/fonts/figtree-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url(/fonts/figtree-latin-wght-italic.woff2) format("woff2"); font-weight: 300 900; font-style: italic; font-display: swap; }
+/* While Figtree loads, Arial scaled to Figtree's widths and line metrics stands in, so text keeps its lines when Figtree arrives
+   (no reflow, no line that wraps and then unwraps). Arial has two weights, each scaled to Figtree's at the weights it stands in for */
+@font-face { font-family: "Figtree Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 300 549; size-adjust: 101.5%; ascent-override: 93.6%; descent-override: 24.6%; line-gap-override: 0%; }
+@font-face { font-family: "Figtree Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 550 900; size-adjust: 95.8%; ascent-override: 99.2%; descent-override: 26.1%; line-gap-override: 0%; }
+@font-face { font-family: "JetBrains Mono"; src: url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+
+/* Brand tokens: the Matrix code palette (dark layer), brand greens, and the type */
+:root {
+  /* Weights shared by every look: the links in the landing's row that leave the page are the stronger */
+  --weight-link: 500;
+  --weight-link-strong: 700;
+  --void: #0D0208;
+  --deep: #003B00;
+  --mid: #008F11;
+  --glow: #00E676;
+  --neon: #6CFFA8;    /* the one dark-mode neon: wordmark, mark, and buttons (cooler, less lime) */
+  --brand: #035704;
+  --mark: #327641;
+  --paper: #F2F4F2;   /* very light grey: the professional surface */
+  --ink: #12241A;
+  /* The same colors as channel triples, so a rule can take an alpha (rgb(var(--neon-rgb) / .4)) without writing the color again */
+  --neon-rgb: 108 255 168; --void-rgb: 13 2 8; --glow-rgb: 0 230 118; --ink-shadow-rgb: 18 36 26; /* ink as a shadow stays dark in both looks, unlike --ink-rgb */
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Figtree", "Figtree Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --glass-r: 8px;
+  /* Matrix (dark theme) text levels, derived in OKLCH from the landing green's hue (151, chroma <= .01). APCA targets 97 / 91 / 77 / 62
+     on #0F0A0D and #1A1412. 1NEON reads the same names */
+  --m-ink: #EDF1ED; --m-ink-soft: #E3E7E4; --m-muted: #CBD1CC; --m-faint: #B1B8B2;
+}
+
+/* Design tokens, the parent of every neon1 surface (neon1.tech, the Knowledge Center, the blog, 1NEON): one type scale and one
+   spacing scale. A component names a step and never writes its own size; a size written as a number is a rare exception with a
+   comment saying why (scripts/scale.test.cjs fails on one that has none). Sizes are rem, so a person's own text-size setting scales
+   everything; the px beside each is at the default 16px root.
+   Type: captions and meta 12, labels and buttons 13, interface text 14, compact body and card titles 15, reading text 16, lead 18,
+   then headings. Helper, caption, and meta text never exceed 13, and a title is never below 15.
+   Spacing: 2 4 8 12 16 24 32 48 on a 4px grid. Page-level fluid sizes (the hero's clamp()) are the only sizes outside the scale */
+:root {
+  --fs-xs: .75rem;      /* 12  captions, meta, badges, mono labels */
+  --fs-sm: .8125rem;    /* 13  buttons, field labels, helper text */
+  --fs-ui: .875rem;     /* 14  menu rows, table rows, secondary body */
+  --fs-md: .9375rem;    /* 15  compact body, inputs, card and section titles */
+  --fs-base: 1rem;      /* 16  reading text */
+  --fs-lg: 1.125rem;    /* 18  lead paragraphs */
+  --fs-xl: 1.25rem;     /* 20  small headings, large numbers */
+  --fs-2xl: 1.5rem;     /* 24  headings */
+  --fs-3xl: 2rem;       /* 32  display */
+  --sp-0: .125rem; --sp-1: .25rem; --sp-2: .5rem; --sp-3: .75rem; --sp-4: 1rem; --sp-5: 1.5rem; --sp-6: 2rem; --sp-7: 3rem;
+  --pad-card: var(--sp-4); /* a card's inner padding, every side: one step on phones, a step more from 720px */
+}
+@media (min-width: 720px) { :root { --pad-card: var(--sp-5); } }
+/* Helper text: one style for every hint, caption, and status line under a control or inside a card. It is never larger than a
+   card title, and a problem is the same line in red, not different text in the same place */
+.helper { margin: 0; font-size: var(--fs-sm); color: var(--muted, inherit); }
+.helper.warn { color: var(--red, #B3261E); }
+/* Headings set tight: body leading above a title reads as extra top padding in a card. Zero specificity, so any surface's own heading rule wins */
+:where(h1, h2, h3, h4) { line-height: 1.25; }
+
+/* Motion: one curve, three lengths, and a longer open/close for folds (--t-open with --ease-open) for every state change on neon1.tech and 1NEON (shared/motion.js holds the same
+   numbers). Reduced motion, or html[data-motion="off"] (1NEON's own switch), sets the lengths to nothing, so every
+   transition and animation that uses them becomes a plain change. A browser without the features simply changes at once. */
+/* Depth, two steps, the same on every surface: --lift-1 under a card that rests on the page, --lift-2 under one that answers the pointer
+   or is the one thing to act on. Light casts a soft green-black shade; dark, where a shade can't be seen, lights the top edge over a deeper black. Three layers each (contact, near, far), after the
+   layered shadows measured on stripe.com and oxide.computer.
+   No third step and no one-off card shadows. 1NEON reads the same names */
+:root { --lift-1: 0 1px 2px rgb(18 36 26 / .06), 0 6px 14px -6px rgb(18 36 26 / .14), 0 18px 36px -20px rgb(18 36 26 / .24);
+  --lift-2: 0 1px 2px rgb(18 36 26 / .07), 0 10px 20px -8px rgb(18 36 26 / .18), 0 28px 48px -22px rgb(18 36 26 / .3); }
+:root:is([data-site-theme="matrix"], [data-theme="matrix"]) { --lift-1: inset 0 1px 0 rgb(242 244 242 / .06), 0 8px 18px -8px rgb(0 0 0 / .8), 0 22px 40px -20px rgb(0 0 0 / .9);
+  --lift-2: inset 0 1px 0 rgb(242 244 242 / .09), 0 12px 24px -8px rgb(0 0 0 / .85), 0 30px 52px -22px rgb(0 0 0 / .95); }
+/* A third step for a card that stands off a scrim or a busy ground, such as the menu's: a close contact shadow and a long deep one, in --deep-shadow-rgb
+   (ink-green on the light looks, pure black on the dark ones and wherever a surface sets it). */
+:root { --deep-shadow-rgb: var(--ink-shadow-rgb); --lift-deep: 0 2px 4px rgb(var(--deep-shadow-rgb) / .15), 0 12px 20px -8px rgb(var(--deep-shadow-rgb) / .35); }
+:root:is([data-site-theme="matrix"], [data-theme="matrix"]) { --deep-shadow-rgb: 0 0 0; --lift-deep: 0 3px 5px rgb(0 0 0 / .82), 0 12px 20px -7px rgb(0 0 0 / .98); }
+/* Sentinel softens the menu's back shadow: closer, fainter and more spread than the Matrix one above, which stays as it is. Light keeps the ink-green; dark uses black */
+:root:is([data-site-style="sentinel"], [data-style="sentinel"]) { --lift-deep: 0 1px 2px rgb(var(--deep-shadow-rgb) / .06), 0 6px 18px -6px rgb(var(--deep-shadow-rgb) / .16); }
+:root:is([data-site-style="sentinel"], [data-style="sentinel"]):is([data-site-theme="matrix"], [data-theme="matrix"]) { --deep-shadow-rgb: 0 0 0; --lift-deep: 0 1px 3px rgb(0 0 0 / .3), 0 6px 22px -8px rgb(0 0 0 / .55); }
+@media (prefers-color-scheme: dark) { :root[data-theme="device"] { --lift-1: inset 0 1px 0 rgb(242 244 242 / .06), 0 8px 18px -8px rgb(0 0 0 / .8), 0 22px 40px -20px rgb(0 0 0 / .9);
+  --lift-2: inset 0 1px 0 rgb(242 244 242 / .09), 0 12px 24px -8px rgb(0 0 0 / .85), 0 30px 52px -22px rgb(0 0 0 / .95); } }
+/* The Matrix look lights a dark card's edge in neon */
+:root:not([data-site-style="sentinel"], [data-style="sentinel"]):is([data-site-theme="matrix"], [data-theme="matrix"]) { --lift-1: inset 0 1px 0 rgb(108 255 168 / .1), 0 0 0 1px rgb(108 255 168 / .05), 0 12px 28px -14px rgb(108 255 168 / .22);
+  --lift-2: inset 0 1px 0 rgb(108 255 168 / .16), 0 0 0 1px rgb(108 255 168 / .1), 0 16px 34px -14px rgb(108 255 168 / .32); }
+
+:root { --ease: cubic-bezier(.28, .11, .32, 1); --t-fast: .16s; --t-base: .3s; --t-slow: .45s; --t-open: .6s; --ease-open: cubic-bezier(.25, .8, .25, 1); }
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 0s; --t-base: 0s; --t-slow: 0s; --t-open: 0s; } }
+:root[data-motion="off"] { --t-fast: 0s; --t-base: 0s; --t-slow: 0s; --t-open: 0s; }
+/* Something that appears (an error, a result, a panel) eases in from just above its place */
+@keyframes n1-appear { from { opacity: 0; transform: translateY(-6px); } }
+.n1-appear, .n1-appear-self:not([hidden]) { animation: n1-appear var(--t-base) var(--ease) both; }
+/* Going from one page to the next is one short cross-fade, done only by the browser's own page transitions (nothing in the
+   page fades itself in or out on a move, so the two never stack into a double fade). A browser without them, and reduced
+   motion, change pages at once. The opt-in itself (@view-transition) is set by js/theme.js, only for a move from another
+   neon1 page: set here, it left a page opened from outside blank in some iPhone browsers. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The bar is the same on every page, so it holds still while the page under it changes */
+  .n1-bar { view-transition-name: n1-bar; }
+  ::view-transition-group(root), ::view-transition-group(n1-bar) { animation-duration: var(--t-base); animation-timing-function: var(--ease); }
+}
+:root[data-motion="off"]::view-transition-group(*), :root[data-motion="off"]::view-transition-old(*), :root[data-motion="off"]::view-transition-new(*) { animation-duration: 0s; }
+
+/* Rain: the canvas behind everything, and the lens layer that magnifies it behind glass; both
+   stay partly see-through so the content in front reads first */
+#rain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; opacity: .35; }
+#lens { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; opacity: .35; }
+
+/* Clear glass over the rain: no tint, so the black stays black; the lens draws what shows through */
+.glass { border-radius: var(--glass-r); background: transparent; box-shadow: none; }
+/* A glass pane holding a few lines: room inside it about one and a half times the gap between them */
+.glass-pane { padding: 28px 36px; }
+
+/* The neon1 wordmark, one rule wherever it is branding: the logo lockup in the bar, the landing's hero, and the footer's brand mark. In menus,
+   nav items, headings, and running text the name is plain text at the text's own size, never this lockup. The "1" keeps the surrounding text's size and weight, so it stands at
+   its figure height. "neon" is drawn larger so its lowercase height meets that figure height, and at a lighter weight so its
+   strokes, thickened by the larger size, match the "1" stroke. The ratios come from each face's own metrics, measured by rendering
+   them (a weight change alone moves no height, since a face's x-height does not depend on its weight):
+   - JetBrains Mono (Matrix, and 1NEON's mono): figure height .73em over lowercase .56, so neon is 1.3em at 450 against the 1 at 700.
+   - Figtree (Sentinel, and every heading): figure .70em over lowercase .512 (.524 with the round letters' overshoot), so neon is 1.36em
+     at 530 against the 1 at 700 (stems 14.1 against 14 at 100px).
+   Set the pair inside one element: <span class="wm"><span class="ne">neon</span><span class="one">1</span></span>. The look picks the
+   face's values (Sentinel is Figtree, Matrix is mono), and .wm-sans or .wm-mono force one where the face is fixed whatever the look
+   (a heading is always Figtree). Size, color, glow, and background come from the surrounding element. */
+:root { --wm-ne: 1.3em; --wm-ne-w: 450; --wm-one: 1em; --wm-one-w: 700; }
+:root:is([data-site-style="sentinel"], [data-style="sentinel"]) { --wm-ne: 1.36em; --wm-ne-w: 530; }
+.wm { text-transform: none; }
+.wm-sans { --wm-ne: 1.36em; --wm-ne-w: 530; --wm-one: 1em; --wm-one-w: 700; }
+.wm-mono { --wm-ne: 1.3em; --wm-ne-w: 450; --wm-one: 1em; --wm-one-w: 700; }
+.ne { font-size: var(--wm-ne, 1.3em); font-weight: var(--wm-ne-w, 450); }
+.one { font-size: var(--wm-one, 1em); font-weight: var(--wm-one-w, 700); }
+
+/* The top bar and the neon1 logo in it, placed the same on every neon1 page */
+.n1-bar { position: fixed; left: 0; right: 0; top: 0; height: 64px; z-index: 8; }
+/* Home-screen apps draw under the status bar; keep the bar's content below it */
+.n1-bar { padding-top: env(safe-area-inset-top); box-sizing: content-box; }
+.n1-inner { max-width: var(--wrap, 1200px); height: 64px; margin: 0 auto; display: flex; align-items: center; gap: var(--sp-4);
+  padding: 0 max(var(--sp-5), env(safe-area-inset-right)) 0 max(var(--sp-5), env(safe-area-inset-left)); }
+.n1-logo { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--glass-r); color: var(--neon);
+  text-decoration: none; font: 700 var(--fs-sm) var(--mono); letter-spacing: .06em; text-shadow: 0 0 8px rgb(var(--neon-rgb) / .45); }
+/* The logo's padding is its hover pill, so the pill hangs outside the page padding and the mark itself sits on the content's left line, as the menu button and 1NEON sit on the right one */
+.n1-logo { margin-left: calc(-1 * var(--sp-3)); }
+.n1-logo svg { width: 26px; height: 26px; }
+
+/* Rain controls: three glass chips in the bottom-right corner. The row is as tall as Neo's 48px
+   launcher and shares its bottom edge, so both corners sit on one line, clear of the home indicator */
+.rainctl { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 6;
+  height: 48px; display: flex; align-items: center; gap: 8px; transition: opacity .3s; }
+.rainctl button { font: var(--fs-xs) var(--mono); color: #84a98c; background: transparent; border: 1px solid rgba(0, 255, 65, .16);
+  border-radius: var(--glass-r); padding: 6px 12px; cursor: pointer; }
+.rainctl button:hover, .rainctl button[aria-pressed="true"] { color: var(--glow); border-color: rgb(var(--neon-rgb) / .45); }
+/* The narrowest phones: tighter chips, so they stay clear of "ask Neo" while it shows its label */
+@media (max-width: 360px) { .rainctl { gap: 6px; } .rainctl button { padding: 6px 9px; } }
+
+/* Glitch: two offset copies of a word, neon and white, torn into slices in short bursts, as if the
+   signal dropped; the word itself stays put and readable. Still under reduced motion */
+.glitch { position: relative; display: inline-block; }
+.glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.glitch::before { color: var(--neon); text-shadow: -2px 0 rgb(var(--neon-rgb) / .7); animation: n1-tear-a 3.2s steps(1) infinite; }
+.glitch::after { color: #e9ffee; text-shadow: 2px 0 rgba(233, 255, 238, .6); animation: n1-tear-b 3.2s steps(1) infinite; }
+@keyframes n1-tear-a {
+  0%, 62%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+  64% { opacity: .9; transform: translate(-4px, -1px); clip-path: inset(10% 0 62% 0); }
+  67% { opacity: .9; transform: translate(5px, 1px); clip-path: inset(55% 0 20% 0); }
+  70% { opacity: .8; transform: translate(-2px, 0); clip-path: inset(30% 0 45% 0); }
+  73% { opacity: 0; }
+  86% { opacity: .9; transform: translate(3px, 0); clip-path: inset(70% 0 5% 0); }
+  88% { opacity: 0; }
+}
+@keyframes n1-tear-b {
+  0%, 63%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+  65% { opacity: .7; transform: translate(4px, 1px); clip-path: inset(40% 0 35% 0); }
+  68% { opacity: .7; transform: translate(-5px, -1px); clip-path: inset(5% 0 75% 0); }
+  71% { opacity: 0; }
+  87% { opacity: .7; transform: translate(-3px, 0); clip-path: inset(20% 0 60% 0); }
+  89% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after { animation: none; opacity: 0; } }
+
+/* The left arrow that sits beside lowercase text (.arr; the dropdown's picker icon uses the same shape). It is drawn,
+   not typed, so its box is its own: the box is 0.95em by 0.75em with the arrow centered in it, which makes the center
+   of the turn the center of the arrow. --arr-xc is half the text's x-height (Figtree: 0.515em / 2); the arrow sits on
+   the text's baseline and is moved down so its center lands on that line, where the middle of the lowercase letters is.
+   Where the arrow turns, it turns on that center line, in place. */
+.arr { --arr-xc: .2575em; width: .95em; height: .8em; background: currentColor; flex: none; clip-path: var(--arr-shape); }
+/* The arrow's stroke, --arr-t, in em, is
+   the bold stem (.156em) everywhere, whatever the weight of the text beside it, so every arrow on every surface matches. The
+   head's arms are 45 degrees, and each is the same thickness as the shaft. A disclosure arrow (anything that opens or
+   closes) also has one of two sizes: --arr-fs on rows of reading text and larger, --arr-fs-sm in controls and small text. */
+:root { --arr-fs: var(--fs-lg); --arr-fs-sm: var(--fs-md); --arr-t: .156em; --arr-shape: polygon(0 50%, .37em calc(50% - .37em), calc(.37em + .7071 * var(--arr-t)) calc(50% - .37em + .7071 * var(--arr-t)),
+  calc(1.914 * var(--arr-t)) calc(50% - .5 * var(--arr-t)), 100% calc(50% - .5 * var(--arr-t)), 100% calc(50% + .5 * var(--arr-t)),
+  calc(1.914 * var(--arr-t)) calc(50% + .5 * var(--arr-t)), calc(.37em + .7071 * var(--arr-t)) calc(50% + .37em - .7071 * var(--arr-t)), .37em calc(50% + .37em)); } /* kept for places that read it unchanged (1NEON); the rule below is the one that follows a place's own --arr-t */
+/* The shape is declared on each element that draws it, not once on :root: a var() inside a custom property is filled in where
+   the property is declared, so a :root copy would keep :root's --arr-t and ignore the one a place sets for its own text weight */
+.arr, .n1-fold > summary::after, .cform select::picker-icon { --arr-shape: polygon(0 50%, .37em calc(50% - .37em), calc(.37em + .7071 * var(--arr-t)) calc(50% - .37em + .7071 * var(--arr-t)),
+  calc(1.914 * var(--arr-t)) calc(50% - .5 * var(--arr-t)), 100% calc(50% - .5 * var(--arr-t)), 100% calc(50% + .5 * var(--arr-t)),
+  calc(1.914 * var(--arr-t)) calc(50% + .5 * var(--arr-t)), calc(.37em + .7071 * var(--arr-t)) calc(50% + .37em - .7071 * var(--arr-t)), .37em calc(50% + .37em)); }
+.arr { display: inline-block; position: relative; top: calc(.375em - var(--arr-xc)); }
+/* Sentence case or mixed case (a capital to line up with, such as a dropdown's "Choose one"): add .arr-mixed and the arrow
+   centers on half the cap height (Figtree: 0.70em / 2) instead, which is the ordinary middle of the line */
+.arr-mixed { --arr-xc: .35em; }
+
+/* A required field's asterisk, after its label: one definition for the contact form and 1NEON's forms. It is set in the
+   sans face at the label's size so its position is the same whatever the label's font (a mono asterisk sits mid-letter,
+   a sans one sits at the top), which reads as a superscript, and it takes its color from --req-color. */
+.req { margin-left: 3px; font: 700 1em/0 var(--sans); vertical-align: baseline; color: var(--req-color, currentColor); }
+/* The right-hand button of a pair (next): the same arrow, turned around by the independent rotate property so a hover nudge can still use transform */
+.arr-next { rotate: 180deg; }
+
+/* The expandable, one component for every site (neon1.tech's folds, questions, the Knowledge Center's index, 1NEON): put
+   .n1-fold on a <details>. Its summary's ::after is the shared arrow, turning counterclockwise to point down as it opens and
+   back as it closes, on the panel's own length and curve (--t-open, --ease-open), so the turn and the panel finish together.
+   .closing is set by whatever eases the panel (js/views.js on the home page, js/fold.js elsewhere) as a close begins, so
+   the arrow turns back at once. The defaults suit both themes (the arrow takes --fold-arrow, which is the summary's own text
+   color unless a place sets it); a place restyles it by setting that, or the summary around it. Add .n1-more where the
+   summary is a small label ("History", "More about it"): the small size, right after the words. */
+.n1-fold > summary::after { content: ""; display: block; flex: none; font-size: var(--arr-fs); width: .95em; height: .8em; background: var(--fold-arrow, currentColor);
+  clip-path: var(--arr-shape); transition: transform var(--t-open) var(--ease-open); }
+/* The arrow is .95em wide and .74em tall, so turned a quarter it is .105em narrower about its middle. A summary that ends on the arrow
+   sets --turn-shift: .105em, which keeps the arrow's end edge on the same inset open and shut */
+.n1-fold[open]:not(.closing) > summary::after { transform: translateX(var(--turn-shift, 0)) rotate(-90deg); }
+.n1-fold.closing > summary::after { transition-duration: calc(var(--t-open) * .85); }
+/* In a baseline-aligned summary (the home page's lowercase labels) the arrow sits on the middle of the lowercase letters like .arr */
+.n1-fold.fold > summary::after { position: relative; top: calc(.375em - var(--arr-xc)); --arr-xc: .2575em; }
+.n1-fold.n1-more > summary { display: flex; align-items: center; justify-content: flex-start; gap: var(--sp-2); width: fit-content; list-style: none; cursor: pointer; }
+.n1-fold.n1-more > summary::-webkit-details-marker { display: none; }
+.n1-fold.n1-more > summary::after { font-size: var(--arr-fs-sm); }
+/* Where the browser can't draw into its select (Safari, Firefox, every iPhone browser), the closed box shows the same
+   arrow, painted as three strokes so it takes the theme's color. The browser's own list opens, so it doesn't turn */
+@supports not (appearance: base-select) {
+  select:not([multiple]):not([size]) { --a: var(--arr-fs-sm); --c: var(--arr-color, var(--accent, var(--brand))); --s: calc(var(--a) * .156); --h: calc(var(--a) * .43); --in: var(--sp-3);
+    appearance: none; -webkit-appearance: none; padding-right: var(--sp-7); background-repeat: no-repeat;
+    background-image: linear-gradient(var(--c), var(--c)),
+      linear-gradient(to bottom right, transparent calc(50% - var(--s) / 2), var(--c) calc(50% - var(--s) / 2) calc(50% + var(--s) / 2), transparent calc(50% + var(--s) / 2)),
+      linear-gradient(to top right, transparent calc(50% - var(--s) / 2), var(--c) calc(50% - var(--s) / 2) calc(50% + var(--s) / 2), transparent calc(50% + var(--s) / 2));
+    background-size: calc(var(--a) * .95 - var(--s)) var(--s), var(--h) var(--h), var(--h) var(--h);
+    background-position: right var(--in) top 50%, right calc(var(--in) + var(--a) * .95 - var(--h)) top calc(50% - var(--h) / 2 + var(--s) / 4), right calc(var(--in) + var(--a) * .95 - var(--h)) top calc(50% + var(--h) / 2 - var(--s) / 4); }
+}
+@media (prefers-reduced-motion: reduce) { .n1-fold > summary::after { transition: none; } }
+:root[data-motion="off"] .n1-fold > summary::after { transition: none; }
+
+/* Typing on a touch screen: the bar and Neo's button fade out and stay out (js/viewport.js sets the class; the button's own fade is in shared/chat.css) rather than blinking in and out as the phone pans between fields */
+@media (pointer: coarse) {
+  .n1-bar { transition: opacity var(--t-base) var(--ease); }
+  :root.n1-typing .n1-bar, :root.n1-typing .n1chat-launch { opacity: 0; pointer-events: none; }
+}
+
+/* ---- The section index (shared/page-index.js): the visual form of "On this page" on a long page. A rail at the right edge, one
+   stroke per section over 1NEON's rings; on a narrow or touch screen, one thin segmented line under the bar. It shows once a
+   section is being read, and hides under any window or menu ---- */
+.pi-rail, .pi-rings, .pi-line { --pi-on: var(--accent, var(--brand)); --pi-off: color-mix(in srgb, var(--muted) 45%, transparent); }
+.pi-rail { position: fixed; z-index: 5; right: var(--sp-4); top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-1); border-radius: 99px; background: var(--bg, var(--page)); border: 1px solid var(--line);
+  opacity: 0; visibility: hidden; transition: opacity var(--t-base) var(--ease), visibility 0s linear var(--t-base); }
+.pi-rail.on { opacity: 1; visibility: visible; transition: opacity var(--t-base) var(--ease); }
+body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not([hidden])) .pi-rail, html.n1-typing .pi-rail { opacity: 0; visibility: hidden; }
+.pi-rail ol { list-style: none; margin: 0; padding: 0; }
+.pi-rail li { margin: 0; }
+.pi-rail .pi-link { position: relative; display: flex; justify-content: flex-end; align-items: center; min-width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; color: var(--muted); }
+.pi-stroke { display: block; width: 10px; height: 2px; border-radius: 2px; background: var(--pi-off); overflow: hidden; transition: width var(--t-base) var(--ease); }
+.pi-stroke i, .pi-line i { display: block; height: 100%; background: var(--pi-on); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.pi-link[aria-current] .pi-stroke { width: 20px; }
+.pi-name { position: absolute; right: var(--sp-6); white-space: nowrap; max-width: min(60vw, 320px); overflow: hidden; text-overflow: ellipsis; font: var(--fs-xs)/1 var(--mono); padding: var(--sp-1) var(--sp-2); border-radius: 6px;
+  background: var(--bg, var(--page)); border: 1px solid var(--line); color: var(--text); opacity: 0; translate: 4px 0; pointer-events: none; transition: opacity var(--t-fast) var(--ease), translate var(--t-fast) var(--ease); }
+.pi-rail:is(:hover, :focus-within) .pi-name { opacity: 1; translate: 0; pointer-events: auto; }
+.pi-link[aria-current] .pi-name { color: var(--pi-on); }
+/* Where the margin beside the content has room, the current name stays out */
+@media (min-width: 1560px) { .pi-rail .pi-link[aria-current] .pi-name { opacity: 1; translate: 0; } }
+.pi-rings { width: 20px; height: 20px; margin-right: 2px; flex: none; fill: none; stroke: var(--pi-off); stroke-width: 4; }
+.pi-rings circle { transition: stroke var(--t-slow) var(--ease); }
+.pi-rings circle.lit { stroke: var(--pi-on); }
+.pi-line { display: flex; gap: 2px; height: 3px; }
+.pi-line > div { flex: 1; background: var(--pi-off); overflow: hidden; }
+
+@media (max-width: 1199px), (pointer: coarse) {
+  .pi-rail { top: var(--pi-top, calc(env(safe-area-inset-top, 0px) + 63px)); left: 0; right: 0; translate: none; pointer-events: none; padding: 0; border: 0; border-radius: 0; background: none; }
+  .pi-rail ol { display: flex; gap: 2px; align-self: stretch; }
+  .pi-rail li { flex: 1; }
+  .pi-rail .pi-link { width: 100%; height: 3px; min-width: 0; }
+  .pi-rail .pi-stroke, .pi-rail .pi-link[aria-current] .pi-stroke { width: 100%; height: 3px; border-radius: 0; }
+  .pi-name, .pi-rail .pi-rings { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pi-rail, .pi-rail.on, .pi-rail *, .pi-rings circle { transition: none; } }
+@media print { .pi-rail, .pi-rings, .pi-line { display: none; } }
+
+
+/* ---- The legal strip: the foot every neon1 surface shares (this site's pages, 1NEON's public pages, and the dev sign-in): the theme
+   choice, the copyright and policy lines with backslashes between links, and "report bug \ feedback" level with Neo's launcher. Each surface
+   supplies --muted, --text, --line, --glow, and --mono ---- */
+/* The look picker: two plain text buttons for the same choice as the bar's style switch, which only the landing's first screen shows */
+/* The theme choice: the legal strip's first line, ending on the same right edge as every other line of the footer (the bar's inner edge) */
+/* 32px under it, the room between the copyright lines and the report line (the strip's bottom padding less half the launcher row), the strip's 8px gap included */
+/* What's new sits at the left of that line, the theme choice at the right */
+.legal .foot-meta { flex: 0 0 100%; display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin: 0 0 var(--sp-5); font: var(--fs-xs) var(--mono); }
+.legal .look-pick { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 0 auto; }
+.legal .look-lead { margin-right: .4em; }
+/* The look words take a 24px tall hit area with no change to the line: padding out, margin back */
+.legal .look-opt { padding: 0; padding-block: var(--sp-2); margin-block: calc(-1 * var(--sp-2)); border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.legal .look-opt:hover { color: var(--glow); }
+.legal .look-opt[aria-pressed="true"] { color: var(--text); text-decoration: none; font-weight: 600; cursor: default; }
+/* Legal line. Its bottom padding is a resting place for Neo's launcher (fixed, bottom left, 48px tall, 16px from the bottom edge): the
+   launcher's own distance from the edge is also its distance above the line's last row, so at the end of any page it never covers text.
+   "report bug \\ feedback" sits in the same strip at the right, centered on the launcher (see its rule below) */
+:root { --foot-gap: max(16px, env(safe-area-inset-bottom)); --foot-neo: 48px; }
+.legal { max-width: var(--wrap, 1200px); margin: 0 auto; display: flex; justify-content: space-between; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; /* 8px between wrapped lines, whether the line wrapped inside a group or between groups */
+  font: var(--fs-xs) var(--mono); color: var(--muted);
+  /* The divider is drawn as a background, not a border, so it runs between the strip's side gutters (the bar's inner edges) like every line under it, not out to the box's edge */
+  --legal-gut-l: max(var(--sp-5), env(safe-area-inset-left)); --legal-gut-r: max(var(--sp-5), env(safe-area-inset-right));
+  background: linear-gradient(var(--line), var(--line)) var(--legal-gut-l) 0 / calc(100% - var(--legal-gut-l) - var(--legal-gut-r)) 1px no-repeat;
+  padding: var(--sp-4) var(--legal-gut-r) calc(var(--foot-gap) * 2 + var(--foot-neo)) var(--legal-gut-l); }
+@media (forced-colors: active) { .legal { background: none; border-top: 1px solid CanvasText; } }
+.legal a { color: inherit; text-decoration: none; } .legal a:hover { color: var(--glow); }
+.legal .policies { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.legal .sep { opacity: .6; }
+/* A separator inside running text (the contact table): the footer's backslash, with room on both sides */
+.sep { font-family: var(--mono); opacity: .6; margin: 0 .2em; }
+/* The legal line sits among plain text, so its internal links are underlined, thinly and in the line's own gray, to tell them apart; internal links never carry an arrow */
+.legal a:not(.ext) { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* The copyright line ends with the company's public state record: an internal link, so it carries no arrow */
+.legal .owner { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+/* On touch, each legal link is at least 24px tall to tap (WCAG 2.5.8); the matching negative margin leaves the layout as it was */
+@media (pointer: coarse) { .legal, .legal :is(.owner, .policies) { row-gap: 12px; } .legal :is(.owner, .policies) a { padding-block: 5px; margin-block: -5px; } }
+/* The backslashes stay at every width. A narrower line wraps between items, closing up the gap so each group holds one line */
+@media (max-width: 599px) { .legal .policies, .legal .owner { column-gap: var(--sp-1); } }
+
+/* ---- "report bug \ feedback": two footer links at the legal line's bottom right, each opening its form in a new tab ----
+   The footer's own mono face at its size, semibold, each with a small line drawing (a bug before "bug", a speech bubble before "feedback", under a plain "report"), so they read as items of the legal line and still stand out by weight and mark. The pair is placed against the footer (the nearest
+   positioned box) so its right edge lines up with the bar's inner right edge at every width: 24px in from the screen's edge, or from the content column's edge (--wrap, 1200px unless the site widens it)
+   on a wide desktop. Vertically it is centered on Neo's launcher (the bottom offset is the launcher's middle). A drawing's gap
+   to the text is the outbound arrow's gap to the text, .18em */
+.legal .report-links { position: absolute; right: max(24px, env(safe-area-inset-right)); bottom: calc(var(--foot-gap) + var(--foot-neo) / 2); translate: 0 50%; display: inline-flex; align-items: center; white-space: nowrap; }
+.legal .report-links .sep { margin: 0 .5em; }
+/* "report" leads both links, as a plain muted word, so the pair reads "report bug" or "report feedback", the drawings sitting alike before each name */
+.legal .report-links .report-lead { color: var(--muted); margin-right: .7em; }
+.legal a.report-bug, .legal a.report-bug.ext, .legal a.report-feedback, .legal a.report-feedback.ext { display: inline-flex; align-items: center; gap: .18em;
+  font: 600 var(--fs-xs) var(--mono); color: var(--glow); text-decoration: none; }
+.legal :is(a.report-bug, a.report-feedback) svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 1200px) { .legal .report-links { right: max(24px, calc((100% - var(--wrap, 1200px)) / 2 + var(--sp-5))); } }
+/* Staying-in-place links stay underlined, dimmed until hover */
+.legal a:not(.ext) { text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+.legal a:not(.ext):is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+@media (pointer: coarse) {
+  .legal :is(a.report-bug, a.report-feedback) { position: relative; }
+  .legal :is(a.report-bug, a.report-feedback)::after { content: ""; position: absolute; inset: -15px -4px; }
+  .legal .look-opt { position: relative; }
+  .legal .look-opt::after { content: ""; position: absolute; inset: -14px -6px; }
+  .legal :is(.policies, .owner) a { position: relative; }
+  .legal :is(.policies, .owner) a::after { content: ""; position: absolute; inset: -13px -4px; }
+}
+
+/* Focus rings are for the keyboard. While someone moves by Tab, arrows, or F6, html carries data-keys (1NEON's
+   lib/keys.ts, neon1.tech's js/frame.js) and every :focus-visible ring shows as each place draws it. A tap, a click, or
+   a dialog that focuses its safe button on opening shows none; a text field still marks where typing goes, with its
+   border in the accent instead of the ring. Primer, Radix, and Linear do the same with :focus-visible plus input modality */
+:root:not([data-keys]) :focus-visible:not(input:not([type="checkbox"], [type="radio"]), textarea, select) { outline: none !important; }
+:root:not([data-keys]) :is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus { outline: none !important; border-color: var(--accent, var(--brand)) !important; }

@@ -1,0 +1,96 @@
+/* shared/doc.css - neon1's document blocks: the parts a written document is made of beyond paragraphs and headings,
+ * drawn the same on a Knowledge Center page, in its PDF, and in 1NEON. neon1-corpus tools/markdown.mjs writes the
+ * markup from plain Markdown; docs/design/documents.md says when each block is used and why it looks as it does.
+ *
+ * Scope: inside an element with class "doc". Sizes are the shared steps (--fs-*, --sp-*), so print.css can map them
+ * to points and the same rules print. Colors are --doc-* properties, each falling back to the site's own token, so a
+ * surface with other names (1NEON's --accent and --text, print's --rule) sets the --doc-* ones and nothing else. */
+
+.doc {
+  --doc-accent: var(--brand);
+  --doc-ink: var(--ink);
+  --doc-muted: var(--muted);
+  --doc-rule: var(--line);
+  --doc-track: color-mix(in srgb, var(--doc-muted) 16%, transparent);
+  --doc-before: color-mix(in srgb, var(--doc-muted) 55%, transparent);
+  --doc-tint: color-mix(in srgb, var(--doc-accent) 7%, transparent);
+}
+
+
+/* ---- Numbers: figures of equal width wherever they line up (tables, key figures, steps) ---- */
+.doc :is(table, .figures, .barlist, ol.steps) { font-variant-numeric: tabular-nums lining-nums; }
+.doc :is(th, td).num { text-align: right; }
+.doc :is(th, td).center { text-align: center; }
+
+
+/* ---- Steps: a numbered list whose items open in bold. A numeral in a ring on a thin rail, the bold lead as the
+   step's name; the order is the point, so the rail shows it reads one way. After GOV.UK's step by step navigation (numbered
+   sections) and the numbered circles joined by a line of common progress indicators ---- */
+.doc ol.steps { list-style: none; margin-left: 0; padding-left: 0; counter-reset: doc-step; }
+.doc ol.steps > li { position: relative; counter-increment: doc-step; margin: 0; padding: 0 0 var(--sp-4) calc(1.9em + var(--sp-3)); }
+.doc ol.steps > li:last-child { padding-bottom: 0; }
+.doc ol.steps > li::before {
+  content: counter(doc-step); position: absolute; left: 0; top: .05em; z-index: 1;
+  display: grid; place-items: center; width: 1.6em; height: 1.6em; box-sizing: border-box; min-width: 0;
+  border: 1.5px solid var(--doc-accent); border-radius: 50%; background: var(--doc-paper, var(--paper, #fff));
+  font-size: .8em; font-weight: 700; line-height: 1; color: var(--doc-accent);
+}
+/* The rail runs from one ring to the next */
+.doc ol.steps > li:not(:last-child)::after { content: ""; position: absolute; left: calc(.64em - .75px); top: 1.4em; bottom: .05em; width: 1.5px; background: var(--doc-track); }
+.doc ol.steps > li > strong:first-child { display: block; color: var(--doc-ink); }
+
+
+/* ---- Key figures: two to four values the reader should remember, each over its label. Flat, ruled at the top in
+   the accent, no card: a document stays paper. Marked up as a description list, the key and its value, as GOV.UK's summary list is ---- */
+.doc .figures { margin: var(--sp-4) 0 var(--sp-5); break-inside: avoid; }
+.doc .figures-title { margin: 0 0 var(--sp-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--doc-accent); }
+.doc .figures dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr)); gap: var(--sp-3) var(--sp-5); margin: 0; }
+.doc .figures dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--sp-1); padding-top: var(--sp-2); border-top: 2px solid var(--doc-accent); }
+.doc .figures dd { margin: 0; font-size: var(--fs-2xl); font-weight: 700; line-height: 1.1; letter-spacing: -.01em; color: var(--doc-accent); }
+.doc .figures dt { font-size: var(--fs-sm); line-height: 1.35; color: var(--doc-muted); }
+
+/* ---- Bar list: a few values of one kind, each a row of label, value, and a bar on one shared scale, so the sizes
+   read before the numbers do. After Tufte's word-sized graphics and the labeled bar rows of GOV.UK's performance
+   pages: direct labels, no axis, no legend ---- */
+.doc .barlist { margin: var(--sp-4) 0 var(--sp-5); break-inside: avoid; }
+.doc .barlist dl { display: grid; grid-template-columns: max-content max-content 1fr; gap: var(--sp-2) var(--sp-4); align-items: center; margin: 0; }
+.doc .barlist dl > div { display: contents; }
+.doc .barlist dt { font-size: var(--fs-sm); color: var(--doc-muted); }
+.doc .barlist dd { margin: 0; font-weight: 700; text-align: right; color: var(--doc-ink); }
+.doc .barlist dd.bar-cell { text-align: left; }
+.doc svg.bar { display: block; width: 100%; height: .7em; }
+.doc svg.bar rect { fill: var(--doc-accent); }
+
+
+/* ---- Before and after: each row's two values drawn to one scale beside the words, before muted above, after in the
+   accent below: Tufte's word-sized graphics, all data ink, no axis or frame. Labeled once, in the header, in the bars' own colors ---- */
+.doc table.compare th.bars { width: 28%; min-width: 7em; vertical-align: bottom; white-space: nowrap; text-transform: none; letter-spacing: 0; }
+.doc table.compare th.bars::before { content: "Before"; color: var(--doc-muted); font-weight: 600; }
+.doc table.compare th.bars::after { content: " After"; color: var(--doc-accent); font-weight: 700; }
+.doc table.compare td.bars { vertical-align: middle; }
+.doc svg.pair { display: block; width: 100%; height: 1.1em; overflow: visible; }
+.doc svg.pair .pair-before { fill: var(--doc-before); }
+.doc svg.pair .pair-after { fill: var(--doc-accent); }
+/* The value that matters, the result, reads first in its column */
+.doc table.compare td.after { font-weight: 700; color: var(--doc-ink); }
+
+
+/* ---- Callouts beyond note, tip, warning, and example: important is the accent at full strength, for the one thing
+   a reader must not miss (GitHub's alert words; caution is drawn as a warning) ---- */
+.doc .callout.important { border-color: var(--doc-accent); border-left-width: 4px; background: var(--doc-tint); }
+.doc .callout.important .callout-title { color: var(--doc-accent); }
+
+/* ---- On a phone a comparison doesn't scroll sideways: each row's measure takes a line of its own, and its values
+   and bars line up under the header's columns. Screen only, since a printed page is narrower than this too ---- */
+/* Phones reflow a comparison table, except on a document's printed pages (knowledge/sheet.css), which scale instead */
+@media screen and (max-width: 699px) {
+  .doc:not(.kc-sheet .doc) table.compare { display: block; overflow: visible; background: none; }
+  .doc:not(.kc-sheet .doc) table.compare :is(thead, tbody) { display: block; }
+  .doc:not(.kc-sheet .doc) table.compare tr { display: grid; grid-template-columns: 5.5em 5em 1fr; column-gap: var(--sp-4); align-items: center;
+    padding: var(--sp-2) 0; border-bottom: 1px solid var(--doc-rule); }
+  .doc:not(.kc-sheet .doc) table.compare tr:has(> th) { border-bottom: 1.5px solid var(--doc-accent); }
+  /* The Before and After heads sit right above the bars here, so the bars' own legend would repeat them */
+  .doc:not(.kc-sheet .doc) table.compare th.bars::before, .doc:not(.kc-sheet .doc) table.compare th.bars::after { content: none; }
+  .doc:not(.kc-sheet .doc) table.compare tr:nth-child(n) > :is(th, td) { min-width: 0; width: auto; padding: 0; border: 0; background: none; }
+  .doc:not(.kc-sheet .doc) table.compare tr > :is(th, td):first-child { grid-column: 1 / -1; padding-bottom: var(--sp-1); }
+}

@@ -1,0 +1,68 @@
+{
+  "version": 6,
+  "about": "Every neon1 logo, icon, and favicon is drawn from this file and the site's bar (see README.md). Marks are stroked shapes in a 64-unit box; ink is [x0, y0, x1, y1] including half the stroke.",
+  "colors": {
+    "darkgreen": "#327641",
+    "sentinelgreen": "#246F38",
+    "sentinelleaf": "#79CF91",
+    "matrixgreen": "#6CFFA8",
+    "black": "#000000",
+    "white": "#FFFFFF"
+  },
+  "backgrounds": {
+    "transparent": null,
+    "white": "#FFFFFF",
+    "offwhite": "#F2F4F2",
+    "black": "#000000",
+    "offblack": "#0F0A0D"
+  },
+  "minContrast": 3,
+  "layouts": { "tight": 0.86, "padded": 0.70, "padded2x": 0.55, "padded3x": 0.45, "trim": 0 },
+  "trimMargin": 0.04,
+  "outlineColors": { "white": "#FFFFFF", "black": "#000000" },
+  "crossOutline": { "darkgreen": "matrixgreen", "matrixgreen": "darkgreen", "sentinelgreen": "sentinelleaf", "sentinelleaf": "sentinelgreen" },
+  "glow": { "color": "matrixgreen", "sign": "#8CFFBE", "halos": [[8, "#00E676", 0.7], [3.5, "#6CFFA8", 0.95], [1, "#C4FFDC", 1]] },
+  "app": { "dark": "#0D0208", "light": "#F2F4F2", "darkColor": "matrixgreen", "lightColor": "darkgreen" },
+  "fonts": {
+    "Figtree": "src/app/public/fonts/figtree-latin-wght-normal.woff2",
+    "JetBrains Mono": "src/app/public/fonts/jetbrains-mono-latin-wght-normal.woff2"
+  },
+  "looks": { "sentinel": { "style": "sentinel", "theme": "awake" }, "matrix": { "style": "matrix", "theme": "awake" } },
+  "stacked": { "markShareOfWordmark": 0.51, "gapShareOfWordmarkHeight": 0.41 },
+  "mail": {
+    "about": "The neon1 mark in email is HTML boxes, not this file's paths, so dark mode recolors it with the text. Drawn by 1NEON's apps/api/src/lib/factmail.ts and copied in neon1-notify's lambda/email.mjs; Outlook for Windows gets mark.png. Sizes are CSS px.",
+    "pitch": 3, "height": 28, "core": 1, "edge": 0.333, "caps": "round",
+    "colors": { "light": "#035704", "lightEdge": "#81AB81", "dark": "#6FE36F", "darkEdge": "#428345" }
+  },
+  "marks": {
+    "neon1": {
+      "dir": "neon1-icon", "name": "neon1", "outline": 0.78,
+      "full": { "ink": [4.2, 4.2, 59.8, 61.8], "parts": [{ "d": "M6 6a24 24 0 0 1 24 24v30M6 12a18 18 0 0 1 18 18v30M6 18a12 12 0 0 1 12 12v30M6 24a6 6 0 0 1 6 6v30M34 6a24 24 0 0 1 24 24v30M34 12a18 18 0 0 1 18 18v30M34 18a12 12 0 0 1 12 12v30M34 24a6 6 0 0 1 6 6v30", "w": 3.6 }] },
+      "small": { "ink": [3.25, 3.25, 60.75, 62.75], "parts": [{ "d": "M6 6a24 24 0 0 1 24 24v30M6 18a12 12 0 0 1 12 12v30M34 6a24 24 0 0 1 24 24v30M34 18a12 12 0 0 1 12 12v30", "w": 5.5 }] }
+    },
+    "1NEON": {
+      "dir": "neon1-1NEON-icon", "name": "1NEON", "outline": 1.3,
+      "full": { "ink": [2, 2, 62, 62], "parts": [{ "r": [4, 12, 20, 28], "w": 4 }] },
+      "small": { "ink": [1, 1, 63, 63], "parts": [{ "r": [5, 16.5, 28], "w": 6 }] },
+      "layers": {
+        "layers-sentinel-light": { "c": ["#174B27", "#246F38", "#2F7A42", "#337D46"], "on": ["transparent", "white", "offwhite"] },
+        "layers-sentinel-dark": { "c": ["#56AB70", "#72BF89", "#91D3A4", "#B2E5BF"], "on": ["transparent", "black", "offblack"] },
+        "layers-matrix-dark": { "c": ["#008F11", "#00B84F", "#00E676", "#6CFFA8"], "on": ["transparent", "black", "offblack"] }
+      }
+    },
+    "admin": {
+      "dir": "neon1-admin-icon", "name": "neon1 admin", "outline": 0.9,
+      "full": { "ink": [1.2, 1.2, 62.8, 62.8], "parts": [
+        { "d": "M26.56 10.17L27.71 3.32A29 29 0 0 1 36.29 3.32L37.44 10.17A22.5 22.5 0 0 1 43.59 12.71L49.25 8.69A29 29 0 0 1 55.31 14.75L51.29 20.41A22.5 22.5 0 0 1 53.83 26.56L60.68 27.71A29 29 0 0 1 60.68 36.29L53.83 37.44A22.5 22.5 0 0 1 51.29 43.59L55.31 49.25A29 29 0 0 1 49.25 55.31L43.59 51.29A22.5 22.5 0 0 1 37.44 53.83L36.29 60.68A29 29 0 0 1 27.71 60.68L26.56 53.83A22.5 22.5 0 0 1 20.41 51.29L14.75 55.31A29 29 0 0 1 8.69 49.25L12.71 43.59A22.5 22.5 0 0 1 10.17 37.44L3.32 36.29A29 29 0 0 1 3.32 27.71L10.17 26.56A22.5 22.5 0 0 1 12.71 20.41L8.69 14.75A29 29 0 0 1 14.75 8.69L20.41 12.71A22.5 22.5 0 0 1 26.56 10.17Z", "w": 3.6 },
+        { "d": "M20 22.5a10.5 10.5 0 0 1 10.5 10.5v9.5M20 28a5 5 0 0 1 5 5v9.5M33.5 22.5a10.5 10.5 0 0 1 10.5 10.5v9.5M33.5 28a5 5 0 0 1 5 5v9.5", "w": 2.8 }] },
+      "small": { "ink": [0.4, 0.4, 63.6, 63.6], "parts": [
+        { "ref": "full.0", "w": 5.2 },
+        { "d": "M21 23a10 10 0 0 1 10 10v9M33 23a10 10 0 0 1 10 10v9", "w": 4.6 }] }
+    },
+    "dev": {
+      "dir": "neon1-dev-icon", "name": "neon1 dev", "outline": 1.3,
+      "full": { "ink": [2, 17.5, 70, 46.5], "parts": [{ "d": "M4.5 20V44H8.5a12 12 0 0 0 0-24ZM39 20H29V44H39M29 32H37M47.5 20L67.5 32L47.5 44", "w": 5 }] },
+      "small": { "ink": [10.833, 7.5, 53.166, 56.5], "parts": [{ "d": "M15.333 12L48.666 32L15.333 52", "w": 9 }] }
+    }
+  }
+}
