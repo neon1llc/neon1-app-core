@@ -1,1 +1,24 @@
-{"name":"@neon1llc/tokens","private":true,"version":"0.1.0","type":"module","publishConfig":{"registry":"https://npm.pkg.github.com"},"exports":{"./styles/neon1.css":"./src/styles/neon1.css","./styles/doc.css":"./src/styles/doc.css","./brand/brand.json":"./src/brand/brand.json","./email/header.html":"./src/email/header.html"},"scripts":{"build":"node --check src/brand/neon1-brand.mjs"}}
+{
+  "name": "@neon1llc/tokens",
+  "version": "0.1.0",
+  "type": "module",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    "./styles/neon1.css": "./src/styles/neon1.css",
+    "./styles/doc.css": "./src/styles/doc.css",
+    "./brand/brand.json": "./src/brand/brand.json",
+    "./email/header.html": "./src/email/header.html"
+  },
+  "scripts": {
+    "build": "node --check src/brand/neon1-brand.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/neon1llc/neon1-app-core.git"
+  },
+  "files": [
+    "src"
+  ]
+}

@@ -1,0 +1,32 @@
+name: publish
+# Publishes each package whose version is not on GitHub Packages yet, when main changes
+on:
+  push:
+    branches: [main]
+    paths: ["packages/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288ca5e48d8e0c877b1ed0f3dd0f8e0e
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: "@neon1llc"
+      - run: npm ci
+      - run: npm test
+      - name: Publish new versions
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for dir in packages/*; do
+            name=$(node -p "require('./$dir/package.json').name"); ver=$(node -p "require('./$dir/package.json').version")
+            priv=$(node -p "require('./$dir/package.json').private === true")
+            [ "$priv" = true ] && continue
+            if npm view "$name@$ver" version >/dev/null 2>&1; then echo "$name@$ver already published"; else (cd "$dir" && npm publish); fi
+          done
