@@ -4,9 +4,9 @@ Shared app packages for neon1, published through GitHub Packages.
 
 | Package | Purpose |
 |---|---|
-| `@neon1/tokens` | Shared design, documentation, brand, and email assets |
-| `@neon1/ui` | Shared interface components |
-| `@neon1/portal` | Shared portal behavior |
+| `@neon1llc/tokens` | Shared design, documentation, brand, and email assets |
+| `@neon1llc/ui` | Shared interface components |
+| `@neon1llc/portal` | Shared portal behavior |
 
 The packages are private and use version `0.1.0`. Changesets manages package release notes. See [docs/DESIGN.md](docs/DESIGN.md) for the shared design source.
 

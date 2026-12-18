@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "workspaces": ["packages/tokens", "packages/ui", "packages/portal"],
-  "scripts": {"lint": "node --check packages/tokens/src/brand/neon1-brand.mjs", "test": "node --test", "build": "npm run build --workspace @neon1/tokens"},
+  "scripts": {"lint": "node --check packages/tokens/src/brand/neon1-brand.mjs", "test": "node --test", "build": "npm run build --workspace @neon1llc/tokens"},
   "publishConfig": {"registry": "https://npm.pkg.github.com", "scope": "@neon1llc"},
   "devDependencies": {"@changesets/cli": "^2.27.0"}
 }
