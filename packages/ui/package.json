@@ -1,1 +1,25 @@
-{"name":"@neon1llc/ui","private":true,"version":"0.1.0","type":"module","publishConfig":{"registry":"https://npm.pkg.github.com"}}
+{
+  "name": "@neon1llc/ui",
+  "version": "0.1.0",
+  "type": "module",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./menufit": "./src/menufit.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "react": "^19.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/neon1llc/neon1-app-core.git"
+  },
+  "files": [
+    "src"
+  ]
+}
