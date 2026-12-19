@@ -1,1 +1,28 @@
-{"name":"@neon1llc/portal","private":true,"version":"0.1.0","type":"module","publishConfig":{"registry":"https://npm.pkg.github.com"}}
+{
+  "name": "@neon1llc/portal",
+  "version": "0.1.0",
+  "type": "module",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./portal.css": "./src/portal.css",
+    "./menukeys": "./src/menukeys.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsx": "^4.20.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/neon1llc/neon1-app-core.git"
+  },
+  "files": [
+    "src"
+  ]
+}

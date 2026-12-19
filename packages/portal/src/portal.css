@@ -1,0 +1,39 @@
+/* @neon1llc/portal - The rules only the new parts need. The frame's own look stays in each app's stylesheet and tokens
+ * (CSS variables only; no theme name is known here). Every rule starts from an attribute or a class that exists only when asked for. */
+
+/* Reading: root text size. Spacing and type in the scale follow it because they are in rem */
+.shell[data-text="18"] { font-size: 18px; }
+.shell[data-text="20"] { font-size: 20px; }
+.shell[data-text="22"] { font-size: 22px; }
+.shell[data-text="24"] { font-size: 24px; }
+
+/* Reading: reduced motion, no motion in the chrome */
+.shell[data-motion="reduce"] :is(.side, .scrim, .top, .tabbar, .menu-btn) { transition: none !important; animation: none !important; }
+
+/* Reading: high contrast, from the app's own tokens */
+.shell[data-contrast="high"] { --line: var(--fg, currentColor); --muted: var(--fg, currentColor); }
+.shell[data-contrast="high"] :is(.side, .top, .tabbar) { border-color: var(--fg, currentColor); }
+
+/* Focus mode: the menu, bar and tab bar are gone (they are also hidden and inert in the markup), and the app's way out stays */
+.shell[data-focus] :is(.side, .top, .tabbar, .scrim) { display: none; }
+.shell[data-focus] .focus-exit { position: fixed; inset: var(--sp-3, 12px) var(--sp-3, 12px) auto auto; z-index: 40; }
+
+/* Targets: 44px and no hover to find them */
+.shell :is(.side, .tabbar) :is(a, button) { min-height: 44px; }
+
+/* Phones: the bar's controls that can wait fold into one disclosure; wider, they sit inline */
+.top-more > summary { list-style: none; cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.top-more > summary::-webkit-details-marker { display: none; }
+@media (min-width: 721px) {
+  .top-more { display: contents; }
+  .top-more > summary { display: none; }
+  .top-more-list { display: contents; }
+}
+@media (max-width: 720px) {
+  .top-more { position: relative; }
+  .top-more-list { position: absolute; inset: 100% 0 auto auto; display: grid; gap: var(--sp-1, 4px); padding: var(--sp-2, 8px); background: var(--bg, canvas); border: 1px solid var(--line, currentColor); border-radius: var(--r-sm, 6px); z-index: 30; min-width: 12rem; }
+}
+
+/* Print: the chrome stays out of the page */
+.shell[data-print] :is(.side, .top, .tabbar, .scrim, .skip, .focus-exit) { display: none !important; }
+@media print { .shell :is(.side, .top, .tabbar, .scrim, .skip, .focus-exit) { display: none !important; } }

@@ -3,8 +3,26 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "workspaces": ["packages/tokens", "packages/ui", "packages/portal"],
-  "scripts": {"lint": "node --check packages/tokens/src/brand/neon1-brand.mjs", "test": "node --test", "build": "npm run build --workspace @neon1llc/tokens"},
-  "publishConfig": {"registry": "https://npm.pkg.github.com", "scope": "@neon1llc"},
-  "devDependencies": {"@changesets/cli": "^2.27.0"}
+  "workspaces": [
+    "packages/tokens",
+    "packages/ui",
+    "packages/portal"
+  ],
+  "scripts": {
+    "lint": "node --check packages/tokens/src/brand/neon1-brand.mjs",
+    "test": "node --import tsx --test \"packages/*/test/*.test.*\"",
+    "build": "npm run build --workspace @neon1llc/tokens"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "scope": "@neon1llc"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
+  }
 }
