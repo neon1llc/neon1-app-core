@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
   packages: write
+# One publish at a time, never cancelled halfway
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
