@@ -112,3 +112,9 @@ test("arrow keys step between rows, Home and End jump, and a closed menu ignores
   const shut = menu(false);
   assert.equal(press(shut.el, shut.stops[0], "ArrowDown"), false);
 });
+
+test("scrolls={false} puts the rows straight in the menu", () => {
+  const out = html(h(Side, { head: "h", scrolls: false }, h("i", null, "row")));
+  assert.ok(!out.includes("side-scroll"));
+  assert.ok(out.includes("<i>row</i>"));
+});

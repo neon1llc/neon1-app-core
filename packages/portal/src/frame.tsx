@@ -83,11 +83,13 @@ export interface SideProps extends Omit<HTMLAttributes<HTMLElement>, "children">
   footer?: ReactNode;
   /** The menu element itself */
   ref?: Ref<HTMLElement>;
+  /** Rows scroll inside their own area (`side-scroll`, the default); false: rows are direct children of the menu */
+  scrolls?: boolean;
   scrollRef?: Ref<HTMLDivElement>;
   onScrollArea?: () => void;
 }
 
-export function Side({ open, leaving, inert, head, switcher, children, foot, footer, scrollRef, onScrollArea, className, onKeyDown, ...rest }: SideProps) {
+export function Side({ open, leaving, inert, head, switcher, children, foot, footer, scrolls = true, scrollRef, onScrollArea, className, onKeyDown, ...rest }: SideProps) {
   const focus = useContext(FocusCtx);
   return (
     <aside
@@ -101,11 +103,19 @@ export function Side({ open, leaving, inert, head, switcher, children, foot, foo
       <div className="side-head">{head}</div>
       {/* Edge to edge, exactly on the top bar's bottom edge: the head row above is the top bar's own height */}
       <div className="edge edge-top" aria-hidden="true" />
-      <div className="side-scroll" ref={scrollRef} onScroll={onScrollArea}>
-        {switcher}
-        {children}
-        {foot}
-      </div>
+      {scrolls ? (
+        <div className="side-scroll" ref={scrollRef} onScroll={onScrollArea}>
+          {switcher}
+          {children}
+          {foot}
+        </div>
+      ) : (
+        <>
+          {switcher}
+          {children}
+          {foot}
+        </>
+      )}
       {footer ? <div className="menu-footer">{footer}</div> : null}
     </aside>
   );
