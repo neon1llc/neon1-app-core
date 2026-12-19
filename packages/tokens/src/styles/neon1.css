@@ -138,6 +138,10 @@
 .n1-bar { position: fixed; left: 0; right: 0; top: 0; height: 64px; z-index: 8; }
 /* Home-screen apps draw under the status bar; keep the bar's content below it */
 .n1-bar { padding-top: env(safe-area-inset-top); box-sizing: content-box; }
+/* 1NEON pause notice: fixed above the fixed bar; frame.js sets --pause-h */
+.pause-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); justify-content: center; padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: var(--fs-sm); line-height: 1.4; text-align: center; }
+:root.paused body { padding-top: var(--pause-h); }
+:root.paused .n1-bar { top: var(--pause-h); }
 .n1-inner { max-width: var(--wrap, 1200px); height: 64px; margin: 0 auto; display: flex; align-items: center; gap: var(--sp-4);
   padding: 0 max(var(--sp-5), env(safe-area-inset-right)) 0 max(var(--sp-5), env(safe-area-inset-left)); }
 .n1-logo { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--glass-r); color: var(--neon);
