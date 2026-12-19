@@ -81,6 +81,8 @@ export interface SideProps extends Omit<HTMLAttributes<HTMLElement>, "children">
   foot?: ReactNode;
   /** The row pinned under the scroll area */
   footer?: ReactNode;
+  /** The menu element itself */
+  ref?: Ref<HTMLElement>;
   scrollRef?: Ref<HTMLDivElement>;
   onScrollArea?: () => void;
 }
