@@ -69,6 +69,8 @@ Two independent choices, kept separately so changing one keeps the other: the fa
 
 Sentinel is a plain sans with no rain. Matrix keeps the mono labels and rain. On the site the choice is `data-site-style` and `data-site-theme` on `<html>`; in 1NEON it is `data-style`, `data-theme`, and `data-look`. Components read semantic tokens (`--accent`, `--text`, `--muted`, `--panel`, `--line`, and for status `--err` and `--warn` on the site, `--red`, `--amber`, and `--ok` in 1NEON) and never a literal. Text contrast meets WCAG 2.2 AA on every ground. Colors outside token blocks are known debt (about 370 literals); new code adds none.
 
+In Matrix, the landing's rain section is fixed art with a black ground in both light and dark modes, by design: it is neon1's informal, creative side, not a theme surface. Everything else, the Knowledge Center included, follows light and dark. Do not "fix" it.
+
 ## Shape and targets
 
 Corners: `--glass-r` 8 for panes and chips, 1NEON's `--r-sm` 10 for controls and `--r` 14 for cards. Primary touch targets are at least 44 by 44. Fields are 16px or larger on a touch screen. Focus is a 2px ring on `--focus`, offset 2.
