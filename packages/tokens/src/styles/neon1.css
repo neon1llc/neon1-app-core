@@ -303,8 +303,8 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 .legal .look-pick { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 0 auto; }
 .legal .look-lead { margin-right: .4em; }
 /* The look words take a 24px tall hit area with no change to the line: padding out, margin back */
-.legal .look-opt { padding: 0; padding-block: var(--sp-2); margin-block: calc(-1 * var(--sp-2)); border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
-.legal .look-opt:hover { color: var(--glow); }
+.legal .look-opt { padding: 0; padding-block: var(--sp-2); margin-block: calc(-1 * var(--sp-2)); border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); cursor: pointer; }
+.legal .look-opt:is(:hover, :focus-visible) { color: var(--glow); text-decoration-color: currentColor; }
 .legal .look-opt[aria-pressed="true"] { color: var(--text); text-decoration: none; font-weight: 600; cursor: default; }
 /* Legal line. Its bottom padding is a resting place for Neo's launcher (fixed, bottom left, 48px tall, 16px from the bottom edge): the
    launcher's own distance from the edge is also its distance above the line's last row, so at the end of any page it never covers text.
@@ -326,8 +326,8 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 .legal a:not(.ext) { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 /* The copyright line ends with the company's public state record: an internal link, so it carries no arrow */
 .legal .owner { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
-/* On touch, each legal link is at least 24px tall to tap (WCAG 2.5.8); the matching negative margin leaves the layout as it was */
-@media (pointer: coarse) { .legal, .legal :is(.owner, .policies) { row-gap: 12px; } .legal :is(.owner, .policies) a { padding-block: 5px; margin-block: -5px; } }
+/* On touch, each legal link (what's new and saga too) is at least 24px tall to tap (WCAG 2.5.8); the matching negative margin leaves the layout as it was */
+@media (pointer: coarse) { .legal, .legal :is(.owner, .policies) { row-gap: 12px; } .legal :is(.owner, .policies, .whats-new) :is(a, button) { padding-block: 5px; margin-block: -5px; } }
 /* The backslashes stay at every width. A narrower line wraps between items, closing up the gap so each group holds one line */
 @media (max-width: 599px) { .legal .policies, .legal .owner { column-gap: var(--sp-1); } }
 
