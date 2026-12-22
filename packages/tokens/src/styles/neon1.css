@@ -57,6 +57,9 @@
   --pad-card: var(--sp-4); /* a card's inner padding, every side: one step on phones, a step more from 720px */
 }
 @media (min-width: 720px) { :root { --pad-card: var(--sp-5); } }
+/* Control height: 36px with a mouse, 44px (--hit) on a touch screen. Buttons, fields, selects and header controls read it */
+:root { --ctl-h: 36px; --ctl-h-sm: 32px; --hit: 44px; }
+@media (pointer: coarse) { :root { --ctl-h: var(--hit); --ctl-h-sm: var(--hit); } }
 /* Helper text: one style for every hint, caption, and status line under a control or inside a card. It is never larger than a
    card title, and a problem is the same line in red, not different text in the same place */
 .helper { margin: 0; font-size: var(--fs-sm); color: var(--muted, inherit); }
