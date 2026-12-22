@@ -8,7 +8,7 @@ Shared app packages for neon1, published through GitHub Packages.
 | `@neon1llc/ui` | Shared interface components |
 | `@neon1llc/portal` | Shared portal behavior |
 
-The packages are private and use version `0.1.0`. Changesets manages package release notes. See [docs/DESIGN.md](docs/DESIGN.md) for the shared design source.
+The packages are versioned separately. Changesets manages package release notes. See [docs/DESIGN.md](docs/DESIGN.md) for the shared design source.
 
 ## License
 
