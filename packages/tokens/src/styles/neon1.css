@@ -79,7 +79,7 @@
    the little letters, so a box-centered icon reads high. --ink-h is the icon's drawn height (default 1em), --ink-nudge corrects an icon whose
    ink is not centered in its own box (em, + is lower). Put .ink-row on a flex row (it aligns the row's items by baseline), .ink-x on the icon;
    a CSS arrow in a ::after sets --ink-h and uses vertical-align: calc(.5ex - var(--ink-h) / 2 - var(--ink-nudge)) instead (.5cap for capitals). Measured on rendered ink in each repo's ink check. */
-:root { --ink-h: 1em; --ink-nudge: 0em; --ink-arrow-lift: calc(.5ex - .35em); --ink-arrow-lift-cap: calc(.5cap - .35em); } /* the lift for a .7em arrow (the site-wide NE arrow) as vertical-align */
+:root { --ink-h: 1em; --ink-nudge: 0em; --ink-arrow-lift: calc(.5ex - .35em); --ink-arrow-lift-cap: calc(.5cap - .30em); } /* the lift for a .7em arrow (the site-wide NE arrow) as vertical-align */
 .ink-row { display: inline-flex; align-items: baseline; }
 .ink-x, .ink-cap, .legal .n1-settings-btn svg, .legal :is(a.report-bug, a.report-feedback) svg { display: inline-block; flex: none; align-self: baseline; vertical-align: baseline; --ink-lift: calc(.5ex - var(--ink-h) / 2 - var(--ink-nudge)); width: var(--ink-w, var(--ink-h)); height: var(--ink-h); translate: 0 calc(-1 * var(--ink-lift)); }
 .ink-cap { --ink-lift: calc(.5cap - var(--ink-h) / 2 - var(--ink-nudge)); }
