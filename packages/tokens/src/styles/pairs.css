@@ -120,7 +120,7 @@
 /* The gradient's four places. A pair with no blend (ink) sets both stops to its accent, so these stay one flat color there */
 :root[data-pair] .btn-primary:not(:disabled) { background-image: var(--accent-blend); }
 :root[data-pair] :is(.n1-bar, .bar, header.top, .app-bar)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent-blend); pointer-events: none; }
-:root[data-pair] :is(.n1-bar, .bar, header.top, .app-bar) { position: relative; }
+:where(:root[data-pair]) :where(.n1-bar, .bar, header.top, .app-bar) { position: relative; } /* zero weight: a bar that is fixed or sticky keeps its own position */
 :root[data-pair] :is(.card, .panel-card) > :is(h2, h3):first-child::after { content: ""; display: block; width: 2.5rem; height: 2px; margin-top: var(--sp-2); background: var(--accent-blend); }
 :root[data-pair] .n1-settings-btn:is(:hover, :focus-visible) { color: transparent; background-image: var(--accent-blend); -webkit-background-clip: text; background-clip: text; }
 :root[data-pair] .n1-settings-btn:is(:hover, :focus-visible) svg { color: var(--accent); }
