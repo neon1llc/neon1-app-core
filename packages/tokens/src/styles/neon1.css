@@ -317,12 +317,10 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 /* 32px under it, the room between the copyright lines and the report line (the strip's bottom padding less half the launcher row), the strip's 8px gap included */
 /* What's new sits at the left of that line, the theme choice at the right */
 .legal .foot-meta { flex: 0 0 100%; display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin: 0 0 var(--sp-5); font: var(--fs-xs) var(--mono); }
-.legal .look-pick { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 0 auto; }
-.legal .look-lead { margin-right: .4em; }
+.legal .n1-settings-btn { display: inline-flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 0 auto; padding: 0; padding-block: var(--sp-2); margin-block: calc(-1 * var(--sp-2)); border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); cursor: pointer; }
+.legal .n1-settings-btn svg { align-self: center; width: 1.2em; height: 1.2em; }
 /* The look words take a 24px tall hit area with no change to the line: padding out, margin back */
-.legal .look-opt { padding: 0; padding-block: var(--sp-2); margin-block: calc(-1 * var(--sp-2)); border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); cursor: pointer; }
-.legal .look-opt:is(:hover, :focus-visible) { color: var(--glow); text-decoration-color: currentColor; }
-.legal .look-opt[aria-pressed="true"] { color: var(--text); text-decoration: none; font-weight: 600; cursor: default; }
+.legal .n1-settings-btn:is(:hover, :focus-visible) { color: var(--glow); text-decoration-color: currentColor; }
 /* Legal line. Its bottom padding is a resting place for Neo's launcher (fixed, bottom left, 48px tall, 16px from the bottom edge): the
    launcher's own distance from the edge is also its distance above the line's last row, so at the end of any page it never covers text.
    "report bug \\ feedback" sits in the same strip at the right, centered on the launcher (see its rule below) */
@@ -367,8 +365,8 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 @media (pointer: coarse) {
   .legal :is(a.report-bug, a.report-feedback) { position: relative; }
   .legal :is(a.report-bug, a.report-feedback)::after { content: ""; position: absolute; inset: -15px -4px; }
-  .legal .look-opt { position: relative; }
-  .legal .look-opt::after { content: ""; position: absolute; inset: -14px -6px; }
+  .legal .n1-settings-btn { position: relative; }
+  .legal .n1-settings-btn::after { content: ""; position: absolute; inset: -14px -6px; }
   .legal :is(.policies, .owner) a { position: relative; }
   .legal :is(.policies, .owner) a::after { content: ""; position: absolute; inset: -13px -4px; }
 }
