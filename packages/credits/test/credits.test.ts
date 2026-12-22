@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Credits, MemoryCreditStore, KvCreditStore, costOf, metered, quote, report, feeFor, MICRO, INFRA_PER_CALL, type Converser } from "../src/index.ts";
+import { Credits, MemoryCreditStore, KvCreditStore, costOf, metered, quote, report, feeFor, validTopUp, TOP_UPS, MICRO, INFRA_PER_CALL, type Converser } from "../src/index.ts";
 
 const HAIKU = "us.anthropic.claude-haiku-4-5-20251001-v1:0";
 const fake = (inTok = 2000, outTok = 1000): Converser & { calls: number } => ({
@@ -39,7 +39,22 @@ test("bank top-up costs less than card and its fee is capped at $5", () => {
   assert.equal(big.credit, 1000 * MICRO);
 });
 
-test("a top-up below the minimum is refused", () => assert.throws(() => quote(5 * MICRO, "card")));
+test("a top-up below the minimum is refused", () => assert.throws(() => quote(4 * MICRO, "card")));
+
+test("the smallest top-up and the presets keep the fee small and the credit exact", () => {
+  assert.deepEqual(TOP_UPS, [5, 10, 20, 50].map((d) => d * MICRO));
+  const card = quote(5 * MICRO, "card");
+  assert.equal(card.charge, 5_460_000);
+  assert.equal(card.credit, 5 * MICRO);
+  assert.equal(quote(5 * MICRO, "bank").charge, 5_040_000);
+});
+
+test("custom amounts are whole dollars between the minimum and maximum", () => {
+  for (const ok of [5, 7, 37, 500]) assert.equal(validTopUp(ok * MICRO), true);
+  for (const bad of [4, 501, 7.5, -10, 0]) assert.equal(validTopUp(bad * MICRO), false);
+  assert.equal(validTopUp(5_000_001), false);
+  assert.equal(validTopUp("10"), false);
+});
 
 test("quotes never leave less than asked, across many amounts", () => {
   for (let d = 10; d <= 500; d += 7) for (const m of ["card", "bank"] as const) {

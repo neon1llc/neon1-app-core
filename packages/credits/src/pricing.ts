@@ -10,9 +10,14 @@ export const FEES = {
   bank: { bps: 80, fixed: 0, cap: 5 * MICRO },
 } as const;
 
-// Smallest top-up where the card fee stays under about 6% of the charge
-export const MIN_TOP_UP = 10 * MICRO;
-export const TOP_UPS = [10, 25, 50].map((d) => d * MICRO);
+// Smallest and largest top-up, in whole dollars; at the smallest the card fee is about 8% of the charge, the bank fee under 1%
+export const MIN_TOP_UP = 5 * MICRO;
+export const MAX_TOP_UP = 500 * MICRO;
+// The amounts offered up front; any whole dollar between the minimum and maximum is also allowed
+export const TOP_UPS = [5, 10, 20, 50].map((d) => d * MICRO);
+
+// A top-up the server accepts: whole dollars within the limits
+export const validTopUp = (want: unknown): want is number => Number.isInteger(want) && (want as number) % MICRO === 0 && (want as number) >= MIN_TOP_UP && (want as number) <= MAX_TOP_UP;
 
 const CENT = 10_000;
 

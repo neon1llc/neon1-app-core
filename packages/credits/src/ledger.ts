@@ -42,7 +42,7 @@ export interface Config {
   topUpUrl?: string;
 }
 
-export const DEFAULTS: Config = { freeMonthly: 250_000, freePool: 2_000_000, enabled: true, topUpUrl: "" };
+export const DEFAULTS: Config = { freeMonthly: 750_000, freePool: 15_000_000, enabled: true, topUpUrl: "" };
 
 // A call that never settled stops holding money after this long
 export const HOLD_MS = 10 * 60 * 1000;
