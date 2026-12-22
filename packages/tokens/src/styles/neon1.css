@@ -74,6 +74,17 @@
   --menu-row: max(var(--ctl-floor), round(calc(40px * var(--view-k) * var(--ctl-user)), 2px));
   --page-max: round(calc(var(--page-max-base) * var(--view-k)), 20px);
 }
+/* Icons and arrows beside text sit on the text's own midline, not the line box's: for lowercase that is the x-height midline (baseline + ½ex),
+   for capitals the cap-height midline (baseline + ½cap, .ink-cap). The line box centers on ascender-to-descender, which sits higher than
+   the little letters, so a box-centered icon reads high. --ink-h is the icon's drawn height (default 1em), --ink-nudge corrects an icon whose
+   ink is not centered in its own box (em, + is lower). Put .ink-row on a flex row (it aligns the row's items by baseline), .ink-x on the icon;
+   a CSS arrow in a ::after sets --ink-h and uses vertical-align: calc(.5ex - var(--ink-h) / 2 - var(--ink-nudge)) instead (.5cap for capitals). Measured on rendered ink in each repo's ink check. */
+:root { --ink-h: 1em; --ink-nudge: 0em; --ink-arrow-lift: calc(.5ex - .35em); --ink-arrow-lift-cap: calc(.5cap - .35em); } /* the lift for a .7em arrow (the site-wide NE arrow) as vertical-align */
+.ink-row { display: inline-flex; align-items: baseline; }
+.ink-x, .ink-cap, .legal .n1-settings-btn svg, .legal :is(a.report-bug, a.report-feedback) svg { display: inline-block; flex: none; align-self: baseline; vertical-align: baseline; --ink-lift: calc(.5ex - var(--ink-h) / 2 - var(--ink-nudge)); width: var(--ink-w, var(--ink-h)); height: var(--ink-h); translate: 0 calc(-1 * var(--ink-lift)); }
+.ink-cap { --ink-lift: calc(.5cap - var(--ink-h) / 2 - var(--ink-nudge)); }
+.legal .n1-settings-btn svg { --ink-h: 1.2em; }
+.legal :is(a.report-bug, a.report-feedback) svg { --ink-h: 14px; }
 /* Helper text: one style for every hint, caption, and status line under a control or inside a card. It is never larger than a
    card title, and a problem is the same line in red, not different text in the same place */
 .helper { margin: 0; font-size: var(--fs-sm); color: var(--muted, inherit); }
@@ -318,7 +329,6 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 /* What's new sits at the left of that line, the theme choice at the right */
 .legal .foot-meta { flex: 0 0 100%; display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin: 0 0 var(--sp-5); font: var(--fs-xs) var(--mono); }
 .legal .n1-settings-btn { display: inline-flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 0 auto; padding: 0; padding-block: var(--sp-2); margin-block: calc(-1 * var(--sp-2)); border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); cursor: pointer; }
-.legal .n1-settings-btn svg { align-self: center; width: 1.2em; height: 1.2em; }
 /* The look words take a 24px tall hit area with no change to the line: padding out, margin back */
 .legal .n1-settings-btn:is(:hover, :focus-visible) { color: var(--glow); text-decoration-color: currentColor; }
 /* Legal line. Its bottom padding is a resting place for Neo's launcher (fixed, bottom left, 48px tall, 16px from the bottom edge): the
@@ -355,9 +365,9 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 .legal .report-links .sep { margin: 0 .5em; }
 /* "report" leads both links, as a plain muted word, so the pair reads "report bug" or "report feedback", the drawings sitting alike before each name */
 .legal .report-links .report-lead { color: var(--muted); margin-right: .7em; }
-.legal a.report-bug, .legal a.report-bug.ext, .legal a.report-feedback, .legal a.report-feedback.ext { display: inline-flex; align-items: center; gap: .18em;
+.legal a.report-bug, .legal a.report-bug.ext, .legal a.report-feedback, .legal a.report-feedback.ext { display: inline-flex; align-items: baseline; gap: .18em;
   font: 600 var(--fs-xs) var(--mono); color: var(--glow); text-decoration: none; }
-.legal :is(a.report-bug, a.report-feedback) svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.legal :is(a.report-bug, a.report-feedback) svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (min-width: 1200px) { .legal .report-links { right: max(24px, calc((100% - var(--wrap, 1200px)) / 2 + var(--sp-5))); } }
 /* Staying-in-place links stay underlined, dimmed until hover */
 .legal a:not(.ext) { text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
