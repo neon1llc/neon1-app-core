@@ -236,3 +236,20 @@ test("entriesSince walks every month from the first", async () => {
   await credits.purchase("a", "cs_2", 10_610_000, 310_000, "card");
   assert.equal((await credits.entriesSince("2026-12")).length, 2);
 });
+
+test("Trin's model is priced, and embedded tokens add their own small cost", () => {
+  const qwen = "qwen.qwen3-next-80b-a3b";
+  const plain = costOf(qwen, 6000, 700);
+  assert.equal(plain.bedrock, 840 + 840);
+  const searched = costOf(qwen, 6000, 700, 0, 0, 36_000);
+  assert.equal(searched.bedrock - plain.bedrock, 720);
+});
+
+test("settle charges embedded tokens too", async () => {
+  const credits = new Credits(new MemoryCreditStore(), undefined, () => new Date("2026-12-22T12:00:00Z"));
+  const r = await credits.reserve({ accountId: "a", feature: "trin", model: "qwen.qwen3-next-80b-a3b", inputTokens: 7000, maxOutputTokens: 700 });
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const s = await credits.settle({ reservationId: r.reservationId, usage: { inputTokens: 5000, outputTokens: 400, embedTokens: 10_000 } });
+  assert.equal(s.chargedMicros, costOf("qwen.qwen3-next-80b-a3b", 5000, 400, 0, 0, 10_000).total);
+});

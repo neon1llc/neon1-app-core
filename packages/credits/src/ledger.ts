@@ -149,11 +149,11 @@ export class Credits {
   }
 
   // Charges what the call really used and closes the hold
-  async settle(input: { reservationId: string; usage: { inputTokens: number; outputTokens: number; cacheReadTokens?: number; cacheWriteTokens?: number } }) {
+  async settle(input: { reservationId: string; usage: { inputTokens: number; outputTokens: number; cacheReadTokens?: number; cacheWriteTokens?: number; embedTokens?: number } }) {
     const { sub, hold } = await this.holdOf(input.reservationId);
     if (!hold) throw new Error("Unknown reservation");
     const u = input.usage;
-    const cost = costOf(String(hold.ref?.model), u.inputTokens, u.outputTokens, u.cacheReadTokens ?? 0, u.cacheWriteTokens ?? 0);
+    const cost = costOf(String(hold.ref?.model), u.inputTokens, u.outputTokens, u.cacheReadTokens ?? 0, u.cacheWriteTokens ?? 0, u.embedTokens ?? 0);
     await this.charge(sub, input.reservationId, cost, { feature: String(hold.ref?.feature) });
     await this.endHold(sub, input.reservationId);
     const b = await this.balance(sub);
@@ -179,7 +179,7 @@ export class Credits {
     const free = Math.min(cost.total, Math.min(b.free, b.poolLeft));
     const paid = cost.total - free;
     const base = { sub, kind: "usage" as const, at: at.toISOString(), month };
-    const detail = { ...ref, gen: generationId, model: cost.model, inputTokens: cost.inputTokens, outputTokens: cost.outputTokens, bedrock: cost.bedrock, infra: cost.infra, priceVersion: cost.priceVersion };
+    const detail = { ...ref, gen: generationId, model: cost.model, inputTokens: cost.inputTokens, outputTokens: cost.outputTokens, cacheReadTokens: cost.cacheReadTokens ?? 0, cacheWriteTokens: cost.cacheWriteTokens ?? 0, embedTokens: cost.embedTokens ?? 0, bedrock: cost.bedrock, infra: cost.infra, priceVersion: cost.priceVersion };
     if (free > 0 && (await this.store.append({ ...base, id: `use:${generationId}:free`, bucket: "free", micro: -free, ref: detail }))) {
       await this.store.addPool(month, free);
     }
