@@ -67,8 +67,8 @@
 @media (min-width: 1900px) and (hover: hover) and (pointer: fine) { :root { --view-k: 1.25; } }
 @media (pointer: coarse) { :root { --ctl-h-base: var(--hit); --ctl-h-sm-base: var(--hit); } }
 :root {
-  --ctl-h: round(calc(var(--ctl-h-base) * var(--ctl-user)), 2px);
-  --ctl-h-sm: round(calc(var(--ctl-h-sm-base) * var(--ctl-user)), 2px);
+  --ctl-h: round(calc(var(--ctl-h-base) * var(--view-k) * var(--ctl-user)), 2px);
+  --ctl-h-sm: round(calc(var(--ctl-h-sm-base) * var(--view-k) * var(--ctl-user)), 2px);
   --chrome-h: round(calc(var(--chrome-h-base) * var(--view-k) * var(--ctl-user)), 2px);
   --chrome-mark: round(calc(28px * var(--view-k) * var(--ctl-user)), 2px);
   --menu-row: round(calc(40px * var(--view-k) * var(--ctl-user)), 2px);
