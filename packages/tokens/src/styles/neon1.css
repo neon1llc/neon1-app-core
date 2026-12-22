@@ -59,19 +59,19 @@
 @media (min-width: 720px) { :root { --pad-card: var(--sp-5); } }
 /* One control scale for every surface. A control is 36px with a mouse and 44px (--hit) on a touch screen; --ctl-user is the person's own
    multiplier (1, 1.12, 1.25) and --view-k grows the desktop chrome on a wide screen with a mouse. Both multiply the base, the touch
-   floor is applied to the base first, and round() keeps every size on an even pixel so centered icons never land on a half pixel.
+   floor is applied to the base first (and again after the multiplier, so a --ctl-user under 1 never takes a touch control under --hit), and round() keeps every size on an even pixel so centered icons never land on a half pixel.
    --chrome-h top bar, --chrome-mark its logo mark, --menu-row a menu or nav row, --page-max the content width */
-:root { --hit: 44px; --ctl-user: 1; --view-k: 1; --ctl-h-base: 36px; --ctl-h-sm-base: 32px; --chrome-h-base: 64px; --page-max-base: 1280px; }
+:root { --hit: 44px; --ctl-user: 1; --view-k: 1; --ctl-h-base: 36px; --ctl-h-sm-base: 32px; --chrome-h-base: 64px; --page-max-base: 1280px; --ctl-floor: 0px; }
 @media (min-width: 1200px) and (hover: hover) and (pointer: fine) { :root { --view-k: 1.0667; } }
 @media (min-width: 1600px) and (hover: hover) and (pointer: fine) { :root { --view-k: 1.1667; } }
 @media (min-width: 1900px) and (hover: hover) and (pointer: fine) { :root { --view-k: 1.25; } }
-@media (pointer: coarse) { :root { --ctl-h-base: var(--hit); --ctl-h-sm-base: var(--hit); } }
+@media (pointer: coarse) { :root { --ctl-h-base: var(--hit); --ctl-h-sm-base: var(--hit); --ctl-floor: var(--hit); } }
 :root {
-  --ctl-h: round(calc(var(--ctl-h-base) * var(--view-k) * var(--ctl-user)), 2px);
-  --ctl-h-sm: round(calc(var(--ctl-h-sm-base) * var(--view-k) * var(--ctl-user)), 2px);
+  --ctl-h: max(var(--ctl-floor), round(calc(var(--ctl-h-base) * var(--view-k) * var(--ctl-user)), 2px));
+  --ctl-h-sm: max(var(--ctl-floor), round(calc(var(--ctl-h-sm-base) * var(--view-k) * var(--ctl-user)), 2px));
   --chrome-h: round(calc(var(--chrome-h-base) * var(--view-k) * var(--ctl-user)), 2px);
   --chrome-mark: round(calc(28px * var(--view-k) * var(--ctl-user)), 2px);
-  --menu-row: round(calc(40px * var(--view-k) * var(--ctl-user)), 2px);
+  --menu-row: max(var(--ctl-floor), round(calc(40px * var(--view-k) * var(--ctl-user)), 2px));
   --page-max: round(calc(var(--page-max-base) * var(--view-k)), 20px);
 }
 /* Helper text: one style for every hint, caption, and status line under a control or inside a card. It is never larger than a
