@@ -22,8 +22,9 @@ html.n1-settings-open { overflow: hidden; }
 .n1-settings[open] { display: flex; flex-direction: column; }
 .n1-settings::backdrop { background: rgb(0 0 0 / .55); }
 .n1-settings * { box-sizing: border-box; }
+.n1-settings:focus { outline: none; }
 .n1-settings-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3, .75rem); padding: var(--sp-2, .5rem) var(--sp-2, .5rem) var(--sp-2, .5rem) var(--pad-card, 1rem); border-bottom: 1px solid var(--line, rgb(0 0 0 / .14)); }
-.n1-settings-head h2 { margin: 0; font-size: var(--fs-md, .9375rem); font-weight: 650; color: var(--text, inherit); }
+.n1-settings-head h2 { margin: 0; padding-top: 1px; font-size: var(--fs-md, .9375rem); font-weight: 650; color: var(--text, inherit); }
 .n1-settings-x { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-pill, 999px); background: transparent; color: var(--text, inherit); cursor: pointer; }
 .n1-settings-x:hover { background: var(--accent-soft, rgb(0 0 0 / .06)); color: var(--accent, inherit); }
 .n1-settings-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--pad-card, 1rem); display: grid; gap: var(--sp-5, 1.5rem); }
@@ -41,6 +42,7 @@ html.n1-settings-open { overflow: hidden; }
 .n1-chip i::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 6px; height: 3px; border-radius: 2px; background: var(--a); }
 .n1-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-radius: var(--glass-r, 8px); overflow: hidden; }
 .n1-seg label { display: grid; place-items: center; min-height: 44px; padding: 0 var(--sp-3, .75rem); cursor: pointer; font-size: var(--fs-ui, .875rem); color: var(--text, inherit); }
+.n1-seg label > span { padding-top: 1px; }
 .n1-seg label + label { border-left: 1px solid var(--line, rgb(0 0 0 / .14)); }
 .n1-seg label:hover { background: var(--accent-soft, rgb(0 0 0 / .06)); }
 .n1-seg label:has(input:checked) { background: var(--accent, #000); color: var(--accent-ink, #fff); font-weight: 600; }
@@ -83,6 +85,7 @@ export class N1Settings extends HTMLElement {
     this.dialog = document.createElement("dialog");
     this.dialog.className = "n1-settings";
     this.dialog.setAttribute("aria-labelledby", `${this.id0}-t`);
+    this.dialog.tabIndex = -1;
     this.append(this.dialog);
     this.dialog.addEventListener("close", () => this.#closed());
     this.dialog.addEventListener("click", (e) => { if (e.target === this.dialog) this.close(); });
@@ -144,7 +147,8 @@ export class N1Settings extends HTMLElement {
     document.documentElement.classList.add("n1-settings-open");
     // Back closes it on a phone: the dialog takes one history entry while it is open
     try { history.pushState({ ...(history.state || {}), n1s: 1 }, ""); this.#pushed = true; } catch { this.#pushed = false; }
-    this.dialog.querySelector(`input[name="${this.id0}-theme"]:checked`)?.focus({ preventScroll: true });
+    // The dialog itself takes focus, so a screen reader reads its title and no control shows a ring before a key is pressed
+    this.dialog.focus({ preventScroll: true });
     this.dispatchEvent(new CustomEvent("n1:settings-open", { bubbles: true }));
   }
   close() { if (this.dialog?.open) this.dialog.close(); }
