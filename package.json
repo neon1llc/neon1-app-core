@@ -6,7 +6,8 @@
   "workspaces": [
     "packages/tokens",
     "packages/ui",
-    "packages/portal"
+    "packages/portal",
+    "packages/credits"
   ],
   "scripts": {
     "lint": "node --check packages/tokens/src/brand/neon1-brand.mjs",

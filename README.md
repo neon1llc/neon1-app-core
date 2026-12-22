@@ -7,6 +7,7 @@ Shared app packages for neon1, published through GitHub Packages.
 | `@neon1llc/tokens` | Shared design, documentation, brand, and email assets |
 | `@neon1llc/ui` | Shared interface components |
 | `@neon1llc/portal` | Shared portal behavior |
+| `@neon1llc/credits` | At-cost AI credit ledger, pricing and metering |
 
 The packages are versioned separately. Changesets manages package release notes. See [docs/DESIGN.md](docs/DESIGN.md) for the shared design source.
 
