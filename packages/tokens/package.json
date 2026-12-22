@@ -1,6 +1,6 @@
 {
   "name": "@neon1llc/tokens",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "type": "module",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -9,7 +9,8 @@
     "./styles/neon1.css": "./src/styles/neon1.css",
     "./styles/doc.css": "./src/styles/doc.css",
     "./brand/brand.json": "./src/brand/brand.json",
-    "./email/header.html": "./src/email/header.html"
+    "./email/header.html": "./src/email/header.html",
+    "./styles/pairs.css": "./src/styles/pairs.css"
   },
   "scripts": {
     "build": "node --check src/brand/neon1-brand.mjs"

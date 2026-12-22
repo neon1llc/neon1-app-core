@@ -1,0 +1,83 @@
+// packages/ui/test/prefs.test.js - The preference record: cookie format, shared default with a per-product override, both directions.
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parse, serialize, resolve, createPrefs, clean } from "../src/prefs.js";
+
+function fakeEnv(host = "dev.neon1.tech", jar = { value: "" }, store = new Map()) {
+  const attrs = new Map(), style = new Map();
+  const root = { setAttribute: (k, v) => attrs.set(k, v), getAttribute: (k) => attrs.get(k) ?? null, removeAttribute: (k) => attrs.delete(k), style: { setProperty: (k, v) => style.set(k, v) } };
+  return {
+    attrs, style, jar, store,
+    host: () => host,
+    cookie: () => jar.value,
+    setCookie: (s) => { jar.value = s.split(";")[0]; },
+    get: (k) => store.get(k) ?? null, set: (k, v) => store.set(k, v), del: (k) => store.delete(k),
+    systemDark: () => false, systemReduced: () => false, root: () => root, emit: () => {},
+  };
+}
+
+test("the cookie round-trips and the older two-part form still parses", () => {
+  assert.equal(serialize({ theme: "harbor", mode: "dark", scale: 112, motion: "reduced" }), "harbor.dark.112.r");
+  assert.deepEqual(parse("harbor.dark.112.r"), { theme: "harbor", mode: "dark", scale: 112, motion: "reduced" });
+  assert.deepEqual(parse("matrix.light"), { theme: "matrix", mode: "light", scale: 100, motion: "full" });
+  assert.equal(parse("neon.dark"), null);
+  assert.equal(parse("harbor.dark.150"), null);
+  assert.deepEqual(clean({ theme: "nope", scale: 7 }), { theme: "sentinel", mode: "light", scale: 100, motion: "full" });
+});
+
+test("system mode follows the device; a pair only applies to the sentinel structure", () => {
+  assert.deepEqual(resolve({ theme: "ember", mode: "system" }, true), { style: "sentinel", dark: true, pair: "ember", scale: 100, reduced: false, theme: "ember" });
+  assert.equal(resolve({ theme: "matrix", mode: "light" }).pair, null);
+  assert.equal(resolve({ theme: "matrix", mode: "light" }).style, "matrix");
+});
+
+test("shared default: a change in one product shows in another", () => {
+  const jar = { value: "" }, store = new Map();
+  const site = createPrefs({ product: "site", env: fakeEnv("neon1.tech", jar, new Map(store)) });
+  site.set({ theme: "dusk", mode: "dark", scale: 125 });
+  assert.match(jar.value, /^n1_look=dusk\.dark\.125\.f$/);
+  const admin = createPrefs({ product: "admin", env: fakeEnv("admin.dev.neon1.tech", jar, new Map()) });
+  assert.deepEqual(admin.get(), { theme: "dusk", mode: "dark", scale: 125, motion: "full" });
+});
+
+test("override both directions: own record ignores the shared one, off returns to it", () => {
+  const jar = { value: "n1_look=harbor.light.100.f" }, store = new Map();
+  const env = fakeEnv("neon1.tech", jar, store);
+  const site = createPrefs({ product: "site", env });
+  assert.equal(site.isOverride(), false);
+  site.setOverride(true);
+  site.set({ theme: "ember", mode: "dark" });
+  assert.equal(jar.value, "n1_look=harbor.light.100.f", "an override never writes the shared record");
+  assert.equal(site.get().theme, "ember");
+  // another product, same store of cookies, has no override: it still shows the shared record
+  const other = createPrefs({ product: "onenon", env: fakeEnv("neon1.tech", jar, new Map()) });
+  assert.equal(other.get().theme, "harbor");
+  site.setOverride(false);
+  assert.equal(site.get().theme, "harbor");
+  site.set({ theme: "ink" });
+  assert.match(jar.value, /^n1_look=ink\./, "with the override off a change writes the shared record");
+  assert.equal(other.get().theme, "ink");
+});
+
+test("apply sets the pair, size and motion on the root; matrix and sentinel clear the pair", () => {
+  const env = fakeEnv();
+  const p = createPrefs({ env });
+  p.set({ theme: "harbor", mode: "dark", scale: 112, motion: "reduced" });
+  assert.equal(env.attrs.get("data-pair"), "harbor");
+  assert.equal(env.attrs.get("data-pair-mode"), "dark");
+  assert.equal(env.attrs.get("data-motion"), "off");
+  assert.equal(env.style.get("--ctl-user"), "1.12");
+  p.set({ theme: "matrix", motion: "full" });
+  assert.equal(env.attrs.has("data-pair"), false);
+  assert.equal(env.attrs.has("data-motion"), false);
+});
+
+test("older keys are written so a page not yet moved still follows, and read when no record exists", () => {
+  const env = fakeEnv();
+  createPrefs({ env }).set({ theme: "matrix", mode: "dark" });
+  assert.equal(env.store.get("neon1.style"), "matrix");
+  assert.equal(env.store.get("neon1.mode"), "dark");
+  const legacy = new Map([["neon1.style", "matrix"], ["neon1.mode", "dark"]]);
+  assert.deepEqual(createPrefs({ env: fakeEnv("localhost", { value: "" }, legacy) }).get(), { theme: "matrix", mode: "dark", scale: 100, motion: "full" });
+});

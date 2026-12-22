@@ -71,6 +71,14 @@ Sentinel is a plain sans with no rain. Matrix keeps the mono labels and rain. On
 
 In Matrix, the landing's rain section is fixed art with a black ground in both light and dark modes, by design: it is neon1's informal, creative side, not a theme surface. Everything else, the Knowledge Center included, follows light and dark. Do not "fix" it.
 
+## Settings and theme pairs
+
+One settings dialog (`<n1-settings>` in `@neon1llc/ui`) is the only place a person sets theme, mode, size, motion and cookies, in every product. A button with `data-n1-settings-open` opens it; the site puts a gear in the footer, the portals put one in the menu's top row beside the light/dark switch. The record is one cookie, `n1_look` on `Domain=neon1.tech` (`theme.mode.size.motion`, for example `harbor.dark.112.f`), and applies everywhere. A product's own "use here only" switch stores its own record under `neon1.prefs.<product>` and ignores the shared one until it is switched off.
+
+Theme is one of six pairs, each a light and a dark side: sentinel, matrix, harbor, ember, dusk, ink. Mode is light, dark or system (light by default). Size is 100, 112 or 125 and sets `--ctl-user`, which the control scale in `neon1.css` multiplies, so bars, menus, buttons and the Neo launcher grow together. A pair other than Matrix is Sentinel's structure with a different palette: `pairs.css` (generated from `packages/ui/src/pairs.js` by `scripts/gen-pairs.mjs`) sets the same tokens Sentinel sets under `data-pair` and `data-pair-mode`, and `--accent-blend`, a quiet gradient used only on the bar underline, the card title rule, the primary button and the gear on hover. Every pair passes 4.5:1 for text and 3:1 for interface parts and the gradient's stops (`packages/tokens/test/pairs.test.js`).
+
+Prior art: GitHub appearance (one theme or follow the system, separate day and night themes), VS Code (preferred light and dark theme, settings sync), Radix Themes (appearance, accent and gray tokens, scaling on one root), Linear preferences (one surface for all of it).
+
 ## Shape and targets
 
 Corners: `--glass-r` 8 for panes and chips, 1NEON's `--r-sm` 10 for controls and `--r` 14 for cards. Primary touch targets are at least 44 by 44. Fields are 16px or larger on a touch screen. Focus is a 2px ring on `--focus`, offset 2.
