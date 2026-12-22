@@ -152,20 +152,20 @@
 .one { font-size: var(--wm-one, 1em); font-weight: var(--wm-one-w, 700); }
 
 /* The top bar and the neon1 logo in it, placed the same on every neon1 page */
-.n1-bar { position: fixed; left: 0; right: 0; top: 0; height: 64px; z-index: 8; }
+.n1-bar { position: fixed; left: 0; right: 0; top: 0; height: var(--chrome-h, 64px); z-index: 8; }
 /* Home-screen apps draw under the status bar; keep the bar's content below it */
 .n1-bar { padding-top: env(safe-area-inset-top); box-sizing: content-box; }
 /* 1NEON pause notice: fixed above the fixed bar; frame.js sets --pause-h */
 .pause-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); justify-content: center; padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: var(--fs-sm); line-height: 1.4; text-align: center; }
 :root.paused body { padding-top: var(--pause-h); }
 :root.paused .n1-bar { top: var(--pause-h); }
-.n1-inner { max-width: var(--wrap, 1200px); height: 64px; margin: 0 auto; display: flex; align-items: center; gap: var(--sp-4);
+.n1-inner { max-width: var(--wrap, 1200px); height: var(--chrome-h, 64px); margin: 0 auto; display: flex; align-items: center; gap: var(--sp-4);
   padding: 0 max(var(--sp-5), env(safe-area-inset-right)) 0 max(var(--sp-5), env(safe-area-inset-left)); }
 .n1-logo { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--glass-r); color: var(--neon);
   text-decoration: none; font: 700 var(--fs-sm) var(--mono); letter-spacing: .06em; text-shadow: 0 0 8px rgb(var(--neon-rgb) / .45); }
 /* The logo's padding is its hover pill, so the pill hangs outside the page padding and the mark itself sits on the content's left line, as the menu button and 1NEON sit on the right one */
 .n1-logo { margin-left: calc(-1 * var(--sp-3)); }
-.n1-logo svg { width: 26px; height: 26px; }
+.n1-logo svg { width: round(calc(26px * var(--view-k) * var(--ctl-user)), 2px); height: round(calc(26px * var(--view-k) * var(--ctl-user)), 2px); }
 
 /* Rain controls: three glass chips in the bottom-right corner. The row is as tall as Neo's 48px
    launcher and shares its bottom edge, so both corners sit on one line, clear of the home indicator */
