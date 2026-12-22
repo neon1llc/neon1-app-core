@@ -81,3 +81,16 @@ test("older keys are written so a page not yet moved still follows, and read whe
   const legacy = new Map([["neon1.style", "matrix"], ["neon1.mode", "dark"]]);
   assert.deepEqual(createPrefs({ env: fakeEnv("localhost", { value: "" }, legacy) }).get(), { theme: "matrix", mode: "dark", scale: 100, motion: "full" });
 });
+
+test("hasRecord is false until something was chosen, then true, and an override counts", () => {
+  const env = fakeEnv();
+  const p = createPrefs({ product: "1neon", env });
+  assert.equal(p.hasRecord(), false);
+  p.set({ mode: "dark" });
+  assert.equal(p.hasRecord(), true);
+  const env2 = fakeEnv("localhost", { value: "" }, new Map([["neon1.style", "matrix"]]));
+  assert.equal(createPrefs({ env: env2 }).hasRecord(), false);
+  const p2 = createPrefs({ product: "x", env: env2 });
+  p2.setOverride(true);
+  assert.equal(p2.hasRecord(), true);
+});

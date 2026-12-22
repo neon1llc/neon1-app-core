@@ -97,6 +97,8 @@ export function createPrefs({ product = "site", env = browserEnv() } = {}) {
     product,
     /** The record this product shows: its own when it has an override, else the shared one */
     get: () => ownRecord() || clean(shared()),
+    /** Whether a choice was ever saved for this product (its own record, the shared cookie, or the mirror); false means nothing was chosen yet */
+    hasRecord: () => ownRecord() !== null || cookieRecord() !== null || mirrorRecord() !== null,
     /** Whether this product has its own record ("use here only") */
     isOverride: () => ownRecord() !== null,
     /** Change some fields. With an override on this writes the product's record; otherwise the shared one */
