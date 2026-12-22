@@ -1,4 +1,4 @@
-// @neon1llc/ui menufit - A drop-down that ends inside what's on screen and scrolls within
+// packages/ui/src/menufit.ts - A drop-down that ends inside what's on screen and scrolls within
 // itself, and closes on a tap outside it.
 
 

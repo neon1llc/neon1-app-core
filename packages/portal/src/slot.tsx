@@ -1,4 +1,4 @@
-// @neon1llc/portal slot - Radix's asChild idea in a few lines: the part renders its props onto its one child
+// packages/portal/src/slot.tsx - Radix's asChild idea in a few lines: the part renders its props onto its one child
 // instead of a tag of its own, so a router's link (or any element) can be the row.
 import { cloneElement, isValidElement, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 

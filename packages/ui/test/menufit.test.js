@@ -1,3 +1,5 @@
+// packages/ui/test/menufit.test.js - How much room a drop-down gets, and that the hooks are exported.
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitRoom, useMenuFit, useTapOutside } from "../src/index.ts";

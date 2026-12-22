@@ -1,9 +1,12 @@
+// packages/portal/test/frame.test.tsx - The frame's markup, focus mode and menu arrow keys, rendered without a browser.
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement as h } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { Content, MenuList, MenuRow, MenuSep, Scrim, Shell, Side, SkipLink, TabBar, Top, TopOverflow, menuArrows } from "../src/index.ts";
 
+// A side menu with one row, for tests that only vary its props
 const side = (props = {}) => h(Side, { head: h("a", { className: "brand" }, "x"), ...props }, h(MenuList, null, h(MenuRow, { label: "Home", href: "#home" })));
 
 test("a plain Shell draws the plain frame and leaves no attributes", () => {
@@ -97,11 +100,13 @@ function menu(open: boolean) {
   const el = { classList: { contains: () => open }, querySelectorAll: () => stops } as unknown as HTMLElement;
   return { el, stops };
 }
+// Sends one key to the menu and reports whether the menu took it
 const press = (el: HTMLElement, target: unknown, key: string) => {
   let prevented = false;
   menuArrows({ key, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, currentTarget: el, target, preventDefault() { prevented = true; } } as never);
   return prevented;
 };
+// node has no DOM, so menuArrows' Element checks need a stand-in class
 (globalThis as { Element?: unknown }).Element ??= class {};
 
 test("arrow keys step between rows, Home and End jump, and a closed menu ignores them", () => {

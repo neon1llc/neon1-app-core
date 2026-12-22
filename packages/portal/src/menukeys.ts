@@ -1,4 +1,4 @@
-// @neon1llc/portal menukeys - Arrow keys inside the open menu: Up and Down step between its links and buttons,
+// packages/portal/src/menukeys.ts - Arrow keys inside the open menu: Up and Down step between its links and buttons,
 // Home and End jump to the first and last. Tab still works as before. The organization chooser and the
 // switches keep their own arrow keys.
 

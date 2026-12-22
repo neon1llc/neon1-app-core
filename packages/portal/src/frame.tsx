@@ -1,4 +1,4 @@
-// @neon1llc/portal frame - The portal's layout chrome as slots: Shell holds Side (the menu), Top (the bar), Content and
+// packages/portal/src/frame.tsx - The portal's layout chrome as slots: Shell holds Side (the menu), Top (the bar), Content and
 // TabBar. Each part draws the markup and class names the apps' stylesheets already style, and takes what goes in it
 // from the app. Composition follows shadcn/ui's Sidebar (Provider, Sidebar, Menu, MenuButton); `asChild` follows Radix's Slot.
 //
@@ -23,8 +23,10 @@ export interface Reading {
   print?: boolean;
 }
 
+// Whether focus mode is on, so the menu, bar and tab bar can hide themselves without props threaded through the app
 const FocusCtx = createContext(false);
 
+/** The frame's root settings, on top of the reading settings */
 export interface ShellProps extends Reading {
   /** The rail form of the menu (`mini`) */
   mini?: boolean;
@@ -37,6 +39,7 @@ export interface ShellProps extends Reading {
   children?: ReactNode;
 }
 
+/** The root of the frame: turns the settings into root classes and `data-*` attributes and shares focus mode with the parts */
 export function Shell({ mini, signedOut, focus, exit, look, text, motion, contrast, print, children }: ShellProps) {
   return (
     <FocusCtx.Provider value={Boolean(focus)}>
@@ -66,6 +69,7 @@ export function Scrim({ open, onClose }: { open: boolean; onClose: () => void })
   return <div className={cx("scrim", !open && "closing")} onClick={onClose} aria-hidden="true" />;
 }
 
+/** The side menu's parts and state; other attributes pass through to the `<aside>` */
 export interface SideProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   open?: boolean;
   leaving?: boolean;
@@ -89,6 +93,7 @@ export interface SideProps extends Omit<HTMLAttributes<HTMLElement>, "children">
   onScrollArea?: () => void;
 }
 
+/** The side menu: head, optional switcher, rows and foot, with the arrow keys of menukeys.ts. Hidden and inert in focus mode */
 export function Side({ open, leaving, inert, head, switcher, children, foot, footer, scrolls = true, scrollRef, onScrollArea, className, onKeyDown, ...rest }: SideProps) {
   const focus = useContext(FocusCtx);
   return (
@@ -121,6 +126,7 @@ export function Side({ open, leaving, inert, head, switcher, children, foot, foo
   );
 }
 
+/** A list of menu rows */
 export function MenuList({ className, children, ...rest }: HTMLAttributes<HTMLUListElement>) {
   return <ul {...rest} className={cx("nav", className)}>{children}</ul>;
 }
@@ -130,6 +136,7 @@ export function MenuSep({ children }: { children?: ReactNode }) {
   return <li className="sep"><span className="lbl gl"><span className="gt">{children}</span></span></li>;
 }
 
+/** One row's content and target; aria attributes pass through to the link */
 export interface MenuRowProps extends AriaAttributes {
   icon?: ReactNode;
   label: ReactNode;
@@ -163,6 +170,7 @@ export function MenuRow({ icon, label, badge, current, asChild, href, onClick, t
   );
 }
 
+/** What the top bar holds, in drawing order */
 export interface TopProps {
   /** Mark and name, before the menu button; absent in the rail form */
   brand?: ReactNode;
@@ -174,6 +182,7 @@ export interface TopProps {
   children?: ReactNode;
 }
 
+/** The top bar: brand, menu button, crumbs, then the app's controls at the end. Hidden and inert in focus mode */
 export function Top({ brand, menuButton, crumbs, children }: TopProps) {
   const focus = useContext(FocusCtx);
   return (

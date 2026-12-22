@@ -1,5 +1,7 @@
+# .github/workflows/publish.yml - Publishes each package whose version is not on GitHub Packages yet, when main changes.
+# A changed package with an unchanged version publishes nothing.
+
 name: publish
-# Publishes each package whose version is not on GitHub Packages yet, when main changes
 on:
   push:
     branches: [main]

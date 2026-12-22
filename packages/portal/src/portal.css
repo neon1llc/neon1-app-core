@@ -1,4 +1,4 @@
-/* @neon1llc/portal - The rules only the new parts need. The frame's own look stays in each app's stylesheet and tokens
+/* packages/portal/src/portal.css - The rules only the new parts need. The frame's own look stays in each app's stylesheet and tokens
  * (CSS variables only; no theme name is known here). Every rule starts from an attribute or a class that exists only when asked for. */
 
 /* Reading: root text size. Spacing and type in the scale follow it because they are in rem */
