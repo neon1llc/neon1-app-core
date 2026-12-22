@@ -11,41 +11,69 @@
 // panel (a swatch per theme); Linear's single preferences surface. The title carries an edge-to-edge rule, targets are 44px
 // and inputs 16px so a phone never zooms.
 
-import { PAIRS, THEMES, SCALES } from "./pairs.js";
+import { PAIRS, THEMES, SCALES, SCALE_MIN, SCALE_MAX, SCALE_STEP } from "./pairs.js";
 import { createPrefs, watch } from "./prefs.js";
 
-export const gearSvg = () => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+import { gearSvg } from "./gear.js";
+export { gearSvg };
 
 const CSS = `
-html.n1-settings-open { overflow: hidden; }
-.n1-settings { box-sizing: border-box; width: min(30rem, calc(100vw - var(--sp-4, 1rem) * 2)); max-height: min(92dvh, 44rem); margin: auto; padding: 0; border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-radius: var(--glass-r, 8px); background: var(--panel, #fff); color: var(--text, #111); overflow: hidden; font: var(--fs-ui, .875rem) / 1.4 var(--sans, system-ui, sans-serif); }
+html.n1-settings-open { overflow: hidden; scrollbar-gutter: stable; }   /* the page keeps its scrollbar's room, so nothing reflows as the dialog opens or closes */
+.n1-settings { box-sizing: border-box; width: min(30rem, calc(100vw - var(--sp-4, 1rem) * 2)); max-height: min(92dvh, 44rem); margin: auto; padding: 0; border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-radius: var(--glass-r, 8px); background: var(--panel, #fff); color: var(--text, #111); overflow: hidden; font: var(--fs-ui, .875rem) / 1.4 var(--sans, system-ui, sans-serif); box-shadow: var(--lift-deep, 0 12px 32px rgb(0 0 0 / .3)); opacity: 0; translate: 0 var(--sp-2, .5rem); scale: .98; transition: opacity var(--t-base, .3s) var(--ease-open, ease), translate var(--t-base, .3s) var(--ease-open, ease), scale var(--t-base, .3s) var(--ease-open, ease); }
 .n1-settings[open] { display: flex; flex-direction: column; }
-.n1-settings::backdrop { background: rgb(0 0 0 / .55); }
+.n1-settings.n1-shown { opacity: 1; translate: 0 0; scale: 1; }
+.n1-settings.n1-shown:not([open]) { opacity: 0; }
+.n1-settings::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity var(--t-base, .3s) var(--ease, ease); }
+.n1-settings.n1-shown::backdrop { opacity: 1; }
 .n1-settings * { box-sizing: border-box; }
 .n1-settings:focus { outline: none; }
+.n1-settings { overscroll-behavior: contain; will-change: opacity, translate, scale; }
 .n1-settings-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3, .75rem); padding: var(--sp-2, .5rem) var(--sp-2, .5rem) var(--sp-2, .5rem) var(--pad-card, 1rem); border-bottom: 1px solid var(--line, rgb(0 0 0 / .14)); }
 .n1-settings-head h2 { margin: 0; padding-top: 1px; font-size: var(--fs-md, .9375rem); font-weight: 650; color: var(--text, inherit); }
 .n1-settings-x { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-pill, 999px); background: transparent; color: var(--text, inherit); cursor: pointer; }
 .n1-settings-x:hover { background: var(--accent-soft, rgb(0 0 0 / .06)); color: var(--accent, inherit); }
-.n1-settings-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--pad-card, 1rem); display: grid; gap: var(--sp-5, 1.5rem); }
+.n1-settings-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: var(--pad-card, 1rem); display: grid; gap: var(--sp-5, 1.5rem); }
 .n1-settings fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .n1-settings legend { float: left; width: 100%; padding: 0; margin: 0 0 var(--sp-2, .5rem); font-size: var(--fs-xs, .75rem); font-weight: 600; color: var(--muted, inherit); letter-spacing: .02em; }
 .n1-settings legend + * { clear: both; }
 .n1-settings input[type=radio], .n1-settings input[type=checkbox] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
 .n1-sw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2, .5rem); }
-.n1-sw { position: relative; display: grid; gap: var(--sp-1, .25rem); justify-items: center; padding: var(--sp-2, .5rem); min-height: 44px; border: 1px solid var(--line, rgb(0 0 0 / .14)); border-radius: var(--glass-r, 8px); cursor: pointer; font-size: var(--fs-sm, .8125rem); color: var(--text, inherit); }
-.n1-sw:hover { border-color: var(--accent, currentColor); }
-.n1-sw:has(input:checked) { border-color: var(--accent, currentColor); box-shadow: 0 0 0 1px var(--accent, currentColor); }
-.n1-sw:has(input:focus-visible), .n1-seg label:has(input:focus-visible), .n1-use:has(input:focus-visible) { outline: 2px solid var(--focus, var(--accent, currentColor)); outline-offset: 2px; }
-.n1-chip { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 2.5rem; overflow: hidden; border-radius: calc(var(--glass-r, 8px) - 2px); border: 1px solid var(--line, rgb(0 0 0 / .14)); }
-.n1-chip i { display: grid; place-items: center; background: var(--g); color: var(--k); font: 700 var(--fs-xs, .75rem) / 1 var(--sans, system-ui, sans-serif); font-style: normal; position: relative; }
-.n1-chip i::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 6px; height: 3px; border-radius: 2px; background: var(--a); }
+.n1-sw { position: relative; display: grid; gap: var(--sp-2, .5rem); justify-items: stretch; padding: var(--sp-2, .5rem); border: 1px solid var(--line, rgb(0 0 0 / .14)); border-radius: var(--glass-r, 8px); cursor: pointer; font-size: var(--fs-sm, .8125rem); color: var(--text, inherit); }
+.n1-sw > span:last-child { text-align: center; }
+.n1-sw:hover { border-color: var(--line-strong, currentColor); }
+.n1-sw:has(input:checked) { border-color: var(--accent, currentColor); box-shadow: 0 0 0 1px var(--accent, currentColor); font-weight: 600; }
+.n1-sw:has(input:focus-visible), .n1-seg label:has(input:focus-visible), .n1-use:has(input:focus-visible), .n1-range:has(input:focus-visible) { outline: 2px solid var(--focus, var(--accent, currentColor)); outline-offset: 2px; }
+.n1-chip { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-1, .25rem); width: 100%; }
+/* One half of a preview: a small page painted with the theme's own role tokens (data-pv carries them), a bar with the blend underline, a card with a heading, a muted line and an accent button. A hairline in its own ink separates it from the panel behind it */
+.n1-pv { position: relative; display: grid; grid-template-rows: .5rem 1fr; min-height: 3.75rem; overflow: hidden; border-radius: calc(var(--glass-r, 8px) - 3px); background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); font: 600 var(--fs-xs, .75rem) / 1 var(--sans, system-ui, sans-serif); }
+.n1-pv-bar { position: relative; background: var(--surface); }
+.n1-pv-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent-blend, var(--accent)); }
+.n1-pv-card { display: grid; align-content: center; gap: 3px; margin: 4px; padding: 4px 5px; border-radius: 3px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.n1-pv-card b { font-size: var(--fs-xs, .75rem); line-height: 1; font-weight: 700; color: var(--ink); }
+.n1-pv-card i { display: block; height: 2px; width: 70%; border-radius: 1px; background: var(--muted); font-style: normal; }
+.n1-pv-card u { display: block; height: 6px; width: 46%; border-radius: 3px; background: var(--accent-blend, var(--accent)); text-decoration: none; }
+/* Matrix's character: mono type, a glow on the heading and the button, a hint of falling code on the dark side */
+.n1-pv[data-fx="matrix"] { font-family: var(--mono, ui-monospace, monospace); }
+.n1-pv[data-fx="matrix"] .n1-pv-card b { text-shadow: 0 0 6px var(--glow); color: var(--accent); }
+.n1-pv[data-fx="matrix"] .n1-pv-card u { box-shadow: 0 0 6px var(--glow); }
+.n1-pv[data-fx="matrix"][data-pv$=".dark"] { background-image: repeating-linear-gradient(90deg, transparent 0 7px, rgb(0 230 118 / .16) 7px 8px); }
 .n1-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-radius: var(--glass-r, 8px); overflow: hidden; }
 .n1-seg label { display: grid; place-items: center; min-height: 44px; padding: 0 var(--sp-3, .75rem); cursor: pointer; font-size: var(--fs-ui, .875rem); color: var(--text, inherit); }
 .n1-seg label > span { padding-top: 1px; }
 .n1-seg label + label { border-left: 1px solid var(--line, rgb(0 0 0 / .14)); }
 .n1-seg label:hover { background: var(--accent-soft, rgb(0 0 0 / .06)); }
 .n1-seg label:has(input:checked) { background: var(--accent, #000); color: var(--accent-ink, #fff); font-weight: 600; }
+/* Size: a native range snapping to 12.5 steps, with a tick under each step (longer at 75, 100, 125, 150) and the value beside the legend */
+.n1-range { --th: 1.5rem; position: relative; display: block; }
+.n1-range input { display: block; width: 100%; height: 44px; margin: 0; padding: 0; background: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.n1-range input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--line-strong, rgb(0 0 0 / .4)); }
+.n1-range input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line-strong, rgb(0 0 0 / .4)); }
+.n1-range input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--th); height: var(--th); margin-top: calc((4px - var(--th)) / 2); border: 2px solid var(--panel, #fff); border-radius: 50%; background: var(--accent, #000); box-shadow: 0 0 0 1px var(--accent, #000); }
+.n1-range input::-moz-range-thumb { box-sizing: border-box; width: var(--th); height: var(--th); border: 2px solid var(--panel, #fff); border-radius: 50%; background: var(--accent, #000); box-shadow: 0 0 0 1px var(--accent, #000); }
+.n1-ticks { position: absolute; left: calc(var(--th) / 2); right: calc(var(--th) / 2); top: 34px; height: .625rem; pointer-events: none; }
+.n1-ticks i { position: absolute; top: 0; width: 1px; height: 4px; margin-left: -.5px; background: var(--line-strong, rgb(0 0 0 / .4)); }
+.n1-ticks i.long { height: .625rem; background: var(--muted, #666); }
+.n1-scale-val { float: right; font-weight: 600; color: var(--text, inherit); font-variant-numeric: tabular-nums; }
 .n1-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3, .75rem); min-height: 44px; }
 .n1-row > span { font-size: var(--fs-ui, .875rem); }
 .n1-btn { min-height: 44px; padding: 0 var(--sp-4, 1rem); border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-radius: var(--glass-r, 8px); background: transparent; color: var(--accent, inherit); font: 600 var(--fs-sm, .8125rem) var(--sans, system-ui, sans-serif); cursor: pointer; }
@@ -55,13 +83,14 @@ html.n1-settings-open { overflow: hidden; }
 .n1-use .n1-tr::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted, #666); transition: translate var(--t-base, .15s) var(--ease, ease); }
 .n1-use input:checked + .n1-tr { border-color: var(--accent, #000); background: var(--accent-soft, rgb(0 0 0 / .08)); }
 .n1-use input:checked + .n1-tr::after { translate: 18px 0; background: var(--accent, #000); }
-@media (prefers-reduced-motion: reduce) { .n1-use .n1-tr::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .n1-settings, .n1-settings::backdrop, .n1-use .n1-tr::after { transition: none; } }
+:root[data-motion="off"] .n1-settings, :root[data-motion="off"] .n1-settings::backdrop { transition: none; }
 @media (max-width: 480px) { .n1-settings { width: calc(100vw - var(--sp-3, .75rem) * 2); max-height: 94dvh; } .n1-sw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 `;
 
 const T = {
-  settings: "settings", close: "close", theme: "theme", mode: "mode", light: "light", dark: "dark", system: "system",
-  size: "size", motion: "motion", full: "full", reduced: "reduced", cookies: "cookies", manage: "manage", here: "use here only",
+  settings: "settings", only: "only on", close: "close", theme: "theme", mode: "mode", light: "light", dark: "dark", system: "system",
+  size: "size", motion: "motion", full: "full", reduced: "reduced", cookies: "cookies", manage: "manage",
 };
 let sheet = null;
 const install = () => {
@@ -69,6 +98,8 @@ const install = () => {
   try { sheet = new CSSStyleSheet(); sheet.replaceSync(CSS); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }
   catch { const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); sheet = s; }
 };
+// The name a product goes by in the dialog: "neon1.tech settings", "only on neon1.tech"
+const LABELS = { site: "neon1.tech", "1neon": "1NEON", admin: "Admin", bright: "Bright" };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 let uid = 0;
 
@@ -78,6 +109,7 @@ export class N1Settings extends HTMLElement {
     install();
     this.lc = this.hasAttribute("lowercase");
     this.product = this.getAttribute("product") || "site";
+    this.label = this.getAttribute("label") || LABELS[this.product] || this.product;
     this.prefs ||= createPrefs({ product: this.product });
     if (!this.prefs.__watched) { watch(this.prefs); this.prefs.__watched = true; }
     this.extras = [...this.querySelectorAll("[data-n1-settings-row]")];
@@ -90,48 +122,63 @@ export class N1Settings extends HTMLElement {
     this.dialog.addEventListener("close", () => this.#closed());
     this.dialog.addEventListener("click", (e) => { if (e.target === this.dialog) this.close(); });
     this.dialog.addEventListener("change", (e) => this.#changed(e));
+    this.dialog.addEventListener("input", (e) => this.#input(e));
+    // Escape closes with the same ease as the close button
+    this.dialog.addEventListener("cancel", (e) => { e.preventDefault(); this.close(); });
     this.dialog.addEventListener("click", (e) => { if (e.target.closest?.(".n1-settings-x")) this.close(); if (e.target.closest?.("[data-n1-cookies]")) document.dispatchEvent(new CustomEvent("n1:settings-cookies")); });
     this.unsub = this.prefs.subscribe(() => { if (this.dialog.open) this.#sync(); });
     this.#opener = (e) => { const b = e.target.closest?.("[data-n1-settings-open]"); if (b) { e.preventDefault(); this.open(b); } };
     document.addEventListener("click", this.#opener);
-    this.#pop = () => { if (this.dialog.open && !history.state?.n1s) { this.#viaBack = true; this.dialog.close(); } };
+    this.#pop = () => { if (this.dialog.open && !history.state?.n1s) { this.#viaBack = true; this.dialog.classList.remove("n1-shown"); this.dialog.close(); } };
     addEventListener("popstate", this.#pop);
     this.hidden = false;
   }
   disconnectedCallback() { document.removeEventListener("click", this.#opener); removeEventListener("popstate", this.#pop); this.unsub?.(); }
 
-  #opener; #pop; #from = null; #viaBack = false; #pushed = false;
+  #opener; #pop; #closing = false; #from = null; #viaBack = false; #pushed = false;
   t(k) { return this.lc ? T[k] : cap(T[k]); }
+  title() { return `${this.label} ${this.lc ? T.settings : T.settings}`; }
 
   #build() {
     const id = this.id0, t = (k) => this.t(k);
-    const sw = THEMES.map((n) => { const p = PAIRS[n], L = p.light, D = p.dark;
-      return `<label class="n1-sw"><input type="radio" name="${id}-theme" value="${n}"><span class="n1-chip" aria-hidden="true"><i data-g="${L.ground}" data-k="${L.ink}" data-a="${L.accent}">Aa</i><i data-g="${D.ground}" data-k="${D.ink}" data-a="${D.accent}">Aa</i></span><span>${this.lc ? p.label : cap(p.label)}</span></label>`; }).join("");
+    const half = (n, mode) => `<span class="n1-pv"${PAIRS[n].effects ? ` data-fx="${PAIRS[n].effects}"` : ""} data-pv="${n}.${mode}"><span class="n1-pv-bar"></span><span class="n1-pv-card"><b>Aa</b><i></i><u></u></span></span>`;
+    const sw = THEMES.map((n) => `<label class="n1-sw"><input type="radio" name="${id}-theme" value="${n}"><span class="n1-chip" aria-hidden="true">${half(n, "light")}${half(n, "dark")}</span><span>${this.lc ? PAIRS[n].label : cap(PAIRS[n].label)}</span></label>`).join("");
     const seg = (name, items) => `<div class="n1-seg">${items.map(([v, l]) => `<label><input type="radio" name="${id}-${name}" value="${v}"><span>${l}</span></label>`).join("")}</div>`;
     this.dialog.innerHTML = `
-      <div class="n1-settings-head"><h2 id="${id}-t">${t("settings")}</h2><button type="button" class="n1-settings-x" aria-label="${t("close")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="n1-settings-head"><h2 id="${id}-t">${this.title()}</h2><button type="button" class="n1-settings-x" aria-label="${t("close")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="n1-settings-body">
         <fieldset><legend>${t("theme")}</legend><div class="n1-sw-grid">${sw}</div></fieldset>
         <fieldset><legend>${t("mode")}</legend>${seg("mode", [["light", t("light")], ["dark", t("dark")], ["system", t("system")]])}</fieldset>
-        <fieldset><legend>${t("size")}</legend>${seg("scale", SCALES.map((s) => [s, `${s}%`]))}</fieldset>
+        <fieldset><legend>${t("size")}<span class="n1-scale-val" data-n1-scale-val></span></legend><div class="n1-range"><input type="range" name="${id}-scale" min="${SCALE_MIN}" max="${SCALE_MAX}" step="${SCALE_STEP}" aria-label="${t("size")}"><div class="n1-ticks" aria-hidden="true">${SCALES.map((v, i) => `<i${v % 25 === 0 ? ' class="long"' : ""} data-pos="${(i / (SCALES.length - 1) * 100).toFixed(4)}"></i>`).join("")}</div></div></fieldset>
         <fieldset><legend>${t("motion")}</legend>${seg("motion", [["full", t("full")], ["reduced", t("reduced")]])}</fieldset>
         ${this.hasAttribute("cookies") ? `<div class="n1-row"><span>${t("cookies")}</span><button type="button" class="n1-btn" data-n1-cookies>${t("manage")}</button></div>` : ""}
         <div class="n1-extras"></div>
-        <label class="n1-use"><span>${t("here")}</span><input type="checkbox" name="${id}-here"><span class="n1-tr" aria-hidden="true"></span></label>
+        <label class="n1-use"><span>${t("only")} ${this.label}</span><input type="checkbox" name="${id}-here"><span class="n1-tr" aria-hidden="true"></span></label>
       </div>`;
-    // Set through CSSOM, not style attributes, so a strict style-src policy allows the swatch colors
-    for (const i of this.dialog.querySelectorAll(".n1-chip i")) for (const k of ["g", "k", "a"]) i.style.setProperty(`--${k}`, i.dataset[k]);
+    // Set through CSSOM, not style attributes, so a strict style-src policy allows the tick positions
+    for (const i of this.dialog.querySelectorAll(".n1-ticks i")) i.style.setProperty("left", `${i.dataset.pos}%`);
     const host = this.dialog.querySelector(".n1-extras");
     if (this.extras.length) for (const e of this.extras) host.append(e); else host.remove();
   }
   #sync() {
     const r = this.prefs.get(), id = this.id0, q = (n, v) => this.dialog.querySelector(`input[name="${id}-${n}"][value="${v}"]`);
-    for (const [n, v] of [["theme", r.theme], ["mode", r.mode], ["scale", r.scale], ["motion", r.motion]]) { const el = q(n, v); if (el) el.checked = true; }
+    for (const [n, v] of [["theme", r.theme], ["mode", r.mode], ["motion", r.motion]]) { const el = q(n, v); if (el) el.checked = true; }
+    const range = this.dialog.querySelector(`input[name="${id}-scale"]`);
+    if (range) { range.value = String(r.scale); range.setAttribute("aria-valuetext", `${r.scale} percent`); }
+    const val = this.dialog.querySelector("[data-n1-scale-val]"); if (val) val.textContent = `${r.scale}%`;
     this.dialog.querySelector(`input[name="${id}-here"]`).checked = this.prefs.isOverride();
+  }
+  #input(e) {
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement) || el.type !== "range") return;
+    const v = Number(el.value);
+    el.setAttribute("aria-valuetext", `${v} percent`);
+    const val = this.dialog.querySelector("[data-n1-scale-val]"); if (val) val.textContent = `${v}%`;
+    this.prefs.set({ scale: v });
   }
   #changed(e) {
     const el = e.target, id = this.id0;
-    if (!(el instanceof HTMLInputElement)) return;
+    if (!(el instanceof HTMLInputElement) || el.type === "range") return;
     if (el.name === `${id}-here`) { this.prefs.setOverride(el.checked); this.#sync(); return; }
     const key = el.name.slice(id.length + 1);
     if (!["theme", "mode", "scale", "motion"].includes(key)) return;
@@ -143,7 +190,12 @@ export class N1Settings extends HTMLElement {
     if (!this.dialog.firstChild) this.#build();
     this.#from = from || document.activeElement;
     this.#sync();
-    if (!this.dialog.open) this.dialog.showModal();
+    if (!this.dialog.open) {
+      this.dialog.classList.remove("n1-shown");
+      this.dialog.showModal();
+      // Two frames: the first paints the dialog at its start, the second sets the end, so the ease runs
+      requestAnimationFrame(() => requestAnimationFrame(() => this.dialog.classList.add("n1-shown")));
+    }
     document.documentElement.classList.add("n1-settings-open");
     // Back closes it on a phone: the dialog takes one history entry while it is open
     try { history.pushState({ ...(history.state || {}), n1s: 1 }, ""); this.#pushed = true; } catch { this.#pushed = false; }
@@ -151,12 +203,26 @@ export class N1Settings extends HTMLElement {
     this.dialog.focus({ preventScroll: true });
     this.dispatchEvent(new CustomEvent("n1:settings-open", { bubbles: true }));
   }
-  close() { if (this.dialog?.open) this.dialog.close(); }
+  // Closing runs the ease out first (nothing when motion is reduced, the durations are zero), then closes the dialog
+  close() {
+    const d = this.dialog;
+    if (!d?.open || this.#closing) return;
+    const ms = Math.max(0, ...getComputedStyle(d).transitionDuration.split(",").map((x) => (parseFloat(x) || 0) * (x.includes("ms") ? 1 : 1000)));
+    d.classList.remove("n1-shown");
+    if (!ms) { d.close(); return; }
+    this.#closing = true;
+    let done = false;
+    const end = () => { if (done) return; done = true; this.#closing = false; clearTimeout(t); d.removeEventListener("transitionend", on); if (d.open) d.close(); };
+    const on = (e) => { if (e.target === d && e.propertyName === "opacity") end(); };
+    const t = setTimeout(end, ms + 80);
+    d.addEventListener("transitionend", on);
+  }
   #closed() {
     document.documentElement.classList.remove("n1-settings-open");
     const back = this.#pushed && !this.#viaBack && history.state?.n1s;
     this.#pushed = false; this.#viaBack = false;
-    if (back) history.back();
+    // The history step goes back after the next paint, so the page's own popstate work (scroll memory, views) never lands in the frames of the close
+    if (back) requestAnimationFrame(() => setTimeout(() => history.back(), 0));
     const f = this.#from; this.#from = null;
     if (f && f.isConnected) f.focus({ preventScroll: true });
     this.dispatchEvent(new CustomEvent("n1:settings-close", { bubbles: true }));

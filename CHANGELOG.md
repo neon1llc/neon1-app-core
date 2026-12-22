@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- `@neon1llc/tokens` 0.1.11 and `@neon1llc/ui` 0.3.0: a theme is only a palette filling one set of role tokens. Sentinel and Matrix pin their exact palettes; Matrix's rain, glow and mono type are an effects layer (`data-effects="matrix"`); `data-rule` marks the themes that draw the accent blend. Settings dialog: eases in and out, a 75–150% size slider in 12.5 steps, previews that show each theme's own ground, surface, ink and accent, "<product> settings" and "only on <product>" wording, and `gear.js` so a page can draw the gear without loading the dialog. New `theme-lint` check that fails when theme-name references grow.
 - `@neon1llc/tokens`, `@neon1llc/ui` and `@neon1llc/portal` packages
 - `@neon1llc/credits` 0.2.0: free allowance $0.75 a month and pool $15, top-ups $5/$10/$20/$50 or any whole dollar from $5 to $500 (`validTopUp`)
 - `@neon1llc/credits` 0.1.0: at-cost AI credit ledger, break-even top-up quotes, metering and a zero-margin report

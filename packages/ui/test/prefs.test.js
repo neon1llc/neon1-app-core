@@ -18,17 +18,20 @@ function fakeEnv(host = "dev.neon1.tech", jar = { value: "" }, store = new Map()
 }
 
 test("the cookie round-trips and the older two-part form still parses", () => {
-  assert.equal(serialize({ theme: "harbor", mode: "dark", scale: 112, motion: "reduced" }), "harbor.dark.112.r");
-  assert.deepEqual(parse("harbor.dark.112.r"), { theme: "harbor", mode: "dark", scale: 112, motion: "reduced" });
+  assert.equal(serialize({ theme: "harbor", mode: "dark", scale: 112.5, motion: "reduced" }), "harbor.dark.1125.r");
+  assert.equal(serialize({ theme: "harbor", mode: "dark", scale: 75, motion: "full" }), "harbor.dark.075.f");
+  assert.deepEqual(parse("harbor.dark.1125.r"), { theme: "harbor", mode: "dark", scale: 112.5, motion: "reduced" });
+  assert.deepEqual(parse("harbor.dark.112.r"), { theme: "harbor", mode: "dark", scale: 112.5, motion: "reduced" }, "an older 112 snaps to the nearest step");
+  assert.equal(parse("harbor.dark.150").scale, 150);
+  assert.equal(parse("harbor.dark.0875").scale, 87.5);
   assert.deepEqual(parse("matrix.light"), { theme: "matrix", mode: "light", scale: 100, motion: "full" });
   assert.equal(parse("neon.dark"), null);
-  assert.equal(parse("harbor.dark.150"), null);
-  assert.deepEqual(clean({ theme: "nope", scale: 7 }), { theme: "sentinel", mode: "light", scale: 100, motion: "full" });
+  assert.deepEqual(clean({ theme: "nope", scale: "wide" }), { theme: "sentinel", mode: "light", scale: 100, motion: "full" });
 });
 
-test("system mode follows the device; a pair only applies to the sentinel structure", () => {
-  assert.deepEqual(resolve({ theme: "ember", mode: "system" }, true), { style: "sentinel", dark: true, pair: "ember", scale: 100, reduced: false, theme: "ember" });
-  assert.equal(resolve({ theme: "matrix", mode: "light" }).pair, null);
+test("system mode follows the device; every theme is a palette, the structure is separate", () => {
+  assert.deepEqual(resolve({ theme: "ember", mode: "system" }, true), { style: "sentinel", effects: null, rule: true, dark: true, pair: "ember", scale: 100, reduced: false, theme: "ember" });
+  assert.equal(resolve({ theme: "matrix", mode: "light" }).pair, "matrix");
   assert.equal(resolve({ theme: "matrix", mode: "light" }).style, "matrix");
 });
 
@@ -60,16 +63,16 @@ test("override both directions: own record ignores the shared one, off returns t
   assert.equal(other.get().theme, "ink");
 });
 
-test("apply sets the pair, size and motion on the root; matrix and sentinel clear the pair", () => {
+test("apply sets the pair, size and motion on the root; every theme, matrix and sentinel too, sets the palette", () => {
   const env = fakeEnv();
   const p = createPrefs({ env });
-  p.set({ theme: "harbor", mode: "dark", scale: 112, motion: "reduced" });
+  p.set({ theme: "harbor", mode: "dark", scale: 112.5, motion: "reduced" });
   assert.equal(env.attrs.get("data-pair"), "harbor");
   assert.equal(env.attrs.get("data-pair-mode"), "dark");
   assert.equal(env.attrs.get("data-motion"), "off");
-  assert.equal(env.style.get("--ctl-user"), "1.12");
+  assert.equal(env.style.get("--ctl-user"), "1.125");
   p.set({ theme: "matrix", motion: "full" });
-  assert.equal(env.attrs.has("data-pair"), false);
+  assert.equal(env.attrs.get("data-pair"), "matrix");
   assert.equal(env.attrs.has("data-motion"), false);
 });
 

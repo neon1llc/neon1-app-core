@@ -73,9 +73,26 @@ In Matrix, the landing's rain section is fixed art with a black ground in both l
 
 ## Settings and themes
 
-One settings dialog (`<n1-settings>` in `@neon1llc/ui`) is the only place a person sets theme, mode, size, motion and cookies, in every product. A button with `data-n1-settings-open` opens it; the site puts a gear in the footer, the portals put one in the menu's top row beside the light/dark switch. The record is one cookie, `n1_look` on `Domain=neon1.tech` (`theme.mode.size.motion`, for example `harbor.dark.112.f`), and applies everywhere. A product's own "use here only" switch stores its own record under `neon1.prefs.<product>` and ignores the shared one until it is switched off.
+One settings dialog (`<n1-settings>` in `@neon1llc/ui`) is the only place a person sets theme, mode, size, motion and cookies, in every product. A button with `data-n1-settings-open` opens it; the site puts a gear in the footer, the portals put one in the menu's top row beside the light/dark switch. Its title reads "<product> settings" and the override switch "only on <product>". The record is one cookie, `n1_look` on `Domain=neon1.tech` (`theme.mode.size.motion`, for example `harbor.dark.1125.f`; the size is 3 digits for a whole percent and 4 digits in tenths for a half step), and applies everywhere. A product's own "use here only" switch stores its own record under `neon1.prefs.<product>` and ignores the shared one until it is switched off.
 
-Theme is one named choice of six, each with its own light and dark side: sentinel, matrix, harbor, ember, dusk, ink. Mode is a separate setting (light, dark or system; light by default) and works on any theme. Theme is chosen only in Settings; a product's bar or menu keeps a quick toggle for mode alone. The one exception is the neon1.tech landing's first screen, which keeps a small Matrix switch. Size is 100, 112 or 125 and sets `--ctl-user`, which the control scale in `neon1.css` multiplies, so bars, menus, buttons and the Neo launcher grow together. A theme other than Sentinel or Matrix is Sentinel's structure with a different palette: `pairs.css` (generated from `packages/ui/src/pairs.js` by `scripts/gen-pairs.mjs`) sets the same tokens Sentinel sets under `data-pair` and `data-pair-mode`, and `--accent-blend`, a quiet gradient used only on the bar underline, the card title rule, the primary button and the gear on hover. Every theme passes 4.5:1 for text and 3:1 for interface parts and the gradient's stops (`packages/tokens/test/pairs.test.js`).
+### One rule: a theme is only a palette
+
+A theme (sentinel, matrix, harbor, ember, dusk, ink, each with a light and a dark side) does one thing: it fills one fixed set of role tokens. `packages/ui/src/pairs.js` is the table (ground, ink, accent per side, plus the roles a theme pins) and `scripts/gen-pairs.mjs` turns it into `pairs.css`. The roles, which every product already reads:
+
+| Role | Tokens |
+|---|---|
+| ground | `--paper` `--page` `--bg` `--void` `--frame` |
+| surface, surface-2, panel | `--surface` `--surface-2` `--panel` `--card-top` `--card-bottom` |
+| ink | `--ink` `--text` `--ink-soft` `--muted` `--faint` |
+| rule | `--line` `--line-strong` `--field-line` `--ctl-line` |
+| accent | `--accent` `--accent-ink` `--accent-soft` `--accent-blend` `--focus` |
+| state | `--err` `--warn` `--ok` |
+| ramp | `--l1` to `--l4` `--badge-ink` `--band-bg` |
+| glow | `--glow` |
+
+Components reference roles only, never a theme's name. Structure, layout and behavior never change by theme: choosing Matrix over Sentinel changes colors and nothing about where things are or what they do. What makes Matrix itself (the rain, the white rabbit, neon flicker and glow, mono type) is a separate opt-in effects layer that a theme turns on with `data-effects="matrix"` on the root; a palette alone never changes layout. `scripts/theme-lint.mjs` (from `@neon1llc/ui`) fails a product's CI when a selector or script names a theme (`data-style`, `data-site-style`, `data-theme`, `data-site-theme`, `data-site-look`, `data-pair`) outside the tokens package and the effects layer; it is a ratchet, so the count of old references per file can fall and never rise.
+
+Mode is a separate setting (light, dark or system; light by default) and works on any theme. Theme is chosen only in Settings; a product's bar or menu keeps a quick toggle for mode alone. The one exception is the neon1.tech landing's first screen, which keeps a small red/blue pill that switches into and out of Matrix. Size is a native range from 75% to 150% in steps of 12.5, snapping to tick marks (longer at 75, 100, 125, 150), and sets `--ctl-user`, which the control scale in `neon1.css` multiplies, so bars, menus, buttons and the Neo launcher grow together; touch targets stay at least 44px below 100%. `--accent-blend` is a quiet gradient used only on the bar underline, the card title rule, the primary button and the gear on hover, for the themes that draw it (harbor, ember, dusk, ink). Every theme passes 4.5:1 for text and 3:1 for interface parts and the gradient's stops (`packages/tokens/test/pairs.test.js`). The dialog's theme previews paint a small page inside `[data-pv="<theme>.<mode>"]`, which carries the same role tokens, so a preview is the theme's real ground, surface, ink, accent and blend, with a hairline in its own ink so a light half separates from a light panel and a dark half from a dark panel.
 
 Prior art: GitHub appearance (one theme or follow the system, separate day and night themes), VS Code (preferred light and dark theme, settings sync), Radix Themes (appearance, accent and gray tokens, scaling on one root), Linear preferences (one surface for all of it).
 

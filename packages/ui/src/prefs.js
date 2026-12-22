@@ -11,7 +11,7 @@
 // module still follows. Prior art: GitHub appearance (single theme or follow the system, day and night themes), VS Code (preferred
 // light and dark theme), Radix Themes (appearance and scaling on one root), Linear preferences (one surface for all of it).
 
-import { THEMES, MODES, SCALES, MOTIONS, GENERATED } from "./pairs.js";
+import { THEMES, MODES, MOTIONS, PAIRS, snapScale } from "./pairs.js";
 
 export const COOKIE = "n1_look";
 export const SHARED_KEY = "neon1.prefs";
@@ -26,25 +26,29 @@ export function clean(rec = {}) {
   return {
     theme: THEMES.includes(rec.theme) ? rec.theme : DEFAULTS.theme,
     mode: MODES.includes(rec.mode) ? rec.mode : DEFAULTS.mode,
-    scale: SCALES.includes(Number(rec.scale)) ? Number(rec.scale) : DEFAULTS.scale,
+    scale: rec.scale === undefined || rec.scale === null || rec.scale === "" ? DEFAULTS.scale : snapScale(rec.scale),
     motion: MOTIONS.includes(rec.motion) ? rec.motion : DEFAULTS.motion,
   };
 }
 
+// The size in the cookie: 3 digits for a whole percent (075, 100, 150), 4 digits in tenths for a half step (0875, 1125)
+const scaleCode = (n) => (Number.isInteger(n) ? String(n).padStart(3, "0") : String(Math.round(n * 10)).padStart(4, "0"));
+const codeScale = (c) => (c.length === 4 ? Number(c) / 10 : Number(c));
+
 /** "harbor.dark.112.r" -> a record; the older "sentinel.light" form still parses. Null when the text is not a record */
 export function parse(text) {
-  const m = /^([a-z]+)\.(light|dark|system)(?:\.(\d{3}))?(?:\.([fr]))?$/.exec(text || "");
-  if (!m || !THEMES.includes(m[1]) || (m[3] && !SCALES.includes(Number(m[3])))) return null;
-  return clean({ theme: m[1], mode: m[2], scale: m[3] ? Number(m[3]) : 100, motion: CODE_MOTION[m[4]] || "full" });
+  const m = /^([a-z]+)\.(light|dark|system)(?:\.(\d{3,4}))?(?:\.([fr]))?$/.exec(text || "");
+  if (!m || !THEMES.includes(m[1])) return null;
+  return clean({ theme: m[1], mode: m[2], scale: m[3] ? codeScale(m[3]) : 100, motion: CODE_MOTION[m[4]] || "full" });
 }
-export const serialize = (rec) => { const r = clean(rec); return `${r.theme}.${r.mode}.${r.scale}.${MOTION_CODE[r.motion]}`; };
+export const serialize = (rec) => { const r = clean(rec); return `${r.theme}.${r.mode}.${scaleCode(r.scale)}.${MOTION_CODE[r.motion]}`; };
 
-/** What the page paints for a record: the structure (sentinel or matrix), dark or light, the pair palette, motion, size */
+/** What the page paints for a record: the structure (sentinel or matrix), dark or light, the theme palette (every theme is one), motion, size */
 export function resolve(rec, systemDark) {
   const r = clean(rec);
   const dark = r.mode === "dark" || (r.mode === "system" && !!systemDark);
-  const pair = GENERATED.includes(r.theme) ? r.theme : null;
-  return { style: r.theme === "matrix" ? "matrix" : "sentinel", dark, pair, scale: r.scale, reduced: r.motion === "reduced", theme: r.theme };
+  const pair = r.theme;
+  return { style: r.theme === "matrix" ? "matrix" : "sentinel", effects: PAIRS[r.theme].effects || null, rule: !!PAIRS[r.theme].rule, dark, pair, scale: r.scale, reduced: r.motion === "reduced", theme: r.theme };
 }
 
 const same = (a, b) => a.theme === b.theme && a.mode === b.mode && a.scale === b.scale && a.motion === b.motion;
@@ -116,13 +120,17 @@ export function createPrefs({ product = "site", env = browserEnv() } = {}) {
     },
     /** What to paint now, with the system's own dark setting read for mode "system" */
     resolved: () => resolve(api.get(), env.systemDark()),
-    /** Set the attributes a pair and the size need on the root: data-pair, data-pair-mode, data-motion, --ctl-user.
+    /** Set the attributes a theme and the size need on the root: data-pair, data-pair-mode, data-effects, data-motion, --ctl-user.
      *  The structure (sentinel or matrix) and light or dark stay with the product's own engine, which listens for EVENT. */
     apply() {
       const r = api.resolved(), root = env.root();
       if (root) {
         if (r.pair) { root.setAttribute("data-pair", r.pair); root.setAttribute("data-pair-mode", r.dark ? "dark" : "light"); }
         else { root.removeAttribute("data-pair"); root.removeAttribute("data-pair-mode"); }
+        // The opt-in effects layer (rain, rabbit, neon glow, mono type): a theme turns it on, the palette alone never changes layout
+        // A theme that draws the quiet accent blend (bar underline, card title rule, primary button) marks the root; the stylesheet reads the mark, not the name
+        if (r.rule) root.setAttribute("data-rule", "blend"); else root.removeAttribute("data-rule");
+        if (r.effects) root.setAttribute("data-effects", r.effects); else root.removeAttribute("data-effects");
         root.style.setProperty("--ctl-user", String(r.scale / 100));
         root.setAttribute("data-ctl-scale", String(r.scale));
         if (r.reduced) root.setAttribute("data-motion", "off"); else if (root.getAttribute("data-motion") === "off") root.removeAttribute("data-motion");
