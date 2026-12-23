@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- `@neon1llc/tokens` 0.1.19: JetBrains Mono has a stand-in font (Menlo scaled to its width and line metrics) in the `--mono` stack, so Matrix text keeps its boxes while the font loads (no layout shift).
 - `@neon1llc/tokens` 0.1.18: the Figtree stand-in font matches Figtree's width at weight 400 (size-adjust 100.3%), and the rain controls (`.rainctl`) follow Controls and keep a 44px hit area at every size.
 - `@neon1llc/tokens` 0.1.17: the portal frame (`.top`, `.side`, `.tabbar`, `.menu`) and the site's `.n1-bar` are a controls scope.
 - `@neon1llc/tokens` 0.1.16 (ui 0.3.6, no change): every `dialog`, `[role=dialog]` and `[popover]` is a content scope; `[role=menu|menubar|tablist|toolbar]` is a controls scope; `.btn` and `.icon-btn` count as controls inside content

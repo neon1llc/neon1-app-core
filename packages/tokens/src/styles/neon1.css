@@ -12,6 +12,8 @@
 @font-face { font-family: "Figtree Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 300 549; size-adjust: 100.3%; ascent-override: 93.6%; descent-override: 24.6%; line-gap-override: 0%; }
 @font-face { font-family: "Figtree Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 550 900; size-adjust: 95.8%; ascent-override: 99.2%; descent-override: 26.1%; line-gap-override: 0%; }
 @font-face { font-family: "JetBrains Mono"; src: url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+/* While JetBrains Mono loads, Menlo (the monospace of macOS and iOS) scaled to its advance width (.6em) and line metrics stands in, so Matrix text and labels keep their boxes when it arrives */
+@font-face { font-family: "JetBrains Mono Fallback"; src: local("Menlo"), local("Menlo-Regular"); size-adjust: 99.65%; ascent-override: 102.4%; descent-override: 30.1%; line-gap-override: 0%; }
 
 /* Brand tokens: the Matrix code palette (dark layer), brand greens, and the type */
 :root {
@@ -29,7 +31,7 @@
   --ink: #12241A;
   /* The same colors as channel triples, so a rule can take an alpha (rgb(var(--neon-rgb) / .4)) without writing the color again */
   --neon-rgb: 108 255 168; --void-rgb: 13 2 8; --glow-rgb: 0 230 118; --ink-shadow-rgb: 18 36 26; /* ink as a shadow stays dark in both looks, unlike --ink-rgb */
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sans: "Figtree", "Figtree Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* One radius scale, fixed px (no size setting scales a corner): xs 4 for a tag or the inner edge of a nested box, md 8 for a control, input, chip,
      card, panel, menu, popover, caption box and toast, lg 12 for a dialog or sheet, pill for a pill or toggle that is meant to be one. A box inside
