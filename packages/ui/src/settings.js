@@ -11,7 +11,7 @@
 // panel (a swatch per theme); Linear's single preferences surface. The title carries an edge-to-edge rule, targets are 44px
 // and inputs 16px so a phone never zooms.
 
-import { PAIRS, THEMES, SCALES, SCALE_MIN, SCALE_MAX, SCALE_STEP } from "./pairs.js";
+import { PAIRS, THEMES, SCALES, SCALE_MIN, SCALE_MAX, SCALE_STEP, CONTENTS, CONTENT_MIN, CONTENT_MAX, CONTENT_STEP } from "./pairs.js";
 import { createPrefs, watch } from "./prefs.js";
 
 import { gearSvg } from "./gear.js";
@@ -90,7 +90,7 @@ html.n1-settings-open { overflow: hidden; scrollbar-gutter: stable; }   /* the p
 
 const T = {
   settings: "settings", only: "only on", close: "close", theme: "theme", mode: "mode", light: "light", dark: "dark", system: "system",
-  size: "size", motion: "motion", full: "full", reduced: "reduced", cookies: "cookies", manage: "manage",
+  controls: "controls", content: "content", motion: "motion", full: "full", reduced: "reduced", cookies: "cookies", manage: "manage",
 };
 let sheet = null;
 const install = () => {
@@ -143,13 +143,15 @@ export class N1Settings extends HTMLElement {
     const id = this.id0, t = (k) => this.t(k);
     const half = (n, mode) => `<span class="n1-pv"${PAIRS[n].effects ? ` data-fx="${PAIRS[n].effects}"` : ""} data-pv="${n}.${mode}"><span class="n1-pv-bar"></span><span class="n1-pv-card"><b>Aa</b><i></i><u></u></span></span>`;
     const sw = THEMES.map((n) => `<label class="n1-sw"><input type="radio" name="${id}-theme" value="${n}"><span class="n1-chip" aria-hidden="true">${half(n, "light")}${half(n, "dark")}</span><span>${this.lc ? PAIRS[n].label : cap(PAIRS[n].label)}</span></label>`).join("");
+    const slider = (key, label, steps, min, max, step) => `<fieldset><legend>${t(label)}<span class="n1-scale-val" data-n1-val="${key}"></span></legend><div class="n1-range"><input type="range" name="${id}-${key}" min="${min}" max="${max}" step="${step}" aria-label="${t(label)}"><div class="n1-ticks" aria-hidden="true">${steps.map((v, i) => `<i${v % 50 === 0 ? ' class="long"' : ""} data-pos="${(i / (steps.length - 1) * 100).toFixed(4)}"></i>`).join("")}</div></div></fieldset>`;
     const seg = (name, items) => `<div class="n1-seg">${items.map(([v, l]) => `<label><input type="radio" name="${id}-${name}" value="${v}"><span>${l}</span></label>`).join("")}</div>`;
     this.dialog.innerHTML = `
       <div class="n1-settings-head"><h2 id="${id}-t">${this.title()}</h2><button type="button" class="n1-settings-x" aria-label="${t("close")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="n1-settings-body">
         <fieldset><legend>${t("theme")}</legend><div class="n1-sw-grid">${sw}</div></fieldset>
         <fieldset><legend>${t("mode")}</legend>${seg("mode", [["light", t("light")], ["dark", t("dark")], ["system", t("system")]])}</fieldset>
-        <fieldset><legend>${t("size")}<span class="n1-scale-val" data-n1-scale-val></span></legend><div class="n1-range"><input type="range" name="${id}-scale" min="${SCALE_MIN}" max="${SCALE_MAX}" step="${SCALE_STEP}" aria-label="${t("size")}"><div class="n1-ticks" aria-hidden="true">${SCALES.map((v, i) => `<i${v % 25 === 0 ? ' class="long"' : ""} data-pos="${(i / (SCALES.length - 1) * 100).toFixed(4)}"></i>`).join("")}</div></div></fieldset>
+        ${slider("scale", "controls", SCALES, SCALE_MIN, SCALE_MAX, SCALE_STEP)}
+        ${slider("content", "content", CONTENTS, CONTENT_MIN, CONTENT_MAX, CONTENT_STEP)}
         <fieldset><legend>${t("motion")}</legend>${seg("motion", [["full", t("full")], ["reduced", t("reduced")]])}</fieldset>
         ${this.hasAttribute("cookies") ? `<div class="n1-row"><span>${t("cookies")}</span><button type="button" class="n1-btn" data-n1-cookies>${t("manage")}</button></div>` : ""}
         <div class="n1-extras"></div>
@@ -163,26 +165,30 @@ export class N1Settings extends HTMLElement {
   #sync() {
     const r = this.prefs.get(), id = this.id0, q = (n, v) => this.dialog.querySelector(`input[name="${id}-${n}"][value="${v}"]`);
     for (const [n, v] of [["theme", r.theme], ["mode", r.mode], ["motion", r.motion]]) { const el = q(n, v); if (el) el.checked = true; }
-    const range = this.dialog.querySelector(`input[name="${id}-scale"]`);
-    if (range) { range.value = String(r.scale); range.setAttribute("aria-valuetext", `${r.scale} percent`); }
-    const val = this.dialog.querySelector("[data-n1-scale-val]"); if (val) val.textContent = `${r.scale}%`;
+    for (const key of ["scale", "content"]) {
+      const range = this.dialog.querySelector(`input[name="${id}-${key}"]`);
+      if (range) { range.value = String(r[key]); range.setAttribute("aria-valuetext", `${r[key]} percent`); }
+      const val = this.dialog.querySelector(`[data-n1-val="${key}"]`); if (val) val.textContent = `${r[key]}%`;
+    }
     this.dialog.querySelector(`input[name="${id}-here"]`).checked = this.prefs.isOverride();
   }
   #input(e) {
     const el = e.target;
     if (!(el instanceof HTMLInputElement) || el.type !== "range") return;
+    const key = el.name.slice(this.id0.length + 1);
+    if (key !== "scale" && key !== "content") return;
     const v = Number(el.value);
     el.setAttribute("aria-valuetext", `${v} percent`);
-    const val = this.dialog.querySelector("[data-n1-scale-val]"); if (val) val.textContent = `${v}%`;
-    this.prefs.set({ scale: v });
+    const val = this.dialog.querySelector(`[data-n1-val="${key}"]`); if (val) val.textContent = `${v}%`;
+    this.prefs.set({ [key]: v });
   }
   #changed(e) {
     const el = e.target, id = this.id0;
     if (!(el instanceof HTMLInputElement) || el.type === "range") return;
     if (el.name === `${id}-here`) { this.prefs.setOverride(el.checked); this.#sync(); return; }
     const key = el.name.slice(id.length + 1);
-    if (!["theme", "mode", "scale", "motion"].includes(key)) return;
-    this.prefs.set({ [key]: key === "scale" ? Number(el.value) : el.value });
+    if (!["theme", "mode", "motion"].includes(key)) return;
+    this.prefs.set({ [key]: el.value });
   }
 
   open(from) {

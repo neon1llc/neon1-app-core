@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- `@neon1llc/tokens` 0.1.13 and `@neon1llc/ui` 0.3.3: size is two settings. Controls (`--ctl-user`, 50-150%) and content (`--content-user`, 50-200%), steps of 10; the old single size migrates to controls. Content scales the type and spacing a content container (`main`, `[data-content]`) reads; the root `--fs-*`/`--sp-*` stay at base (`--fs-*-0`, `--sp-*-0`) so bars and menus never move; controls inside content put the base back. Cookie `theme.mode.ctl.motion[.cNNN]`
 - `@neon1llc/ui` 0.3.1 and 0.3.2: the site's dialog reads "site settings" and "only on site"; the first paint reads only `look.js` (names, size steps, effects and blend flags), so the six-theme palette table (`pairs.js`) loads with the settings dialog and the entry is about 2 KB gzipped smaller
 - `@neon1llc/tokens` 0.1.11 and `@neon1llc/ui` 0.3.0: a theme is only a palette filling one set of role tokens. Sentinel and Matrix pin their exact palettes; Matrix's rain, glow and mono type are an effects layer (`data-effects="matrix"`); `data-rule` marks the themes that draw the accent blend. Settings dialog: eases in and out, a 75–150% size slider in 12.5 steps, previews that show each theme's own ground, surface, ink and accent, "<product> settings" and "only on <product>" wording, and `gear.js` so a page can draw the gear without loading the dialog. New `theme-lint` check that fails when theme-name references grow.
 - `@neon1llc/tokens`, `@neon1llc/ui` and `@neon1llc/portal` packages

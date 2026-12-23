@@ -3,8 +3,8 @@
 // muted ink, rules, state colors), then the contrast test holds every derived token to WCAG AA.
 // Sentinel and Matrix pin the exact values their products have always painted; their effects (rain, rabbit, glow) are a separate layer.
 
-import { THEMES, MODES, SCALE_MIN, SCALE_MAX, SCALE_STEP, SCALES, snapScale, MOTIONS } from "./look.js";
-export { THEMES, MODES, SCALE_MIN, SCALE_MAX, SCALE_STEP, SCALES, snapScale, MOTIONS };
+import { THEMES, MODES, SCALE_MIN, SCALE_MAX, SCALE_STEP, SCALES, CONTENT_MIN, CONTENT_MAX, CONTENT_STEP, CONTENTS, snapScale, snapContent, MOTIONS } from "./look.js";
+export { THEMES, MODES, SCALE_MIN, SCALE_MAX, SCALE_STEP, SCALES, CONTENT_MIN, CONTENT_MAX, CONTENT_STEP, CONTENTS, snapScale, snapContent, MOTIONS };
 
 // Every theme is only a palette: ground, ink, accent for each side, with an optional blend (the two-stop gradient used on a few
 // accents: bar underline, card title rule, primary button, gear hover) and an optional `x` that pins roles the generator would

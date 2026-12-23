@@ -57,6 +57,25 @@
   --pad-card: var(--sp-4); /* a card's inner padding, every side: one step on phones, a step more from 720px */
 }
 @media (min-width: 720px) { :root { --pad-card: var(--sp-5); } }
+/* Two sizes a person sets. CONTROLS (--ctl-user, 50-150%): bars, menus, buttons, fields, the gear, the pill, the Neo launcher; read below, with --view-k.
+   CONTENT (--content-user, 50-200%): the type and spacing of what is read, and the page's width. Content never takes --ctl-user and a control never
+   takes --content-user. The root --fs-* and --sp-* stay at their base so a bar or a menu is the same at any content size; a content container
+   (main, [data-content]) re-declares them scaled, and a control inside it (button, field, tab, [data-ctl]) puts the base back. */
+:root { --content-user: 1;
+  --fs-xs-0: var(--fs-xs); --fs-sm-0: var(--fs-sm); --fs-ui-0: var(--fs-ui); --fs-md-0: var(--fs-md); --fs-base-0: var(--fs-base); --fs-lg-0: var(--fs-lg); --fs-xl-0: var(--fs-xl); --fs-2xl-0: var(--fs-2xl); --fs-3xl-0: var(--fs-3xl);
+  --sp-0-0: var(--sp-0); --sp-1-0: var(--sp-1); --sp-2-0: var(--sp-2); --sp-3-0: var(--sp-3); --sp-4-0: var(--sp-4); --sp-5-0: var(--sp-5); --sp-6-0: var(--sp-6); --sp-7-0: var(--sp-7);
+  --pad-card-0: var(--pad-card);
+}
+:where(main, [data-content]) {
+  --fs-xs: calc(var(--fs-xs-0) * var(--content-user, 1)); --fs-sm: calc(var(--fs-sm-0) * var(--content-user, 1)); --fs-ui: calc(var(--fs-ui-0) * var(--content-user, 1)); --fs-md: calc(var(--fs-md-0) * var(--content-user, 1)); --fs-base: calc(var(--fs-base-0) * var(--content-user, 1)); --fs-lg: calc(var(--fs-lg-0) * var(--content-user, 1)); --fs-xl: calc(var(--fs-xl-0) * var(--content-user, 1)); --fs-2xl: calc(var(--fs-2xl-0) * var(--content-user, 1)); --fs-3xl: calc(var(--fs-3xl-0) * var(--content-user, 1));
+  --sp-0: calc(var(--sp-0-0) * var(--content-user, 1)); --sp-1: calc(var(--sp-1-0) * var(--content-user, 1)); --sp-2: calc(var(--sp-2-0) * var(--content-user, 1)); --sp-3: calc(var(--sp-3-0) * var(--content-user, 1)); --sp-4: calc(var(--sp-4-0) * var(--content-user, 1)); --sp-5: calc(var(--sp-5-0) * var(--content-user, 1)); --sp-6: calc(var(--sp-6-0) * var(--content-user, 1)); --sp-7: calc(var(--sp-7-0) * var(--content-user, 1));
+  --pad-card: calc(var(--pad-card-0) * var(--content-user, 1));
+}
+:where(main, [data-content]) :where(button, input, select, textarea, summary, [role="tab"], [role="button"], [role="menuitem"], [data-ctl]) {
+  --fs-xs: var(--fs-xs-0); --fs-sm: var(--fs-sm-0); --fs-ui: var(--fs-ui-0); --fs-md: var(--fs-md-0); --fs-base: var(--fs-base-0); --fs-lg: var(--fs-lg-0); --fs-xl: var(--fs-xl-0); --fs-2xl: var(--fs-2xl-0); --fs-3xl: var(--fs-3xl-0);
+  --sp-0: var(--sp-0-0); --sp-1: var(--sp-1-0); --sp-2: var(--sp-2-0); --sp-3: var(--sp-3-0); --sp-4: var(--sp-4-0); --sp-5: var(--sp-5-0); --sp-6: var(--sp-6-0); --sp-7: var(--sp-7-0);
+  --pad-card: var(--pad-card-0);
+}
 /* One control scale for every surface. A control is 36px with a mouse and 44px (--hit) on a touch screen; --ctl-user is the person's own
    multiplier (1, 1.12, 1.25) and --view-k grows the desktop chrome on a wide screen with a mouse. Both multiply the base, the touch
    floor is applied to the base first (and again after the multiplier, so a --ctl-user under 1 never takes a touch control under --hit), and round() keeps every size on an even pixel so centered icons never land on a half pixel.

@@ -11,12 +11,12 @@
 // module still follows. Prior art: GitHub appearance (single theme or follow the system, day and night themes), VS Code (preferred
 // light and dark theme), Radix Themes (appearance and scaling on one root), Linear preferences (one surface for all of it).
 
-import { THEMES, MODES, MOTIONS, EFFECTS, RULED, snapScale } from "./look.js";
+import { THEMES, MODES, MOTIONS, EFFECTS, RULED, snapScale, snapContent } from "./look.js";
 
 export const COOKIE = "n1_look";
 export const SHARED_KEY = "neon1.prefs";
 export const EVENT = "n1:prefs";
-export const DEFAULTS = Object.freeze({ theme: "sentinel", mode: "light", scale: 100, motion: "full" });
+export const DEFAULTS = Object.freeze({ theme: "sentinel", mode: "light", scale: 100, content: 100, motion: "full" });
 
 const MOTION_CODE = { full: "f", reduced: "r" };
 const CODE_MOTION = { f: "full", r: "reduced" };
@@ -27,31 +27,32 @@ export function clean(rec = {}) {
     theme: THEMES.includes(rec.theme) ? rec.theme : DEFAULTS.theme,
     mode: MODES.includes(rec.mode) ? rec.mode : DEFAULTS.mode,
     scale: rec.scale === undefined || rec.scale === null || rec.scale === "" ? DEFAULTS.scale : snapScale(rec.scale),
+    content: rec.content === undefined || rec.content === null || rec.content === "" ? DEFAULTS.content : snapContent(rec.content),
     motion: MOTIONS.includes(rec.motion) ? rec.motion : DEFAULTS.motion,
   };
 }
 
-// The size in the cookie: 3 digits for a whole percent (075, 100, 150), 4 digits in tenths for a half step (0875, 1125)
+// The sizes in the cookie: 3 digits for a whole percent (050, 100, 150); an older half step (0875, 1125) still parses, 4 digits in tenths. Content follows as ".c" and 3 digits, only when it is not 100
 const scaleCode = (n) => (Number.isInteger(n) ? String(n).padStart(3, "0") : String(Math.round(n * 10)).padStart(4, "0"));
 const codeScale = (c) => (c.length === 4 ? Number(c) / 10 : Number(c));
 
 /** "harbor.dark.112.r" -> a record; the older "sentinel.light" form still parses. Null when the text is not a record */
 export function parse(text) {
-  const m = /^([a-z]+)\.(light|dark|system)(?:\.(\d{3,4}))?(?:\.([fr]))?$/.exec(text || "");
+  const m = /^([a-z]+)\.(light|dark|system)(?:\.(\d{3,4}))?(?:\.([fr]))?(?:\.c(\d{3}))?$/.exec(text || "");
   if (!m || !THEMES.includes(m[1])) return null;
-  return clean({ theme: m[1], mode: m[2], scale: m[3] ? codeScale(m[3]) : 100, motion: CODE_MOTION[m[4]] || "full" });
+  return clean({ theme: m[1], mode: m[2], scale: m[3] ? codeScale(m[3]) : 100, motion: CODE_MOTION[m[4]] || "full", content: m[5] ? Number(m[5]) : 100 });
 }
-export const serialize = (rec) => { const r = clean(rec); return `${r.theme}.${r.mode}.${scaleCode(r.scale)}.${MOTION_CODE[r.motion]}`; };
+export const serialize = (rec) => { const r = clean(rec); return `${r.theme}.${r.mode}.${scaleCode(r.scale)}.${MOTION_CODE[r.motion]}${r.content === 100 ? "" : `.c${String(r.content).padStart(3, "0")}`}`; };
 
 /** What the page paints for a record: the structure (sentinel or matrix), dark or light, the theme palette (every theme is one), motion, size */
 export function resolve(rec, systemDark) {
   const r = clean(rec);
   const dark = r.mode === "dark" || (r.mode === "system" && !!systemDark);
   const pair = r.theme;
-  return { style: r.theme === "matrix" ? "matrix" : "sentinel", effects: EFFECTS[r.theme] || null, rule: RULED.includes(r.theme), dark, pair, scale: r.scale, reduced: r.motion === "reduced", theme: r.theme };
+  return { style: r.theme === "matrix" ? "matrix" : "sentinel", effects: EFFECTS[r.theme] || null, rule: RULED.includes(r.theme), dark, pair, scale: r.scale, content: r.content, reduced: r.motion === "reduced", theme: r.theme };
 }
 
-const same = (a, b) => a.theme === b.theme && a.mode === b.mode && a.scale === b.scale && a.motion === b.motion;
+const same = (a, b) => a.theme === b.theme && a.mode === b.mode && a.scale === b.scale && a.content === b.content && a.motion === b.motion;
 
 function browserEnv() {
   const g = globalThis;
@@ -133,6 +134,8 @@ export function createPrefs({ product = "site", env = browserEnv() } = {}) {
         if (r.effects) root.setAttribute("data-effects", r.effects); else root.removeAttribute("data-effects");
         root.style.setProperty("--ctl-user", String(r.scale / 100));
         root.setAttribute("data-ctl-scale", String(r.scale));
+        root.style.setProperty("--content-user", String(r.content / 100));
+        root.setAttribute("data-content-scale", String(r.content));
         if (r.reduced) root.setAttribute("data-motion", "off"); else if (root.getAttribute("data-motion") === "off") root.removeAttribute("data-motion");
       }
       for (const cb of listeners) cb(r);
