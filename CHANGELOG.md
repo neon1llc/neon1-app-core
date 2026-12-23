@@ -4,6 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- `@neon1llc/tokens` 0.1.22: every theme side carries `--lift-1` and `--lift-2` (the two depth steps: contact shadow on light, lit edge on dark, glow on Matrix dark) and `--dark` (0 or 1, for a value light-dark() cannot take), so a product no longer names themes for depth or dark-only spacing
+- `@neon1llc/tokens` 0.1.21: every theme side carries `--sel-arr`, the arrow a browser-drawn select shows, in that side's accent (a data URI cannot read a custom property)
+- `@neon1llc/tokens` 0.1.20: every theme side, Matrix included, states its `color-scheme` (light or dark by mode), so a product without the effects layer gets `light-dark()` and native controls right without setting it itself
 - `@neon1llc/tokens` 0.1.19: JetBrains Mono has a stand-in font (Menlo scaled to its width and line metrics) in the `--mono` stack, so Matrix text keeps its boxes while the font loads (no layout shift).
 - `@neon1llc/tokens` 0.1.18: the Figtree stand-in font matches Figtree's width at weight 400 (size-adjust 100.3%), and the rain controls (`.rainctl`) follow Controls and keep a 44px hit area at every size.
 - `@neon1llc/tokens` 0.1.17: the portal frame (`.top`, `.side`, `.tabbar`, `.menu`) and the site's `.n1-bar` are a controls scope.
