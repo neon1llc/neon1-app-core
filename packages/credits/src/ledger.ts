@@ -21,6 +21,13 @@ export interface Entry {
   ref?: Record<string, string | number | boolean>;
 }
 
+// Money set aside by calls still running, by reservation id. One guarded row per account, so calls that start together
+// see each other's holds before any of them runs
+export interface Gate {
+  holds: Record<string, { held: number; at: string }>;
+  version: number;
+}
+
 export interface CreditStore {
   // False when an entry with this id already exists
   append(entry: Entry): Promise<boolean>;
@@ -29,6 +36,10 @@ export interface CreditStore {
   // Free-credit spend across all accounts in a month, against the global ceiling
   pool(month: string): Promise<number>;
   addPool(month: string, micro: number): Promise<void>;
+  // The account's open holds; version 0 when it has none yet
+  gate(sub: string): Promise<Gate>;
+  // False when the holds changed since `version` was read
+  setGate(sub: string, holds: Gate["holds"], version: number): Promise<boolean>;
 }
 
 export interface Config {
@@ -46,6 +57,9 @@ export const DEFAULTS: Config = { freeMonthly: 750_000, freePool: 15_000_000, en
 
 // A call that never settled stops holding money after this long
 export const HOLD_MS = 10 * 60 * 1000;
+// Tries at the account's hold row before a call is turned away; each waits a little longer, at random
+const GATE_TRIES = 12;
+const pause = (attempt: number) => new Promise((done) => setTimeout(done, Math.random() * Math.min(200, 10 * 2 ** attempt)));
 
 export type Reserved =
   | { ok: true; reservationId: string; heldMicros: number; balanceMicros: number }
@@ -116,10 +130,17 @@ export class Credits {
     return { ok: b.available >= need, need, balance: b };
   }
 
-  // Money set aside for calls still running
-  private openHolds(entries: readonly Entry[], now: number) {
+  // Money set aside for calls still running: the gate's holds, and any an earlier version wrote only to the ledger
+  private openHolds(entries: readonly Entry[], gate: Gate, now: number) {
     const ended = new Set(entries.filter((e) => e.kind === "holdEnd").map((e) => String(e.ref?.hold)));
-    return entries.filter((e) => e.kind === "hold" && !ended.has(e.id) && Date.parse(e.at) + HOLD_MS > now);
+    const open: Gate["holds"] = {};
+    for (const [id, h] of Object.entries(gate.holds)) if (Date.parse(h.at) + HOLD_MS > now) open[id] = h;
+    let micros = Object.values(open).reduce((sum, h) => sum + h.held, 0);
+    for (const e of entries) {
+      if (e.kind !== "hold" || ended.has(e.id) || open[e.id.slice("hold:".length)] || Date.parse(e.at) + HOLD_MS <= now) continue;
+      micros += Number(e.ref?.held ?? 0);
+    }
+    return { open, micros };
   }
 
   // Sets aside the worst case of a call before it runs; nothing is set aside when it is refused
@@ -128,16 +149,25 @@ export class Credits {
     const topUpUrl = this.cfg.topUpUrl ?? "";
     const held = costOf(input.model, input.inputTokens, input.maxOutputTokens).total;
     if (this.cfg.enabled === false) return { ok: false, reason: "disabled", balanceMicros: 0, neededMicros: held, topUpUrl };
-    const b = await this.balance(sub);
-    const holds = this.openHolds(await this.store.forAccount(sub), this.clock().getTime()).reduce((sum, e) => sum + Number(e.ref?.held ?? 0), 0);
-    const available = Math.max(0, b.available - holds);
-    if (available < held) {
-      // Free credit remains but the shared pool is spent, and nothing is paid: the ceiling, not this account, is the limit
-      const capped = b.paid === 0 && b.free > 0 && b.poolLeft < held;
-      return { ok: false, reason: capped ? "global_cap" : "insufficient", balanceMicros: available, neededMicros: held, topUpUrl };
-    }
-    const at = this.clock();
     const reservationId = `${globalThis.crypto.randomUUID()}~${sub}`;
+    const at = this.clock();
+    let available = 0;
+    for (let attempt = 0; ; attempt++) {
+      // The gate is read before the ledger: a hold is dropped only after its charge is written, so a call that has just
+      // ended is counted once as a hold or once as a charge, never as neither
+      const gate = await this.store.gate(sub);
+      const b = await this.balance(sub);
+      const holds = this.openHolds(await this.store.forAccount(sub), gate, at.getTime());
+      available = Math.max(0, b.available - holds.micros);
+      if (available < held) {
+        // Free credit remains but the shared pool is spent, and nothing is paid: the ceiling, not this account, is the limit
+        const capped = b.paid === 0 && b.free > 0 && b.poolLeft < held;
+        return { ok: false, reason: capped ? "global_cap" : "insufficient", balanceMicros: available, neededMicros: held, topUpUrl };
+      }
+      if (await this.store.setGate(sub, { ...holds.open, [reservationId]: { held, at: at.toISOString() } }, gate.version)) break;
+      if (attempt + 1 >= GATE_TRIES) throw new Error("Too many calls at once on this account");
+      await pause(attempt);
+    }
     await this.store.append({ id: `hold:${reservationId}`, sub, kind: "hold", bucket: "paid", micro: 0, at: at.toISOString(), month: monthOf(at), ref: { held, feature: input.feature, model: input.model } });
     return { ok: true, reservationId, heldMicros: held, balanceMicros: available - held };
   }
@@ -168,6 +198,14 @@ export class Credits {
 
   private async endHold(sub: string, reservationId: string) {
     const at = this.clock();
+    // A hold left behind when every try loses expires on its own
+    for (let attempt = 0; attempt < GATE_TRIES; attempt++) {
+      const gate = await this.store.gate(sub);
+      if (!gate.holds[reservationId]) break;
+      const { [reservationId]: _ended, ...rest } = gate.holds;
+      if (await this.store.setGate(sub, rest, gate.version)) break;
+      await pause(attempt);
+    }
     await this.store.append({ id: `holdEnd:${reservationId}`, sub, kind: "holdEnd", bucket: "paid", micro: 0, at: at.toISOString(), month: monthOf(at), ref: { hold: `hold:${reservationId}` } });
   }
 

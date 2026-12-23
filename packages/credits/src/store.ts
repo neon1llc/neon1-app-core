@@ -1,6 +1,6 @@
 // packages/credits/src/store.ts - Credit stores: in memory for tests and local runs, and over a one-table DynamoDB wrapper.
 
-import type { CreditStore, Entry } from "./ledger.ts";
+import type { CreditStore, Entry, Gate } from "./ledger.ts";
 
 export class MemoryCreditStore implements CreditStore {
   entries = new Map<string, Entry>();
@@ -26,6 +26,17 @@ export class MemoryCreditStore implements CreditStore {
 
   async addPool(month: string, micro: number) {
     this.pools.set(month, (this.pools.get(month) ?? 0) + micro);
+  }
+
+  gates = new Map<string, Gate>();
+  async gate(sub: string) {
+    return structuredClone(this.gates.get(sub) ?? { holds: {}, version: 0 });
+  }
+
+  async setGate(sub: string, holds: Gate["holds"], version: number) {
+    if ((this.gates.get(sub)?.version ?? 0) !== version) return false;
+    this.gates.set(sub, structuredClone({ holds, version: version + 1 }));
+    return true;
   }
 }
 
@@ -71,5 +82,14 @@ export class KvCreditStore implements CreditStore {
       if (ok) return;
     }
     throw new Error("Could not record free-credit spend");
+  }
+
+  async gate(sub: string): Promise<Gate> {
+    const row = await this.table.get(`CREDITS#${sub}`, "GATE");
+    return { holds: (row?.holds ?? {}) as Gate["holds"], version: Number(row?.version ?? 0) };
+  }
+
+  async setGate(sub: string, holds: Gate["holds"], version: number) {
+    return this.table.put({ pk: `CREDITS#${sub}`, sk: "GATE", holds, version: version + 1 }, version ? { version } : { absent: true });
   }
 }

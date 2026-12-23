@@ -253,3 +253,46 @@ test("settle charges embedded tokens too", async () => {
   const s = await credits.settle({ reservationId: r.reservationId, usage: { inputTokens: 5000, outputTokens: 400, embedTokens: 10_000 } });
   assert.equal(s.chargedMicros, costOf("qwen.qwen3-next-80b-a3b", 5000, 400, 0, 0, 10_000).total);
 });
+
+// One guarded row map, like DynamoDB: a put loses when the version moved
+const guardedTable = () => {
+  const rows = new Map<string, any>();
+  const later = () => new Promise((r) => setTimeout(r, Math.random() * 3));
+  return {
+    rows,
+    async get(pk: string, sk: string) { await later(); return structuredClone(rows.get(`${pk}|${sk}`)); },
+    async put(item: any, guard?: any) {
+      await later();
+      const old = rows.get(`${item.pk}|${item.sk}`);
+      if (guard?.absent && old) return false;
+      if (guard && "version" in guard && old?.version !== guard.version) return false;
+      rows.set(`${item.pk}|${item.sk}`, structuredClone(item));
+      return true;
+    },
+    async query(pk: string, prefix = "") { await later(); return [...rows.values()].filter((r) => r.pk === pk && r.sk.startsWith(prefix)); },
+    async byIndex(pk: string) { return [...rows.values()].filter((r) => r.gsi1pk === pk); },
+  };
+};
+
+test("calls that start together can't set aside more than the balance", async () => {
+  const table = guardedTable();
+  const held = costOf(HAIKU, 1000, 500).total;
+  const credits = new Credits(new KvCreditStore(table), { freeMonthly: held * 3, freePool: 15_000_000 }, () => new Date("2026-12-22T00:00:00Z"));
+  const call = () => credits.reserve({ accountId: "a", feature: "f", model: HAIKU, inputTokens: 1000, maxOutputTokens: 500 });
+  const all = await Promise.all(Array.from({ length: 10 }, call));
+  const ok = all.filter((r) => r.ok);
+  assert.equal(ok.length, 3);
+  // A failed call gives its share back, and a finished one leaves nothing on hold
+  await credits.release({ reservationId: (ok[0] as { reservationId: string }).reservationId });
+  assert.equal((await call()).ok, true);
+  await credits.settle({ reservationId: (ok[1] as { reservationId: string }).reservationId, usage: { inputTokens: 1000, outputTokens: 500 } });
+  assert.equal((await call()).ok, false);
+  assert.equal(Object.keys(table.rows.get("CREDITS#a|GATE").holds).length, 2);
+});
+
+test("a hold an earlier version wrote only to the ledger still counts", async () => {
+  const { credits, store } = setup();
+  const held = costOf(HAIKU, 1000, 500).total;
+  await store.append({ id: "hold:old~a", sub: "a", kind: "hold", bucket: "paid", micro: 0, at: "2026-12-22T11:59:00.000Z", month: "2026-12", ref: { held: 250_000 - held + 1 } });
+  assert.equal((await credits.reserve({ accountId: "a", feature: "f", model: HAIKU, inputTokens: 1000, maxOutputTokens: 500 })).ok, false);
+});
