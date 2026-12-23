@@ -52,8 +52,8 @@ const block = (name, mode) => {
   // The site paints these on its bar, menu and case layers too, so the same set is repeated on them
   const sub = ":is(.awake, .n1-bar, .menu, .case-layer, .pi-rail)";
   const body = [
-    // A theme with an effects layer (Matrix) leaves color-scheme and --void to it: the rain page is dark in both modes
-    ...(fx ? [] : [`color-scheme: ${mode};`]),
+    // Every side states its color-scheme, so a product without the effects layer still gets light-dark() and native controls right; a theme with one (Matrix) leaves --void to it
+    `color-scheme: ${mode};`,
     `--accent: ${d.accent}; --accent-rgb: ${trip(d.accent)}; --accent-ink: ${d.accentInk}; --accent-soft: rgb(${trip(d.accent)} / ${mode === "dark" ? ".1" : ".08"}); --accent-wash: var(--accent-soft); --focus: ${d.accent}; --leaf: ${d.accent};`,
     `--paper: ${d.ground}; --page: ${d.ground}; --page-rgb: ${trip(d.ground)}; ${fx ? "" : `--void: ${d.ground}; `}--bg: ${d.ground}; --frame: ${d.frame || d.surface2}; --glow: ${d.glow};`,
     `--ink: ${d.ink}; --ink-rgb: ${trip(d.ink)}; --text: ${d.ink}; --ink-soft: ${d.inkSoft}; --muted-ink: ${d.muted}; --muted: ${d.muted}; --faint: ${d.faint};`,

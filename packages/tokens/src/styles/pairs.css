@@ -38,6 +38,7 @@
 :root[data-pair="matrix"][data-pair-mode="light"],
 [data-pv="matrix.light"],
 :root[data-pair="matrix"][data-pair-mode="light"] :is(.awake, .n1-bar, .menu, .case-layer, .pi-rail) {
+  color-scheme: light;
   --accent: #035704; --accent-rgb: 3 87 4; --accent-ink: #FFFFFF; --accent-soft: rgb(3 87 4 / .08); --accent-wash: var(--accent-soft); --focus: #035704; --leaf: #035704;
   --paper: #F2F4F2; --page: #F2F4F2; --page-rgb: 242 244 242; --bg: #F2F4F2; --frame: #E8ECE8; --glow: #00E676;
   --ink: #12241A; --ink-rgb: 18 36 26; --text: #12241A; --ink-soft: #3B4A40; --muted-ink: #56665C; --muted: #56665C; --faint: #58685E;
@@ -52,6 +53,7 @@
 :root[data-pair="matrix"][data-pair-mode="dark"],
 [data-pv="matrix.dark"],
 :root[data-pair="matrix"][data-pair-mode="dark"] :is(.awake, .n1-bar, .menu, .case-layer, .pi-rail) {
+  color-scheme: dark;
   --accent: #6CFFA8; --accent-rgb: 108 255 168; --accent-ink: #0F0A0D; --accent-soft: rgb(108 255 168 / .1); --accent-wash: var(--accent-soft); --focus: #6CFFA8; --leaf: #6CFFA8;
   --paper: #0F0A0D; --page: #0F0A0D; --page-rgb: 15 10 13; --bg: #0F0A0D; --frame: #0D0208; --glow: #00E676;
   --ink: #EDF1ED; --ink-rgb: 237 241 237; --text: #EDF1ED; --ink-soft: #E3E7E4; --muted-ink: #CBD1CC; --muted: #CBD1CC; --faint: #B1B8B2;
