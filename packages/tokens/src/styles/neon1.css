@@ -30,7 +30,12 @@
   --neon-rgb: 108 255 168; --void-rgb: 13 2 8; --glow-rgb: 0 230 118; --ink-shadow-rgb: 18 36 26; /* ink as a shadow stays dark in both looks, unlike --ink-rgb */
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sans: "Figtree", "Figtree Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --glass-r: 8px;
+  /* One radius scale, fixed px (no size setting scales a corner): xs 4 for a tag or the inner edge of a nested box, md 8 for a control, input, chip,
+     card, panel, menu, popover, caption box and toast, lg 12 for a dialog or sheet, pill for a pill or toggle that is meant to be one. A box inside
+     another takes the outer radius minus the padding between them (--r-in), never less than 0. Product CSS reads these names only: the check
+     (scripts/radius-check.mjs in each repo) fails on any other border-radius value. The older names stay as aliases of the scale. */
+  --r-xs: 4px; --r-md: 8px; --r-lg: 12px; --r-pill: 99px;
+  --r-sm: var(--r-md); --r-card: var(--r-md); --r: var(--r-md); --glass-r: var(--r-md);
   /* Matrix (dark theme) text levels, derived in OKLCH from the landing green's hue (151, chroma <= .01). APCA targets 97 / 91 / 77 / 62
      on #0F0A0D and #1A1412. 1NEON reads the same names */
   --m-ink: #EDF1ED; --m-ink-soft: #E3E7E4; --m-muted: #CBD1CC; --m-faint: #B1B8B2;
@@ -91,7 +96,7 @@
   --chrome-h: round(calc(var(--chrome-h-base) * var(--view-k) * var(--ctl-user)), 2px);
   --chrome-mark: round(calc(28px * var(--view-k) * var(--ctl-user)), 2px);
   --menu-row: max(var(--ctl-floor), round(calc(40px * var(--view-k) * var(--ctl-user)), 2px));
-  --page-max: round(calc(var(--page-max-base) * var(--view-k)), 20px);
+  --page-max: round(calc(var(--page-max-base) * var(--view-k) * var(--content-user, 1)), 20px); /* the page's width is content: it takes --content-user, never --ctl-user */
 }
 /* Icons and arrows beside text sit on the text's own midline, not the line box's: for lowercase that is the x-height midline (baseline + ½ex),
    for capitals the cap-height midline (baseline + ½cap, .ink-cap). The line box centers on ascender-to-descender, which sits higher than
@@ -305,17 +310,17 @@
    section is being read, and hides under any window or menu ---- */
 .pi-rail, .pi-rings, .pi-line { --pi-on: var(--accent, var(--brand)); --pi-off: color-mix(in srgb, var(--muted) 45%, transparent); }
 .pi-rail { position: fixed; z-index: 5; right: var(--sp-4); top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-1); border-radius: 99px; background: var(--bg, var(--page)); border: 1px solid var(--line);
+  padding: var(--sp-2) var(--sp-1); border-radius: var(--r-pill); background: var(--bg, var(--page)); border: 1px solid var(--line);
   opacity: 0; visibility: hidden; transition: opacity var(--t-base) var(--ease), visibility 0s linear var(--t-base); }
 .pi-rail.on { opacity: 1; visibility: visible; transition: opacity var(--t-base) var(--ease); }
 body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not([hidden])) .pi-rail, html.n1-typing .pi-rail { opacity: 0; visibility: hidden; }
 .pi-rail ol { list-style: none; margin: 0; padding: 0; }
 .pi-rail li { margin: 0; }
 .pi-rail .pi-link { position: relative; display: flex; justify-content: flex-end; align-items: center; min-width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; color: var(--muted); }
-.pi-stroke { display: block; width: 10px; height: 2px; border-radius: 2px; background: var(--pi-off); overflow: hidden; transition: width var(--t-base) var(--ease); }
+.pi-stroke { display: block; width: 10px; height: 2px; border-radius: var(--r-xs); background: var(--pi-off); overflow: hidden; transition: width var(--t-base) var(--ease); }
 .pi-stroke i, .pi-line i { display: block; height: 100%; background: var(--pi-on); transform: scaleX(var(--p, 0)); transform-origin: left; }
 .pi-link[aria-current] .pi-stroke { width: 20px; }
-.pi-name { position: absolute; right: var(--sp-6); white-space: nowrap; max-width: min(60vw, 320px); overflow: hidden; text-overflow: ellipsis; font: var(--fs-xs)/1 var(--mono); padding: var(--sp-1) var(--sp-2); border-radius: 6px;
+.pi-name { position: absolute; right: var(--sp-6); white-space: nowrap; max-width: min(60vw, 320px); overflow: hidden; text-overflow: ellipsis; font: var(--fs-xs)/1 var(--mono); padding: var(--sp-1) var(--sp-2); border-radius: var(--r-md);
   background: var(--bg, var(--page)); border: 1px solid var(--line); color: var(--text); opacity: 0; translate: 4px 0; pointer-events: none; transition: opacity var(--t-fast) var(--ease), translate var(--t-fast) var(--ease); }
 .pi-rail:is(:hover, :focus-within) .pi-name { opacity: 1; translate: 0; pointer-events: auto; }
 .pi-link[aria-current] .pi-name { color: var(--pi-on); }
