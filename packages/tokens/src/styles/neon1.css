@@ -6,9 +6,10 @@
    /fonts for pages that still preload it */
 @font-face { font-family: "Figtree"; src: url(/fonts/figtree-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Figtree"; src: url(/fonts/figtree-latin-wght-italic.woff2) format("woff2"); font-weight: 300 900; font-style: italic; font-display: swap; }
-/* While Figtree loads, Arial scaled to Figtree's widths and line metrics stands in, so text keeps its lines when Figtree arrives
+/* Figtree is preloaded and used if it arrives within the first moments (font-display: swap); a slower load keeps the stand-in for that page view
+   rather than swapping late and reflowing the page (the first-load check holds layout shift at 0). While it loads, Arial scaled to Figtree's widths and line metrics stands in, so text keeps its lines when Figtree arrives
    (no reflow, no line that wraps and then unwraps). Arial has two weights, each scaled to Figtree's at the weights it stands in for */
-@font-face { font-family: "Figtree Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 300 549; size-adjust: 101.5%; ascent-override: 93.6%; descent-override: 24.6%; line-gap-override: 0%; }
+@font-face { font-family: "Figtree Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 300 549; size-adjust: 100.3%; ascent-override: 93.6%; descent-override: 24.6%; line-gap-override: 0%; }
 @font-face { font-family: "Figtree Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 550 900; size-adjust: 95.8%; ascent-override: 99.2%; descent-override: 26.1%; line-gap-override: 0%; }
 @font-face { font-family: "JetBrains Mono"; src: url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
 
@@ -218,12 +219,13 @@
 /* Rain controls: three glass chips in the bottom-right corner. The row is as tall as Neo's 48px
    launcher and shares its bottom edge, so both corners sit on one line, clear of the home indicator */
 .rainctl { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 6;
-  height: 48px; display: flex; align-items: center; gap: 8px; transition: opacity .3s; }
-.rainctl button { font: var(--fs-xs) var(--mono); color: #84a98c; background: transparent; border: 1px solid rgba(0, 255, 65, .16);
-  border-radius: var(--glass-r); padding: 6px 12px; cursor: pointer; }
+  height: round(calc(48px * var(--ctl-user, 1)), 2px); display: flex; align-items: center; gap: round(calc(8px * var(--ctl-user, 1)), 1px); transition: opacity .3s; }
+.rainctl button { position: relative; font: round(calc(var(--fs-xs) * var(--ctl-user, 1)), 1px) var(--mono); color: #84a98c; background: transparent; border: 1px solid rgba(0, 255, 65, .16);
+  border-radius: var(--glass-r); padding: round(calc(6px * var(--ctl-user, 1)), 1px) round(calc(12px * var(--ctl-user, 1)), 1px); cursor: pointer; }
+.rainctl button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; } /* 44px to hit at every Controls size */
 .rainctl button:hover, .rainctl button[aria-pressed="true"] { color: var(--glow); border-color: rgb(var(--neon-rgb) / .45); }
 /* The narrowest phones: tighter chips, so they stay clear of "ask Neo" while it shows its label */
-@media (max-width: 360px) { .rainctl { gap: 6px; } .rainctl button { padding: 6px 9px; } }
+@media (max-width: 360px) { .rainctl { gap: round(calc(6px * var(--ctl-user, 1)), 1px); } .rainctl button { padding: round(calc(6px * var(--ctl-user, 1)), 1px) round(calc(9px * var(--ctl-user, 1)), 1px); } }
 
 /* Glitch: two offset copies of a word, neon and white, torn into slices in short bursts, as if the
    signal dropped; the word itself stays put and readable. Still under reduced motion */

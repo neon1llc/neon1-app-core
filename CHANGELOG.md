@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- `@neon1llc/tokens` 0.1.18: the Figtree stand-in font matches Figtree's width at weight 400 (size-adjust 100.3%), and the rain controls (`.rainctl`) follow Controls and keep a 44px hit area at every size.
 - `@neon1llc/tokens` 0.1.17: the portal frame (`.top`, `.side`, `.tabbar`, `.menu`) and the site's `.n1-bar` are a controls scope.
 - `@neon1llc/tokens` 0.1.16 (ui 0.3.6, no change): every `dialog`, `[role=dialog]` and `[popover]` is a content scope; `[role=menu|menubar|tablist|toolbar]` is a controls scope; `.btn` and `.icon-btn` count as controls inside content
 - `@neon1llc/tokens` 0.1.15 and `@neon1llc/ui` 0.3.5: both sizes run 50-150% (a stored content size above 150 becomes 150). Controls scale type and spacing as well as boxes: `[data-ctl-scope]` and the controls inside content re-declare `--fs-*`/`--sp-*` times `--ctl-user`; `--ctl-k` is `--view-k` times `--ctl-user`. The settings dialog carries `[data-scale-exempt]` and takes neither size. The controls/content classification is in docs/DESIGN.md
