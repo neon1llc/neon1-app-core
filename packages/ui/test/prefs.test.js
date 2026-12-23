@@ -23,8 +23,8 @@ test("the cookie round-trips and the older two-part form still parses", () => {
   assert.deepEqual(parse("harbor.dark.110.r"), { theme: "harbor", mode: "dark", scale: 110, content: 100, motion: "reduced" });
   assert.deepEqual(parse("harbor.dark.1125.r"), { theme: "harbor", mode: "dark", scale: 110, content: 100, motion: "reduced" }, "an older half step snaps to the nearest 10");
   assert.deepEqual(parse("harbor.dark.112.r"), { theme: "harbor", mode: "dark", scale: 110, content: 100, motion: "reduced" }, "an older 112 snaps to the nearest step");
-  assert.equal(serialize({ theme: "ink", mode: "light", scale: 90, content: 170, motion: "full" }), "ink.light.090.f.c170");
-  assert.deepEqual(parse("ink.light.090.f.c170"), { theme: "ink", mode: "light", scale: 90, content: 170, motion: "full" });
+  assert.equal(serialize({ theme: "ink", mode: "light", scale: 90, content: 130, motion: "full" }), "ink.light.090.f.c130");
+  assert.deepEqual(parse("ink.light.090.f.c130"), { theme: "ink", mode: "light", scale: 90, content: 130, motion: "full" });
   assert.equal(parse("ink.light.050.f.c500").content, 150, "content clamps to its range");
   assert.equal(parse("harbor.dark.150").scale, 150);
   assert.equal(parse("harbor.dark.0875").scale, 90);
