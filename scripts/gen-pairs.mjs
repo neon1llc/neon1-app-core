@@ -62,6 +62,8 @@ const block = (name, mode) => {
     `--line: rgb(${trip(d.ink)} / .14); --line-strong: rgb(${trip(d.ink)} / .6); --field-line: rgb(${trip(d.ink)} / .6); --ctl-line: rgb(${trip(d.ink)} / .6);`,
     `--err: ${d.err}; --red: ${d.err}; --warn: ${d.warn}; --amber: ${d.warn}; --ok: ${d.ok}; --band-bg: ${d.band};`,
     `--l1: ${d.ramp[0]}; --l2: ${d.ramp[1]}; --l3: ${d.ramp[2]}; --l4: ${d.ramp[3]}; --badge-ink: ${d.accentInk};`,
+    // The arrow a browser-drawn select shows, in the side's accent: a data URI cannot read a custom property, so each side carries its own
+    `--sel-arr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 95 80'%3E%3Cpolygon points='0,40 37,3 48.03,14.03 29.86,32.2 95,32.2 95,47.8 29.86,47.8 48.03,65.97 37,77' fill='${d.accent.replace("#", "%23")}'/%3E%3C/svg%3E");`,
     `--accent-blend: linear-gradient(90deg, ${d.blend[0]}, ${d.blend[1]}); --accent-blend-a: ${d.blend[0]}; --accent-blend-b: ${d.blend[1]};`,
   ];
   return `${sel},\n:root[data-pair="${name}"][data-pair-mode="${mode}"] ${sub} {\n  ${body.join("\n  ")}\n}\n`;
