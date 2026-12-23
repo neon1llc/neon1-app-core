@@ -127,6 +127,8 @@ export class N1Settings extends HTMLElement {
     this.dialog.addEventListener("input", (e) => this.#input(e));
     // Escape closes with the same ease as the close button
     this.dialog.addEventListener("cancel", (e) => { e.preventDefault(); this.close(); });
+    // Escape belongs to the dialog while it is open: no menu or panel behind it sees the key
+    this.dialog.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); });
     this.dialog.addEventListener("click", (e) => { if (e.target.closest?.(".n1-settings-x")) this.close(); if (e.target.closest?.("[data-n1-cookies]")) document.dispatchEvent(new CustomEvent("n1:settings-cookies")); });
     this.unsub = this.prefs.subscribe(() => { if (this.dialog.open) this.#sync(); });
     this.#opener = (e) => { const b = e.target.closest?.("[data-n1-settings-open]"); if (b) { e.preventDefault(); this.open(b); } };
@@ -204,7 +206,11 @@ export class N1Settings extends HTMLElement {
       // Two frames: the first paints the dialog at its start, the second sets the end, so the ease runs
       requestAnimationFrame(() => requestAnimationFrame(() => this.dialog.classList.add("n1-shown")));
     }
-    document.documentElement.classList.add("n1-settings-open");
+    // The scroll lock removes a classic scrollbar: what it frees is given back as padding, so nothing moves sideways
+    const root = document.documentElement, before = root.clientWidth;
+    root.classList.add("n1-settings-open");
+    const freed = root.clientWidth - before;
+    if (freed > 0) root.style.paddingRight = `${freed}px`;
     // Back closes it on a phone: the dialog takes one history entry while it is open
     try { history.pushState({ ...(history.state || {}), n1s: 1 }, ""); this.#pushed = true; } catch { this.#pushed = false; }
     // The dialog itself takes focus, so a screen reader reads its title and no control shows a ring before a key is pressed
@@ -227,6 +233,7 @@ export class N1Settings extends HTMLElement {
   }
   #closed() {
     document.documentElement.classList.remove("n1-settings-open");
+    document.documentElement.style.removeProperty("padding-right");
     const back = this.#pushed && !this.#viaBack && history.state?.n1s;
     this.#pushed = false; this.#viaBack = false;
     // The history step goes back after the next paint, so the page's own popstate work (scroll memory, views) never lands in the frames of the close
