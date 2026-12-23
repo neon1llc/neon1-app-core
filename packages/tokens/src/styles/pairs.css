@@ -23,6 +23,7 @@
   --accent-blend: linear-gradient(90deg, #246F38, #246F38); --accent-blend-a: #246F38; --accent-blend-b: #246F38;
 }
 
+@media not print {
 :root[data-pair="sentinel"][data-pair-mode="dark"],
 [data-pv="sentinel.dark"],
 :root[data-pair="sentinel"][data-pair-mode="dark"] :is(.awake, .n1-bar, .menu, .case-layer, .pi-rail) {
@@ -39,6 +40,7 @@
   --dark: 1;
   --lift-1: inset 0 1px 0 rgb(242 244 242 / .06), 0 8px 18px -8px rgb(0 0 0 / .8), 0 22px 40px -20px rgb(0 0 0 / .9); --lift-2: inset 0 1px 0 rgb(242 244 242 / .09), 0 12px 24px -8px rgb(0 0 0 / .85), 0 30px 52px -22px rgb(0 0 0 / .95);
   --accent-blend: linear-gradient(90deg, #79CF91, #79CF91); --accent-blend-a: #79CF91; --accent-blend-b: #79CF91;
+}
 }
 
 :root[data-pair="matrix"][data-pair-mode="light"],
@@ -59,6 +61,7 @@
   --accent-blend: linear-gradient(90deg, #035704, #035704); --accent-blend-a: #035704; --accent-blend-b: #035704;
 }
 
+@media not print {
 :root[data-pair="matrix"][data-pair-mode="dark"],
 [data-pv="matrix.dark"],
 :root[data-pair="matrix"][data-pair-mode="dark"] :is(.awake, .n1-bar, .menu, .case-layer, .pi-rail) {
@@ -75,6 +78,7 @@
   --dark: 1;
   --lift-1: inset 0 1px 0 rgb(108 255 168 / .1), 0 0 0 1px rgb(108 255 168 / .05), 0 12px 28px -14px rgb(108 255 168 / .22); --lift-2: inset 0 1px 0 rgb(108 255 168 / .16), 0 0 0 1px rgb(108 255 168 / .1), 0 16px 34px -14px rgb(108 255 168 / .32);
   --accent-blend: linear-gradient(90deg, #6CFFA8, #6CFFA8); --accent-blend-a: #6CFFA8; --accent-blend-b: #6CFFA8;
+}
 }
 
 :root[data-pair="matrix"][data-pair-mode="light"] .menu {
@@ -110,6 +114,7 @@
   --accent-blend: linear-gradient(90deg, #1F5FAF, #0B7A83); --accent-blend-a: #1F5FAF; --accent-blend-b: #0B7A83;
 }
 
+@media not print {
 :root[data-pair="harbor"][data-pair-mode="dark"],
 [data-pv="harbor.dark"],
 :root[data-pair="harbor"][data-pair-mode="dark"] :is(.awake, .n1-bar, .menu, .case-layer, .pi-rail) {
@@ -126,6 +131,7 @@
   --dark: 1;
   --lift-1: inset 0 1px 0 rgb(242 244 242 / .06), 0 8px 18px -8px rgb(0 0 0 / .8), 0 22px 40px -20px rgb(0 0 0 / .9); --lift-2: inset 0 1px 0 rgb(242 244 242 / .09), 0 12px 24px -8px rgb(0 0 0 / .85), 0 30px 52px -22px rgb(0 0 0 / .95);
   --accent-blend: linear-gradient(90deg, #7FB2F0, #5FD0C9); --accent-blend-a: #7FB2F0; --accent-blend-b: #5FD0C9;
+}
 }
 
 :root[data-pair="ember"][data-pair-mode="light"],
@@ -146,6 +152,7 @@
   --accent-blend: linear-gradient(90deg, #A94E27, #B03A5B); --accent-blend-a: #A94E27; --accent-blend-b: #B03A5B;
 }
 
+@media not print {
 :root[data-pair="ember"][data-pair-mode="dark"],
 [data-pv="ember.dark"],
 :root[data-pair="ember"][data-pair-mode="dark"] :is(.awake, .n1-bar, .menu, .case-layer, .pi-rail) {
@@ -162,6 +169,7 @@
   --dark: 1;
   --lift-1: inset 0 1px 0 rgb(242 244 242 / .06), 0 8px 18px -8px rgb(0 0 0 / .8), 0 22px 40px -20px rgb(0 0 0 / .9); --lift-2: inset 0 1px 0 rgb(242 244 242 / .09), 0 12px 24px -8px rgb(0 0 0 / .85), 0 30px 52px -22px rgb(0 0 0 / .95);
   --accent-blend: linear-gradient(90deg, #F29A62, #F27C9A); --accent-blend-a: #F29A62; --accent-blend-b: #F27C9A;
+}
 }
 
 :root[data-pair="dusk"][data-pair-mode="light"],
@@ -182,6 +190,7 @@
   --accent-blend: linear-gradient(90deg, #6B46C1, #B03A7F); --accent-blend-a: #6B46C1; --accent-blend-b: #B03A7F;
 }
 
+@media not print {
 :root[data-pair="dusk"][data-pair-mode="dark"],
 [data-pv="dusk.dark"],
 :root[data-pair="dusk"][data-pair-mode="dark"] :is(.awake, .n1-bar, .menu, .case-layer, .pi-rail) {
@@ -198,6 +207,7 @@
   --dark: 1;
   --lift-1: inset 0 1px 0 rgb(242 244 242 / .06), 0 8px 18px -8px rgb(0 0 0 / .8), 0 22px 40px -20px rgb(0 0 0 / .9); --lift-2: inset 0 1px 0 rgb(242 244 242 / .09), 0 12px 24px -8px rgb(0 0 0 / .85), 0 30px 52px -22px rgb(0 0 0 / .95);
   --accent-blend: linear-gradient(90deg, #B79CFF, #F08AB8); --accent-blend-a: #B79CFF; --accent-blend-b: #F08AB8;
+}
 }
 
 :root[data-pair="ink"][data-pair-mode="light"],
@@ -218,6 +228,7 @@
   --accent-blend: linear-gradient(90deg, #000000, #000000); --accent-blend-a: #000000; --accent-blend-b: #000000;
 }
 
+@media not print {
 :root[data-pair="ink"][data-pair-mode="dark"],
 [data-pv="ink.dark"],
 :root[data-pair="ink"][data-pair-mode="dark"] :is(.awake, .n1-bar, .menu, .case-layer, .pi-rail) {
@@ -234,6 +245,7 @@
   --dark: 1;
   --lift-1: inset 0 1px 0 rgb(242 244 242 / .06), 0 8px 18px -8px rgb(0 0 0 / .8), 0 22px 40px -20px rgb(0 0 0 / .9); --lift-2: inset 0 1px 0 rgb(242 244 242 / .09), 0 12px 24px -8px rgb(0 0 0 / .85), 0 30px 52px -22px rgb(0 0 0 / .95);
   --accent-blend: linear-gradient(90deg, #FFFFFF, #FFFFFF); --accent-blend-a: #FFFFFF; --accent-blend-b: #FFFFFF;
+}
 }
 
 /* The gradient's four places. A pair with no blend (ink) sets both stops to its accent, so these stay one flat color there */

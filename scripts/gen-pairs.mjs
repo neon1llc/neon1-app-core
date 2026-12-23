@@ -87,7 +87,7 @@ export function build() {
  * Both stops pass 3:1 on their ground (packages/tokens/test/pairs.test.js). */
 :root { --accent-blend: none; }
 `;
-  const blocks = GENERATED.flatMap((n) => [block(n, "light"), block(n, "dark"), ...(PAIRS[n].effects ? [overlay(n)] : [])]).join("\n");
+  const blocks = GENERATED.flatMap((n) => [block(n, "light"), `@media not print {\n${block(n, "dark")}}\n`, ...(PAIRS[n].effects ? [overlay(n)] : [])]).join("\n");
   // data-rule="blend" is set on the root by the preference store for a theme that draws the blend (PAIRS[theme].rule), so no rule names a theme
   const R = ":root[data-rule]";
   const uses = `
