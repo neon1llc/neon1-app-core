@@ -45,6 +45,12 @@ const overlay = (name) => {
   return `:root[data-pair="${name}"][data-pair-mode="light"] .menu {${body}}\n`;
 };
 
+const lifts = (dark, fx, glow) => dark
+  ? fx
+    ? [`--lift-1: inset 0 1px 0 rgb(${glow} / .1), 0 0 0 1px rgb(${glow} / .05), 0 12px 28px -14px rgb(${glow} / .22); --lift-2: inset 0 1px 0 rgb(${glow} / .16), 0 0 0 1px rgb(${glow} / .1), 0 16px 34px -14px rgb(${glow} / .32);`]
+    : ["--lift-1: inset 0 1px 0 rgb(242 244 242 / .06), 0 8px 18px -8px rgb(0 0 0 / .8), 0 22px 40px -20px rgb(0 0 0 / .9); --lift-2: inset 0 1px 0 rgb(242 244 242 / .09), 0 12px 24px -8px rgb(0 0 0 / .85), 0 30px 52px -22px rgb(0 0 0 / .95);"]
+  : ["--lift-1: 0 1px 2px rgb(18 36 26 / .06), 0 6px 14px -6px rgb(18 36 26 / .14), 0 18px 36px -20px rgb(18 36 26 / .24); --lift-2: 0 1px 2px rgb(18 36 26 / .07), 0 10px 20px -8px rgb(18 36 26 / .18), 0 28px 48px -22px rgb(18 36 26 / .3);"];
+
 const block = (name, mode) => {
   const d = derive(PAIRS[name][mode], mode === "dark"), fx = PAIRS[name].effects;
   // The root, and a preview inside the settings dialog (data-pv="harbor.dark"), carry the same role tokens
@@ -64,6 +70,10 @@ const block = (name, mode) => {
     `--l1: ${d.ramp[0]}; --l2: ${d.ramp[1]}; --l3: ${d.ramp[2]}; --l4: ${d.ramp[3]}; --badge-ink: ${d.accentInk};`,
     // The arrow a browser-drawn select shows, in the side's accent: a data URI cannot read a custom property, so each side carries its own
     `--sel-arr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 95 80'%3E%3Cpolygon points='0,40 37,3 48.03,14.03 29.86,32.2 95,32.2 95,47.8 29.86,47.8 48.03,65.97 37,77' fill='${d.accent.replace("#", "%23")}'/%3E%3C/svg%3E");`,
+    // 1 on a dark side: a number a rule can multiply where light-dark() cannot go (a spacing, an opacity)
+    `--dark: ${mode === "dark" ? 1 : 0};`,
+    // Depth, two steps: a light side lifts with a short contact shadow and a long soft one; a dark side lights its top edge (Matrix's effects layer adds a glow)
+    ...(lifts(mode === "dark", fx, trip(d.accent))),
     `--accent-blend: linear-gradient(90deg, ${d.blend[0]}, ${d.blend[1]}); --accent-blend-a: ${d.blend[0]}; --accent-blend-b: ${d.blend[1]};`,
   ];
   return `${sel},\n:root[data-pair="${name}"][data-pair-mode="${mode}"] ${sub} {\n  ${body.join("\n  ")}\n}\n`;
