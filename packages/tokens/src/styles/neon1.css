@@ -67,7 +67,7 @@
    that is read: headings and the text under them, cards (closed and opened, in a drawer, a side panel or a popover), table cells, lists, prose, media, labels
    and help text, empty states, and the page's width. The root --fs-* and --sp-* stay at base. Three scopes re-declare them:
      content   main, [data-content], dialog, [popover]   x --content-user  (any other overlay, drawer or panel drawn outside main needs [data-content])
-     controls  [data-ctl-scope], menu/menubar/tablist/toolbar roles, and any button, .btn, field, tab, menu item or [data-ctl] inside content   x --ctl-user
+     controls  [data-ctl-scope], the portal frame (.top, .side, .tabbar, .menu) and the site's .n1-bar, menu/menubar/tablist/toolbar roles, and any button, .btn, field, tab, menu item or [data-ctl] inside content   x --ctl-user
      exempt    [data-scale-exempt]                        both back to 1 (the settings dialog holds still while its sliders move)
    Heights come from the control scale below (--ctl-h, --chrome-h, --menu-row, --chrome-mark; --ctl-k is --view-k x --ctl-user for a product's own box sizes). */
 :root { --content-user: 1;
@@ -80,7 +80,7 @@
   --sp-0: calc(var(--sp-0-0) * var(--content-user, 1)); --sp-1: calc(var(--sp-1-0) * var(--content-user, 1)); --sp-2: calc(var(--sp-2-0) * var(--content-user, 1)); --sp-3: calc(var(--sp-3-0) * var(--content-user, 1)); --sp-4: calc(var(--sp-4-0) * var(--content-user, 1)); --sp-5: calc(var(--sp-5-0) * var(--content-user, 1)); --sp-6: calc(var(--sp-6-0) * var(--content-user, 1)); --sp-7: calc(var(--sp-7-0) * var(--content-user, 1));
   --pad-card: calc(var(--pad-card-0) * var(--content-user, 1));
 }
-:where([data-ctl-scope], [role="menu"], [role="menubar"], [role="tablist"], [role="toolbar"], :where(main, [data-content], dialog, [role="dialog"], [popover]) :where(button, input, select, textarea, summary, .btn, .icon-btn, [role="tab"], [role="button"], [role="menuitem"], [data-ctl])) {
+:where([data-ctl-scope], .n1-bar, .top, .side, .tabbar, .menu, [role="menu"], [role="menubar"], [role="tablist"], [role="toolbar"], :where(main, [data-content], dialog, [role="dialog"], [popover]) :where(button, input, select, textarea, summary, .btn, .icon-btn, [role="tab"], [role="button"], [role="menuitem"], [data-ctl])) {
   --fs-xs: calc(var(--fs-xs-0) * var(--ctl-user, 1)); --fs-sm: calc(var(--fs-sm-0) * var(--ctl-user, 1)); --fs-ui: calc(var(--fs-ui-0) * var(--ctl-user, 1)); --fs-md: calc(var(--fs-md-0) * var(--ctl-user, 1)); --fs-base: calc(var(--fs-base-0) * var(--ctl-user, 1)); --fs-lg: calc(var(--fs-lg-0) * var(--ctl-user, 1)); --fs-xl: calc(var(--fs-xl-0) * var(--ctl-user, 1)); --fs-2xl: calc(var(--fs-2xl-0) * var(--ctl-user, 1)); --fs-3xl: calc(var(--fs-3xl-0) * var(--ctl-user, 1));
   --sp-0: calc(var(--sp-0-0) * var(--ctl-user, 1)); --sp-1: calc(var(--sp-1-0) * var(--ctl-user, 1)); --sp-2: calc(var(--sp-2-0) * var(--ctl-user, 1)); --sp-3: calc(var(--sp-3-0) * var(--ctl-user, 1)); --sp-4: calc(var(--sp-4-0) * var(--ctl-user, 1)); --sp-5: calc(var(--sp-5-0) * var(--ctl-user, 1)); --sp-6: calc(var(--sp-6-0) * var(--ctl-user, 1)); --sp-7: calc(var(--sp-7-0) * var(--ctl-user, 1));
   --pad-card: calc(var(--pad-card-0) * var(--ctl-user, 1));
