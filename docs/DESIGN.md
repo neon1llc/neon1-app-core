@@ -96,6 +96,19 @@ Mode is a separate setting (light, dark or system; light by default) and works o
 
 Prior art: GitHub appearance (one theme or follow the system, separate day and night themes), VS Code (preferred light and dark theme, settings sync), Radix Themes (appearance, accent and gray tokens, scaling on one root), Linear preferences (one surface for all of it).
 
+## Controls and content: one classification
+
+Two sizes, both 50-150% in steps of 10 (longer ticks at 50, 100, 150). **Controls** (`--ctl-user`) scale the box, the type and the spacing of everything a person operates. **Content** (`--content-user`) scales the type, spacing and width of everything a person reads. Every element is one or the other; a product never mixes them in one box.
+
+| Controls | Content |
+|---|---|
+| Navbars and top bars, side rails, menu bars and menu rows | Page and section headings and the text under them |
+| Tab bars, toolbars, pagination, launchers (Neo), the gear, the pill | Cards, closed and opened (expanded, in an overlay, drawer, side panel, or a popover drawn outside `main`) |
+| Buttons, inputs, selects, toggles, chips used as filters | Table cell text, lists, prose, media |
+| Dialog chrome: title bar, close, footer buttons | Form labels and help text, empty states, the page's width |
+
+How it is built (`@neon1llc/tokens`, `neon1.css`): the root `--fs-*` and `--sp-*` stay at base. `main` and `[data-content]` re-declare them times `--content-user`; `[data-ctl-scope]` and any button, field, tab, menu item or `[data-ctl]` inside content re-declare them times `--ctl-user`. Heights come from `--ctl-h`, `--ctl-h-sm`, `--chrome-h`, `--chrome-mark` and `--menu-row`; a product's own box sizes multiply by `--ctl-k` (`--view-k` times `--ctl-user`), never by a bare px. Anything drawn outside `main` (a portaled popover, drawer or dialog body) takes `[data-content]`; a bar, rail or menu takes `[data-ctl-scope]`. The settings dialog carries `[data-scale-exempt]`: it takes neither size, so it holds still while a slider moves. Each product tests the classification: at controls 50 and 150 every control's box changes in step and no content font moves; at content 50 and 150 content type changes and no control moves.
+
 ## Shape and targets
 
 Corners: `--glass-r` 8 for panes and chips, 1NEON's `--r-sm` 10 for controls and `--r` 14 for cards. Primary touch targets are at least 44 by 44. Fields are 16px or larger on a touch screen. Focus is a 2px ring on `--focus`, offset 2.

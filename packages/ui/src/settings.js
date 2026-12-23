@@ -115,6 +115,8 @@ export class N1Settings extends HTMLElement {
     this.extras = [...this.querySelectorAll("[data-n1-settings-row]")];
     this.id0 = `n1s${++uid}`;
     this.dialog = document.createElement("dialog");
+    // The dialog holds still while a slider moves: it takes neither size (tokens: [data-scale-exempt])
+    this.dialog.setAttribute("data-scale-exempt", "");
     this.dialog.className = "n1-settings";
     this.dialog.setAttribute("aria-labelledby", `${this.id0}-t`);
     this.dialog.tabIndex = -1;

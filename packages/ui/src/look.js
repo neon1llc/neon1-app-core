@@ -5,9 +5,9 @@
 export const THEMES = ["sentinel", "matrix", "harbor", "ember", "dusk", "ink"];
 export const MODES = ["light", "dark", "system"];
 // Size is two settings. Controls (bars, menus, buttons, the gear, the pill) run 50% to 150%; content (the type, spacing and width of what is read)
-// runs 50% to 200%. Both in steps of 10, native range sliders snapping to these. The older single size (75 to 150 in 12.5s) migrates to controls.
+// runs 50% to 150%. Both in steps of 10, native range sliders snapping to these. The older single size (75 to 150 in 12.5s) migrates to controls.
 export const SCALE_MIN = 50, SCALE_MAX = 150, SCALE_STEP = 10;
-export const CONTENT_MIN = 50, CONTENT_MAX = 200, CONTENT_STEP = 10;
+export const CONTENT_MIN = 50, CONTENT_MAX = 150, CONTENT_STEP = 10;
 const steps = (lo, hi, st) => Array.from({ length: (hi - lo) / st + 1 }, (_, i) => lo + i * st);
 export const SCALES = steps(SCALE_MIN, SCALE_MAX, SCALE_STEP);
 export const CONTENTS = steps(CONTENT_MIN, CONTENT_MAX, CONTENT_STEP);
