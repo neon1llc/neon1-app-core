@@ -3,14 +3,8 @@
 // muted ink, rules, state colors), then the contrast test holds every derived token to WCAG AA.
 // Sentinel and Matrix pin the exact values their products have always painted; their effects (rain, rabbit, glow) are a separate layer.
 
-export const THEMES = ["sentinel", "matrix", "harbor", "ember", "dusk", "ink"];
-export const MODES = ["light", "dark", "system"];
-// Size: 75% to 150% in steps of 12.5, a native range slider snapping to these
-export const SCALE_MIN = 75, SCALE_MAX = 150, SCALE_STEP = 12.5;
-export const SCALES = Array.from({ length: (SCALE_MAX - SCALE_MIN) / SCALE_STEP + 1 }, (_, i) => SCALE_MIN + i * SCALE_STEP);
-/** Any number (or older stored 112) snapped to the nearest step inside the range; anything else is 100 */
-export const snapScale = (v) => { const n = Number(v); if (!Number.isFinite(n)) return 100; const c = Math.min(SCALE_MAX, Math.max(SCALE_MIN, n)); return SCALE_MIN + Math.round((c - SCALE_MIN) / SCALE_STEP) * SCALE_STEP; };
-export const MOTIONS = ["full", "reduced"];
+import { THEMES, MODES, SCALE_MIN, SCALE_MAX, SCALE_STEP, SCALES, snapScale, MOTIONS } from "./look.js";
+export { THEMES, MODES, SCALE_MIN, SCALE_MAX, SCALE_STEP, SCALES, snapScale, MOTIONS };
 
 // Every theme is only a palette: ground, ink, accent for each side, with an optional blend (the two-stop gradient used on a few
 // accents: bar underline, card title rule, primary button, gear hover) and an optional `x` that pins roles the generator would

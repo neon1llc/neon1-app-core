@@ -1,6 +1,6 @@
 {
   "name": "@neon1llc/ui",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./menufit": "./src/menufit.ts",
     "./prefs": "./src/prefs.js",
+    "./look": "./src/look.js",
     "./pairs": "./src/pairs.js",
     "./settings": "./src/settings.js",
     "./theme-lint": "./src/theme-lint.mjs"

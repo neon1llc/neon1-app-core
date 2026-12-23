@@ -11,7 +11,7 @@
 // module still follows. Prior art: GitHub appearance (single theme or follow the system, day and night themes), VS Code (preferred
 // light and dark theme), Radix Themes (appearance and scaling on one root), Linear preferences (one surface for all of it).
 
-import { THEMES, MODES, MOTIONS, PAIRS, snapScale } from "./pairs.js";
+import { THEMES, MODES, MOTIONS, EFFECTS, RULED, snapScale } from "./look.js";
 
 export const COOKIE = "n1_look";
 export const SHARED_KEY = "neon1.prefs";
@@ -48,7 +48,7 @@ export function resolve(rec, systemDark) {
   const r = clean(rec);
   const dark = r.mode === "dark" || (r.mode === "system" && !!systemDark);
   const pair = r.theme;
-  return { style: r.theme === "matrix" ? "matrix" : "sentinel", effects: PAIRS[r.theme].effects || null, rule: !!PAIRS[r.theme].rule, dark, pair, scale: r.scale, reduced: r.motion === "reduced", theme: r.theme };
+  return { style: r.theme === "matrix" ? "matrix" : "sentinel", effects: EFFECTS[r.theme] || null, rule: RULED.includes(r.theme), dark, pair, scale: r.scale, reduced: r.motion === "reduced", theme: r.theme };
 }
 
 const same = (a, b) => a.theme === b.theme && a.mode === b.mode && a.scale === b.scale && a.motion === b.motion;

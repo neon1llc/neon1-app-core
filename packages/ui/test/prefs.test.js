@@ -97,3 +97,12 @@ test("hasRecord is false until something was chosen, then true, and an override 
   p2.setOverride(true);
   assert.equal(p2.hasRecord(), true);
 });
+
+test("look.js flags match the palettes in pairs.js", async () => {
+  const { PAIRS } = await import("../src/pairs.js");
+  const { EFFECTS, RULED, THEMES } = await import("../src/look.js");
+  for (const t of THEMES) {
+    assert.equal(PAIRS[t].effects || null, EFFECTS[t] || null, `${t} effects`);
+    assert.equal(!!PAIRS[t].rule, RULED.includes(t), `${t} rule`);
+  }
+});
