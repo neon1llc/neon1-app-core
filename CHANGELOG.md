@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- ui 0.3.11: opening Settings no longer shifts a page sideways by a scrollbar's width on Linux and Windows. The scroll lock reserved a gutter even on a page that had no scrollbar; it now gives back only the width the lock actually freed
 - `@neon1llc/credits` 0.5.0: the owner can add to the free pool for a set time; the store reads the addition beside the pool, and the usual ceiling applies when it can't
 - ui 0.3.10 (0.3.9 was already published): the settings backdrop blurs the page so it steps back on a dark page too (R06); the per-site switch reads "use these settings only on <product>" (R08), one line at 375px at every Controls step, two clean lines at 320px
 

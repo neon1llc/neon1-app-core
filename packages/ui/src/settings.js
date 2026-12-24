@@ -18,7 +18,7 @@ import { gearSvg } from "./gear.js";
 export { gearSvg };
 
 const CSS = `
-html.n1-settings-open { overflow: hidden; scrollbar-gutter: stable; }   /* the page keeps its scrollbar's room, so nothing reflows as the dialog opens or closes */
+html.n1-settings-open { overflow: hidden; }   /* the page keeps its scrollbar's room by padding (open() below gives back what the lock freed, and only that): a gutter reserved here would shift a short page that had no scrollbar */
 .n1-settings { box-sizing: border-box; width: round(down, min(30rem, calc(100vw - var(--sp-4, 1rem) * 2)), 2px); max-height: round(down, min(92dvh, 44rem), 2px); margin: auto; padding: 0; border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-radius: var(--r-lg, 12px); background: var(--panel, #fff); color: var(--text, #111); overflow: hidden; --lh-xs: 1rem; --lh-ui: 1.25rem; --lh-md: 1.25rem; font: var(--fs-ui, .875rem) / var(--lh-ui) var(--sans, system-ui, sans-serif); box-shadow: var(--lift-deep, 0 12px 32px rgb(0 0 0 / .3)); opacity: 0; translate: 0 var(--sp-2, .5rem); scale: .98; transition: opacity var(--t-base, .3s) var(--ease-open, ease), translate var(--t-base, .3s) var(--ease-open, ease), scale var(--t-base, .3s) var(--ease-open, ease); }
 .n1-settings[open] { display: flex; flex-direction: column; }
 .n1-settings.n1-shown { opacity: 1; translate: 0 0; scale: 1; }
