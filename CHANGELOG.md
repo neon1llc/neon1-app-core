@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- ui 0.3.10 (0.3.9 was already published): the settings backdrop blurs the page so it steps back on a dark page too (R06); the per-site switch reads "use these settings only on <product>" (R08), one line at 375px at every Controls step, two clean lines at 320px
+
 - tokens 0.1.25: a light side of a theme with an effects layer (Matrix) reports color-scheme dark on the root, which owns the canvas, scrollbars and overscroll over the always-dark rain, while the body and everything on it keep the light scheme (0 px difference on the live site)
 
 - `@neon1llc/ui` 0.3.9: Settings writes bright in lowercase, its own name
