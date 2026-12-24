@@ -89,7 +89,7 @@ html.n1-settings-open { overflow: hidden; scrollbar-gutter: stable; }   /* the p
 `;
 
 const T = {
-  settings: "settings", only: "only on", close: "close", theme: "theme", mode: "mode", light: "light", dark: "dark", system: "system",
+  settings: "settings", only: "use these settings only on", close: "close", theme: "theme", mode: "mode", light: "light", dark: "dark", system: "system",
   controls: "controls", content: "content", motion: "motion", full: "full", reduced: "reduced", cookies: "cookies", manage: "manage",
 };
 let sheet = null;
@@ -98,7 +98,7 @@ const install = () => {
   try { sheet = new CSSStyleSheet(); sheet.replaceSync(CSS); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }
   catch { const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); sheet = s; }
 };
-// The name a product goes by in the dialog: "neon1.tech settings", "only on neon1.tech"
+// The name a product goes by in the dialog: "neon1.tech settings", "use these settings only on neon1.tech"
 const LABELS = { site: "site", "1neon": "1NEON", admin: "Admin", bright: "bright" };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 let uid = 0;
