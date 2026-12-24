@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Credits, MemoryCreditStore, KvCreditStore, costOf, metered, quote, report, feeFor, validTopUp, TOP_UPS, MICRO, INFRA_PER_CALL, type Converser } from "../src/index.ts";
+import { Credits, MemoryCreditStore, KvCreditStore, costOf, metered, quote, report, feeFor, validTopUp, TOP_UPS, MICRO, INFRA_PER_CALL, statement, typicalCost, type Converser } from "../src/index.ts";
 
 const HAIKU = "us.anthropic.claude-haiku-4-5-20251001-v1:0";
 const fake = (inTok = 2000, outTok = 1000): Converser & { calls: number } => ({
@@ -296,3 +296,42 @@ test("a hold an earlier version wrote only to the ledger still counts", async ()
   await store.append({ id: "hold:old~a", sub: "a", kind: "hold", bucket: "paid", micro: 0, at: "2026-12-22T11:59:00.000Z", month: "2026-12", ref: { held: 250_000 - held + 1 } });
   assert.equal((await credits.reserve({ accountId: "a", feature: "f", model: HAIKU, inputTokens: 1000, maxOutputTokens: 500 })).ok, false);
 });
+
+test("a retry with the same request id is refused while running and after it was charged", async () => {
+  const { credits } = setup();
+  const ask = { accountId: "a", feature: "trin", model: "us.anthropic.claude-haiku-4-5-20251001-v1:0", inputTokens: 100, maxOutputTokens: 100, requestId: "r1" };
+  const first = await credits.reserve(ask);
+  assert.ok(first.ok);
+  const again = await credits.reserve(ask);
+  assert.equal(again.ok ? "" : again.reason, "duplicate");
+  await credits.settle({ reservationId: first.reservationId, usage: { inputTokens: 100, outputTokens: 50 } });
+  const after = await credits.reserve(ask);
+  assert.equal(after.ok ? "" : after.reason, "duplicate");
+});
+
+test("a failed call can be retried with the same request id and is charged once", async () => {
+  const { credits } = setup();
+  const ask = { accountId: "a", feature: "trin", model: "us.anthropic.claude-haiku-4-5-20251001-v1:0", inputTokens: 100, maxOutputTokens: 100, requestId: "r2" };
+  const first = await credits.reserve(ask);
+  assert.ok(first.ok);
+  await credits.release({ reservationId: first.reservationId });
+  const again = await credits.reserve(ask);
+  assert.ok(again.ok);
+  await credits.settle({ reservationId: again.reservationId, usage: { inputTokens: 100, outputTokens: 50 } });
+  assert.equal((await credits.history("a")).filter((e) => e.kind === "usage").length, 1);
+});
+
+test("the statement lists each call once with the balance after it", async () => {
+  const { credits } = setup({ freeMonthly: 1_000, freePool: 2_000_000 });
+  await credits.balance("a");
+  await credits.purchase("a", "s1", 5_460_000, 460_000, "card");
+  await credits.charge("a", "g1", { ...costOf("us.anthropic.claude-haiku-4-5-20251001-v1:0", 500, 200) }, { feature: "trin" });
+  const lines = statement(await credits.history("a"));
+  const b = await credits.balance("a");
+  assert.equal(lines[0]!.kind, "usage");
+  assert.equal(lines[0]!.freeMicro, 1_000);
+  assert.equal(lines[0]!.balanceMicro, b.available);
+  assert.deepEqual(lines.map((l) => l.kind), ["usage", "purchase", "grant"]);
+});
+
+test("typical costs are priced for the model given", () => assert.ok(typicalCost("trin", "us.anthropic.claude-haiku-4-5-20251001-v1:0") > 0));

@@ -9,7 +9,7 @@ export interface Converser {
 
 export type Metered =
   | { ok: true; text: string; cost: Cost; charged: number; balance: number }
-  | { ok: false; reason: "insufficient" | "global_cap" | "disabled"; need: number; available: number; topUpUrl: string };
+  | { ok: false; reason: "insufficient" | "global_cap" | "disabled" | "duplicate"; need: number; available: number; topUpUrl: string };
 
 // Reserves the worst case, calls the model, and settles real tokens; a failed call releases the hold and charges nothing
 export async function metered(
@@ -19,7 +19,7 @@ export async function metered(
   call: { model: string; system: string; prompt: string; maxTokens: number; converser: Converser; feature?: string },
 ): Promise<Metered> {
   const inputTokens = Math.ceil((call.system.length + call.prompt.length) / 3) + 50;
-  const r = await credits.reserve({ accountId: sub, feature: call.feature ?? "ai", model: call.model, inputTokens, maxOutputTokens: call.maxTokens });
+  const r = await credits.reserve({ accountId: sub, feature: call.feature ?? "ai", model: call.model, inputTokens, maxOutputTokens: call.maxTokens, requestId: generationId });
   if (!r.ok) return { ok: false, reason: r.reason, need: r.neededMicros, available: r.balanceMicros, topUpUrl: r.topUpUrl };
   try {
     const out = await call.converser.converse({ system: call.system, prompt: call.prompt, maxTokens: call.maxTokens, model: call.model });

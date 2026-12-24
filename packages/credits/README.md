@@ -10,3 +10,5 @@ At-cost AI credits shared by Bright, 1NEON and admin. One ledger per neon1 accou
 - **Proof:** `report()` returns `margin = collected - Stripe fees - paid cost - balances held - refunds`, which stays zero.
 
 Stores: `MemoryCreditStore` for tests, `KvCreditStore` over any pk/sk table with one index (`get`, `put` with an absent or version guard, `query`, `byIndex`).
+
+`reserve({ requestId })` refuses a repeat of a request that is running or already charged (`duplicate`), so a retry can't charge twice; a released request may run again. `statement()` turns a history into one line per charge, top-up and refund with the balance after it, and `typicalCost(feature, model)` gives the usual price to show beside an action.

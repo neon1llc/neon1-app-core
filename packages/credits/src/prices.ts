@@ -67,3 +67,19 @@ export function dollars(micro: number): string {
   if (Math.abs(d) >= 0.01 || d === 0) return `$${d.toFixed(2)}`;
   return `$${d.toFixed(3)}`;
 }
+
+// What one use of each AI action usually takes, in tokens. Shown beside the action before it is chosen; the charge
+// is always the call's real tokens
+export const TYPICAL: Record<string, { inputTokens: number; outputTokens: number }> = {
+  "trin": { inputTokens: 2_200, outputTokens: 300 },
+  "bright.draft": { inputTokens: 600, outputTokens: 350 },
+  "bright.assistant": { inputTokens: 2_500, outputTokens: 300 },
+  "bright.interactive": { inputTokens: 2_000, outputTokens: 600 },
+};
+
+// The usual cost of an action on a model, in micro-dollars
+export function typicalCost(feature: string, model: string): number {
+  const t = TYPICAL[feature];
+  if (!t) throw new Error(`No typical size for ${feature}`);
+  return costOf(model, t.inputTokens, t.outputTokens).total;
+}

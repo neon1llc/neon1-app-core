@@ -63,7 +63,7 @@ const pause = (attempt: number) => new Promise((done) => setTimeout(done, Math.r
 
 export type Reserved =
   | { ok: true; reservationId: string; heldMicros: number; balanceMicros: number }
-  | { ok: false; reason: "insufficient" | "global_cap" | "disabled"; balanceMicros: number; neededMicros: number; topUpUrl: string };
+  | { ok: false; reason: "insufficient" | "global_cap" | "disabled" | "duplicate"; balanceMicros: number; neededMicros: number; topUpUrl: string };
 
 export const monthOf = (at: Date) => at.toISOString().slice(0, 7);
 
@@ -89,6 +89,52 @@ export function balanceOf(entries: readonly Entry[], month: string, poolLeft: nu
   paid = Math.max(0, paid);
   const usableFree = Math.min(free, Math.max(0, poolLeft));
   return { free, poolLeft: Math.max(0, poolLeft), paid, available: usableFree + paid };
+}
+
+// One line of a person's history: a charge, top-up, refund, fee fix, or the month's free allowance
+export interface Line {
+  id: string;
+  kind: "grant" | "usage" | "purchase" | "refund" | "adjustment";
+  at: string;
+  micro: number;
+  // How much of a charge the free allowance covered
+  freeMicro: number;
+  // What could be used right after it: paid credit plus that month's unspent free allowance
+  balanceMicro: number;
+  feature?: string;
+  charge?: number;
+  fee?: number;
+}
+
+// Newest first, one line per call even when free and paid credit both covered it, with the balance after each
+export function statement(entries: readonly Entry[]): Line[] {
+  const money = entries.filter((e) => e.kind !== "hold" && e.kind !== "holdEnd").sort((a, b) => a.at.localeCompare(b.at) || (a.kind === "grant" ? -1 : b.kind === "grant" ? 1 : 0));
+  const lines: Line[] = [];
+  const free = new Map<string, number>();
+  const calls = new Map<string, Line>();
+  let paid = 0;
+  for (const e of money) {
+    if (e.bucket === "paid") paid += e.micro;
+    else free.set(e.month, (free.get(e.month) ?? 0) + e.micro);
+    const balanceMicro = Math.max(0, paid) + Math.max(0, free.get(monthOf(new Date(e.at))) ?? 0);
+    const gen = e.kind === "usage" && e.ref?.gen ? String(e.ref.gen) : undefined;
+    const same = gen ? calls.get(gen) : undefined;
+    const freeMicro = e.kind === "usage" && e.bucket === "free" ? -e.micro : 0;
+    if (same) {
+      same.micro += e.micro;
+      same.freeMicro += freeMicro;
+      same.balanceMicro = balanceMicro;
+      continue;
+    }
+    const line: Line = {
+      id: e.id, kind: e.kind as Line["kind"], at: e.at, micro: e.micro, freeMicro, balanceMicro,
+      ...(e.ref?.feature ? { feature: String(e.ref.feature) } : {}),
+      ...(e.kind === "purchase" ? { charge: Number(e.ref?.charge ?? 0), fee: Number(e.ref?.fee ?? 0) } : {}),
+    };
+    if (gen) calls.set(gen, line);
+    lines.push(line);
+  }
+  return lines.reverse();
 }
 
 export class Credits {
@@ -144,12 +190,15 @@ export class Credits {
   }
 
   // Sets aside the worst case of a call before it runs; nothing is set aside when it is refused
-  async reserve(input: { accountId: string; feature: string; model: string; inputTokens: number; maxOutputTokens: number }): Promise<Reserved> {
+  async reserve(input: { accountId: string; feature: string; model: string; inputTokens: number; maxOutputTokens: number; requestId?: string }): Promise<Reserved> {
     const sub = input.accountId;
     const topUpUrl = this.cfg.topUpUrl ?? "";
     const held = costOf(input.model, input.inputTokens, input.maxOutputTokens).total;
     if (this.cfg.enabled === false) return { ok: false, reason: "disabled", balanceMicros: 0, neededMicros: held, topUpUrl };
-    const reservationId = `${globalThis.crypto.randomUUID()}~${sub}`;
+    // A caller's own request id makes a retry the same reservation, so it is refused while running or once charged
+    const request = input.requestId ?? globalThis.crypto.randomUUID();
+    if (!/^[\w-]{1,64}$/.test(request)) throw new Error("Bad request id");
+    const reservationId = `${request}~${sub}`;
     const at = this.clock();
     let available = 0;
     for (let attempt = 0; ; attempt++) {
@@ -157,7 +206,11 @@ export class Credits {
       // ended is counted once as a hold or once as a charge, never as neither
       const gate = await this.store.gate(sub);
       const b = await this.balance(sub);
-      const holds = this.openHolds(await this.store.forAccount(sub), gate, at.getTime());
+      const entries = await this.store.forAccount(sub);
+      const holds = this.openHolds(entries, gate, at.getTime());
+      if (holds.open[reservationId] || entries.some((e) => e.id.startsWith(`use:${reservationId}:`))) {
+        return { ok: false, reason: "duplicate", balanceMicros: Math.max(0, b.available - holds.micros), neededMicros: held, topUpUrl };
+      }
       available = Math.max(0, b.available - holds.micros);
       if (available < held) {
         // Free credit remains but the shared pool is spent, and nothing is paid: the ceiling, not this account, is the limit
