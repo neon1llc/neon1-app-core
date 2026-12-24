@@ -98,8 +98,8 @@ const install = () => {
   try { sheet = new CSSStyleSheet(); sheet.replaceSync(CSS); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }
   catch { const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); sheet = s; }
 };
-// The name a product goes by in the dialog: "neon1.tech settings", "use these settings only on neon1.tech"
-const LABELS = { site: "site", "1neon": "1NEON", admin: "Admin", bright: "bright" };
+// The name a product goes by in the dialog: "site settings", "use these settings only on site"
+const LABELS = { site: "site", "1neon": "1NEON", admin: "admin", bright: "bright" };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 let uid = 0;
 
@@ -141,7 +141,7 @@ export class N1Settings extends HTMLElement {
 
   #opener; #pop; #closing = false; #from = null; #viaBack = false; #pushed = false;
   t(k) { return this.lc ? T[k] : cap(T[k]); }
-  title() { return `${this.label} ${this.lc ? T.settings : T.settings}`; }
+  title() { const t = `${this.label} ${T.settings}`; return this.lc ? t : cap(t); }
 
   #build() {
     const id = this.id0, t = (k) => this.t(k);
