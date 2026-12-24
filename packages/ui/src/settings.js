@@ -23,7 +23,7 @@ html.n1-settings-open { overflow: hidden; scrollbar-gutter: stable; }   /* the p
 .n1-settings[open] { display: flex; flex-direction: column; }
 .n1-settings.n1-shown { opacity: 1; translate: 0 0; scale: 1; }
 .n1-settings.n1-shown:not([open]) { opacity: 0; }
-.n1-settings::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity var(--t-base, .3s) var(--ease, ease); }
+.n1-settings::backdrop { background: rgb(0 0 0 / .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); /* a blur shows the page stepping back on a dark page, where a black wash cannot */ opacity: 0; transition: opacity var(--t-base, .3s) var(--ease, ease); }
 .n1-settings.n1-shown::backdrop { opacity: 1; }
 .n1-settings * { box-sizing: border-box; }
 .n1-settings:focus { outline: none; }
@@ -89,7 +89,7 @@ html.n1-settings-open { overflow: hidden; scrollbar-gutter: stable; }   /* the p
 `;
 
 const T = {
-  settings: "settings", only: "only on", close: "close", theme: "theme", mode: "mode", light: "light", dark: "dark", system: "system",
+  settings: "settings", only: "use these settings only on", close: "close", theme: "theme", mode: "mode", light: "light", dark: "dark", system: "system",
   controls: "controls", content: "content", motion: "motion", full: "full", reduced: "reduced", cookies: "cookies", manage: "manage",
 };
 let sheet = null;
@@ -98,8 +98,8 @@ const install = () => {
   try { sheet = new CSSStyleSheet(); sheet.replaceSync(CSS); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }
   catch { const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); sheet = s; }
 };
-// The name a product goes by in the dialog: "neon1.tech settings", "only on neon1.tech"
-const LABELS = { site: "site", "1neon": "1NEON", admin: "Admin", bright: "bright" };
+// The name a product goes by in the dialog: "site settings", "use these settings only on site"
+const LABELS = { site: "site", "1neon": "1NEON", admin: "admin", bright: "bright" };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 let uid = 0;
 
@@ -141,7 +141,7 @@ export class N1Settings extends HTMLElement {
 
   #opener; #pop; #closing = false; #from = null; #viaBack = false; #pushed = false;
   t(k) { return this.lc ? T[k] : cap(T[k]); }
-  title() { return `${this.label} ${this.lc ? T.settings : T.settings}`; }
+  title() { const t = `${this.label} ${T.settings}`; return this.lc ? t : cap(t); }
 
   #build() {
     const id = this.id0, t = (k) => this.t(k);
