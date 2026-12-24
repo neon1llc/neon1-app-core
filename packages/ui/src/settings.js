@@ -99,7 +99,7 @@ const install = () => {
   catch { const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); sheet = s; }
 };
 // The name a product goes by in the dialog: "neon1.tech settings", "only on neon1.tech"
-const LABELS = { site: "site", "1neon": "1NEON", admin: "Admin", bright: "Bright" };
+const LABELS = { site: "site", "1neon": "1NEON", admin: "Admin", bright: "bright" };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 let uid = 0;
 
