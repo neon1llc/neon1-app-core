@@ -36,6 +36,8 @@ export interface CreditStore {
   // Free-credit spend across all accounts in a month, against the global ceiling
   pool(month: string): Promise<number>;
   addPool(month: string, micro: number): Promise<void>;
+  // What the owner has added to the ceiling this month and is still usable; a store without it adds nothing
+  poolAdded?(month: string, now: Date): Promise<number>;
   // The account's open holds; version 0 when it has none yet
   gate(sub: string): Promise<Gate>;
   // False when the holds changed since `version` was read
@@ -149,9 +151,12 @@ export class Credits {
 
   async balance(sub: string): Promise<Balance> {
     await this.ensureGrant(sub);
-    const month = monthOf(this.clock());
-    const [entries, used] = await Promise.all([this.store.forAccount(sub), this.store.pool(month)]);
-    return balanceOf(entries, month, this.cfg.freePool - used);
+    const now = this.clock();
+    const month = monthOf(now);
+    // An addition that can't be read is not worth failing a call over: the usual ceiling applies, and paid credit is untouched
+    const added = this.store.poolAdded?.(month, now).catch(() => 0) ?? 0;
+    const [entries, used, more] = await Promise.all([this.store.forAccount(sub), this.store.pool(month), added]);
+    return balanceOf(entries, month, this.cfg.freePool + more - used);
   }
 
   // Every entry from a month on, for reports; money totals need all of them, so this walks the month index

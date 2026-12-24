@@ -2,9 +2,25 @@
 
 import type { CreditStore, Entry, Gate } from "./ledger.ts";
 
+// The owner's addition to a month's free pool, written by the spending meter (neon1-aws-core dev-guard/lambda/meter.mjs):
+// what earlier additions used, and the current one until it ends
+export interface PoolAddition {
+  carried: number;
+  added: number;
+  until: string | null;
+}
+
+export const usableAddition = (a: PoolAddition | undefined, now: Date) =>
+  a ? Number(a.carried ?? 0) + (a.until && Date.parse(a.until) > now.getTime() ? Number(a.added ?? 0) : 0) : 0;
+
 export class MemoryCreditStore implements CreditStore {
   entries = new Map<string, Entry>();
   pools = new Map<string, number>();
+  additions = new Map<string, PoolAddition>();
+
+  async poolAdded(month: string, now: Date) {
+    return usableAddition(this.additions.get(month), now);
+  }
 
   async append(entry: Entry) {
     if (this.entries.has(entry.id)) return false;
@@ -71,6 +87,10 @@ export class KvCreditStore implements CreditStore {
   async pool(month: string) {
     const row = await this.table.get("CPOOL", month);
     return Number(row?.micro ?? 0);
+  }
+
+  async poolAdded(month: string, now: Date) {
+    return usableAddition((await this.table.get("CPOOL", `${month}#added`)) as unknown as PoolAddition | undefined, now);
   }
 
   // Read-modify-write under a version guard; a lost race retries, so concurrent spends are all counted

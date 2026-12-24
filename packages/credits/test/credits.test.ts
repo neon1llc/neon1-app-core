@@ -335,3 +335,32 @@ test("the statement lists each call once with the balance after it", async () =>
 });
 
 test("typical costs are priced for the model given", () => assert.ok(typicalCost("trin", "us.anthropic.claude-haiku-4-5-20251001-v1:0") > 0));
+
+test("the owner's addition raises the free pool until it ends", async () => {
+  const { credits, store, advance } = setup({ freeMonthly: 250_000, freePool: 100_000 });
+  await store.addPool("2026-12", 100_000);
+  const ask = { accountId: "a", feature: "f", model: HAIKU, inputTokens: 1000, maxOutputTokens: 500 };
+  const refused = await credits.reserve(ask);
+  assert.equal(refused.ok ? "" : refused.reason, "global_cap");
+  store.additions.set("2026-12", { carried: 0, added: 1_000_000, until: "2026-12-23T00:00:00Z" });
+  assert.ok((await credits.reserve(ask)).ok);
+  advance(new Date("2026-12-23T00:00:01Z"));
+  assert.equal((await credits.reserve(ask)).ok, false);
+});
+
+test("paid credit works with the free pool spent, and when the addition can't be read", async () => {
+  const { credits, store } = setup({ freeMonthly: 250_000, freePool: 100_000 });
+  await store.addPool("2026-12", 100_000);
+  store.poolAdded = async () => { throw new Error("unreadable"); };
+  await credits.purchase("a", "s1", 5_460_000, 460_000, "card");
+  assert.ok((await credits.reserve({ accountId: "a", feature: "f", model: HAIKU, inputTokens: 1000, maxOutputTokens: 500 })).ok);
+});
+
+test("the stored addition is read beside the pool", async () => {
+  const table = guardedTable();
+  const store = new KvCreditStore(table);
+  table.rows.set("CPOOL|2026-12#added", { pk: "CPOOL", sk: "2026-12#added", carried: 5, added: 10, until: "2026-12-23T00:00:00Z" });
+  assert.equal(await store.poolAdded("2026-12", new Date("2026-12-22T00:00:00Z")), 15);
+  assert.equal(await store.poolAdded("2026-12", new Date("2026-12-24T00:00:00Z")), 5);
+  assert.equal(await store.poolAdded("2027-01", new Date("2027-01-01T00:00:00Z")), 0);
+});
