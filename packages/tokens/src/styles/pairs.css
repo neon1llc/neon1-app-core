@@ -63,6 +63,8 @@
   --deep-shadow-rgb: var(--ink-shadow-rgb); --lift-deep: 0 2px 4px rgb(var(--deep-shadow-rgb) / .15), 0 12px 20px -8px rgb(var(--deep-shadow-rgb) / .35);
   --accent-blend: linear-gradient(90deg, #035704, #035704); --accent-blend-a: #035704; --accent-blend-b: #035704;
 }
+:root[data-pair="matrix"][data-pair-mode="light"][data-effects] { color-scheme: dark; }
+:root[data-pair="matrix"][data-pair-mode="light"][data-effects] body { color-scheme: light; }
 
 @media not print {
 :root[data-pair="matrix"][data-pair-mode="dark"],

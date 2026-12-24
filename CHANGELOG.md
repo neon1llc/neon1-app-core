@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- tokens 0.1.25: a light side of a theme with an effects layer (Matrix) reports color-scheme dark on the root, which owns the canvas, scrollbars and overscroll over the always-dark rain, while the body and everything on it keep the light scheme (0 px difference on the live site)
+
 - `@neon1llc/ui` 0.3.9: Settings writes bright in lowercase, its own name
 - `@neon1llc/portal` 0.1.3: `./keys` (focus rings only for the keyboard, and focus put back when its control goes away) and `./passkey` (Cognito passkey prompts), until now copied in each portal
 - tokens 0.1.24: the menu's third lift (--lift-deep) and its shadow ink (--deep-shadow-rgb) come per side from pairs.css (dark black, Matrix's effects layer firmer) instead of theme-name rules in neon1.css; the wordmark ne scale keys on the effects layer; neon1.css names no theme

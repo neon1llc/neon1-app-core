@@ -86,7 +86,9 @@ const block = (name, mode) => {
     deep(mode === "dark", fx),
     `--accent-blend: linear-gradient(90deg, ${d.blend[0]}, ${d.blend[1]}); --accent-blend-a: ${d.blend[0]}; --accent-blend-b: ${d.blend[1]};`,
   ];
-  return `${sel},\n:root[data-pair="${name}"][data-pair-mode="${mode}"] ${sub} {\n  ${body.join("\n  ")}\n}\n`;
+  const text = `${sel},\n:root[data-pair="${name}"][data-pair-mode="${mode}"] ${sub} {\n  ${body.join("\n  ")}\n}\n`;
+  // The effects layer (the rain) is drawn dark in both modes, so the root, which owns the canvas, scrollbars and overscroll behind it, reports dark; the body and the page above it keep the side's own scheme
+  return mode === "light" && fx ? text + `:root[data-pair="${name}"][data-pair-mode="light"][data-effects] { color-scheme: dark; }\n:root[data-pair="${name}"][data-pair-mode="light"][data-effects] body { color-scheme: light; }\n` : text;
 };
 
 export function build() {
