@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: npm
+          # No cache step: this Mac keeps ~/.npm between runs, and packing it took minutes
       - run: npm ci
       - run: npm run lint
       - run: npm test
