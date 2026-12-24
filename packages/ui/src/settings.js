@@ -52,10 +52,11 @@ html.n1-settings-open { overflow: hidden; }   /* the page keeps its scrollbar's 
 .n1-pv-card b { font-size: var(--fs-xs, .75rem); line-height: 1; font-weight: 700; color: var(--ink); }
 .n1-pv-card i { display: block; height: 2px; width: 70%; border-radius: var(--r-pill, 99px); background: var(--muted); font-style: normal; }
 .n1-pv-card u { display: block; height: 6px; width: 46%; border-radius: var(--r-pill, 99px); background: var(--accent-blend, var(--accent)); text-decoration: none; }
-/* Matrix's character: mono type, a glow on the heading and the button, a hint of falling code on the dark side */
+/* Matrix's character: mono type; the dark side alone glows (heading and button) and hints at falling code */
 .n1-pv[data-fx="matrix"] { font-family: var(--mono, ui-monospace, monospace); }
-.n1-pv[data-fx="matrix"] .n1-pv-card b { text-shadow: 0 0 6px var(--glow); color: var(--accent); }
-.n1-pv[data-fx="matrix"] .n1-pv-card u { box-shadow: 0 0 6px var(--glow); }
+.n1-pv[data-fx="matrix"] .n1-pv-card b { color: var(--accent); }
+.n1-pv[data-fx="matrix"][data-pv$=".dark"] .n1-pv-card b { text-shadow: 0 0 6px var(--glow); }
+.n1-pv[data-fx="matrix"][data-pv$=".dark"] .n1-pv-card u { box-shadow: 0 0 6px var(--glow); }
 .n1-pv[data-fx="matrix"][data-pv$=".dark"] { background-image: repeating-linear-gradient(90deg, transparent 0 7px, rgb(0 230 118 / .16) 7px 8px); }
 .n1-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-radius: var(--r-md, 8px); overflow: hidden; }
 .n1-seg label { display: grid; place-items: center; min-height: 44px; padding: 0 var(--sp-3, .75rem); cursor: pointer; font-size: var(--fs-ui, .875rem); color: var(--text, inherit); }
