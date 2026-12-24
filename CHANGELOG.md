@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- ui 0.3.8: the settings dialog lands on whole pixels: line-heights are px tokens (--lh-xs/ui/md) instead of unitless ratios, title and legend rows are whole, slider ticks snap to the pixel, preview chips split in whole columns, the radio inputs sit at 0,0, the dialog's width and max-height round to even pixels, the use-here row is 45px so its content centers on whole pixels
+
 - `@neon1llc/ui` 0.3.7: opening Settings gives a classic scrollbar's width back as padding (no sideways shift), and Escape in the dialog stops there, so no menu behind it closes
 - `@neon1llc/tokens` 0.1.23: the dark side of every pair applies on screen only (`@media not print`), so a page prints in the product's light colors whatever the look
 - `@neon1llc/tokens` 0.1.22: every theme side carries `--lift-1` and `--lift-2` (the two depth steps: contact shadow on light, lit edge on dark, glow on Matrix dark) and `--dark` (0 or 1, for a value light-dark() cannot take), so a product no longer names themes for depth or dark-only spacing
