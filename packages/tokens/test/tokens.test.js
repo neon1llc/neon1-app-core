@@ -13,7 +13,7 @@ test('build inputs export the shared type, spacing, and look tokens', async () =
   for (const name of ['--fs-xs', '--fs-base', '--sp-0', '--sp-7', '--pad-card']) {
     assert.match(css, new RegExp(`${name.replaceAll('-', '\\-')}\\s*:`));
   }
-  assert.match(css, /data-site-style="sentinel"/);
+  assert.match(css, /--wm-ne: 1.36em/);
   assert.match(css, /data-site-theme="matrix"/);
 });
 

@@ -51,6 +51,15 @@ const lifts = (dark, fx, glow) => dark
     : ["--lift-1: inset 0 1px 0 rgb(242 244 242 / .06), 0 8px 18px -8px rgb(0 0 0 / .8), 0 22px 40px -20px rgb(0 0 0 / .9); --lift-2: inset 0 1px 0 rgb(242 244 242 / .09), 0 12px 24px -8px rgb(0 0 0 / .85), 0 30px 52px -22px rgb(0 0 0 / .95);"]
   : ["--lift-1: 0 1px 2px rgb(18 36 26 / .06), 0 6px 14px -6px rgb(18 36 26 / .14), 0 18px 36px -20px rgb(18 36 26 / .24); --lift-2: 0 1px 2px rgb(18 36 26 / .07), 0 10px 20px -8px rgb(18 36 26 / .18), 0 28px 48px -22px rgb(18 36 26 / .3);"];
 
+// The third step, for a card that stands off a scrim (the menu's): ink-green on a light side, black on a dark one; Sentinel and the named themes are softer than Matrix
+const deep = (dark, fx) => {
+  const rgb = dark ? "0 0 0" : "var(--ink-shadow-rgb)";
+  const v = dark
+    ? fx ? "0 3px 5px rgb(0 0 0 / .82), 0 12px 20px -7px rgb(0 0 0 / .98)" : "0 1px 3px rgb(0 0 0 / .3), 0 6px 22px -8px rgb(0 0 0 / .55)"
+    : fx ? "0 2px 4px rgb(var(--deep-shadow-rgb) / .15), 0 12px 20px -8px rgb(var(--deep-shadow-rgb) / .35)" : "0 1px 2px rgb(var(--deep-shadow-rgb) / .06), 0 6px 18px -6px rgb(var(--deep-shadow-rgb) / .16)";
+  return `--deep-shadow-rgb: ${rgb}; --lift-deep: ${v};`;
+};
+
 const block = (name, mode) => {
   const d = derive(PAIRS[name][mode], mode === "dark"), fx = PAIRS[name].effects;
   // The root, and a preview inside the settings dialog (data-pv="harbor.dark"), carry the same role tokens
@@ -74,6 +83,7 @@ const block = (name, mode) => {
     `--dark: ${mode === "dark" ? 1 : 0};`,
     // Depth, two steps: a light side lifts with a short contact shadow and a long soft one; a dark side lights its top edge (Matrix's effects layer adds a glow)
     ...(lifts(mode === "dark", fx, trip(d.accent))),
+    deep(mode === "dark", fx),
     `--accent-blend: linear-gradient(90deg, ${d.blend[0]}, ${d.blend[1]}); --accent-blend-a: ${d.blend[0]}; --accent-blend-b: ${d.blend[1]};`,
   ];
   return `${sel},\n:root[data-pair="${name}"][data-pair-mode="${mode}"] ${sub} {\n  ${body.join("\n  ")}\n}\n`;
