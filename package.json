@@ -7,7 +7,8 @@
     "packages/tokens",
     "packages/ui",
     "packages/portal",
-    "packages/credits"
+    "packages/credits",
+    "packages/signup-guard"
   ],
   "scripts": {
     "lint": "node --check packages/tokens/src/brand/neon1-brand.mjs",
