@@ -68,13 +68,13 @@ export function dollars(micro: number): string {
   return `$${d.toFixed(3)}`;
 }
 
-// What one use of each AI action usually takes, in tokens. Shown beside the action before it is chosen; the charge
+// What one use of each AI action usually takes, in tokens, from dev calls on 2026-12-23. Shown beside the action before it is chosen; the charge
 // is always the call's real tokens
 export const TYPICAL: Record<string, { inputTokens: number; outputTokens: number }> = {
   "trin": { inputTokens: 2_200, outputTokens: 300 },
-  "bright.draft": { inputTokens: 600, outputTokens: 350 },
-  "bright.assistant": { inputTokens: 2_500, outputTokens: 300 },
-  "bright.interactive": { inputTokens: 2_000, outputTokens: 600 },
+  "bright.draft": { inputTokens: 300, outputTokens: 90 },
+  "bright.assistant": { inputTokens: 600, outputTokens: 130 },
+  "bright.interactive": { inputTokens: 1_200, outputTokens: 250 },
 };
 
 // The usual cost of an action on a model, in micro-dollars
