@@ -14,7 +14,7 @@ test('build inputs export the shared type, spacing, and look tokens', async () =
     assert.match(css, new RegExp(`${name.replaceAll('-', '\\-')}\\s*:`));
   }
   assert.match(css, /--wm-ne: 1.36em/);
-  assert.match(css, /data-site-theme="matrix"/);
+  assert.match(css, /--lift-deep/);
 });
 
 // Brand data and its generator must remain in the package build inputs.
