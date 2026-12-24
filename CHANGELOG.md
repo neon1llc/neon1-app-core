@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- `@neon1llc/portal` 0.1.3: `./keys` (focus rings only for the keyboard, and focus put back when its control goes away) and `./passkey` (Cognito passkey prompts), until now copied in each portal
 - tokens 0.1.24: the menu's third lift (--lift-deep) and its shadow ink (--deep-shadow-rgb) come per side from pairs.css (dark black, Matrix's effects layer firmer) instead of theme-name rules in neon1.css; the wordmark ne scale keys on the effects layer; neon1.css names no theme
 
 - ui 0.3.8: the settings dialog lands on whole pixels: line-heights are px tokens (--lh-xs/ui/md) instead of unitless ratios, title and legend rows are whole, slider ticks snap to the pixel, preview chips split in whole columns, the radio inputs sit at 0,0, the dialog's width and max-height round to even pixels, the use-here row is 45px so its content centers on whole pixels

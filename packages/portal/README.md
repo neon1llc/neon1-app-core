@@ -19,3 +19,9 @@ Only root attributes on `.shell`, drawn by `portal.css`: `data-text` (18, 20, 22
 ## Keyboard
 
 `SkipLink` first; Up, Down, Home and End move through the open menu's links (`menuArrows`, which leaves listboxes, menus, radio groups, tab lists and anything marked `data-portal-own` to their own keys); the stylesheet gives the menu's and tab bar's targets 44px; no state depends on hover.
+
+`keyboardRings()` (`./keys`), called once at start, shows focus rings only while someone moves by keyboard (`html[data-keys]`, read by `neon1.css`) and puts focus back when the control that held it is disabled or removed.
+
+## Passkeys
+
+`passkeyAssertion` and `passkeyCreation` (`./passkey`) turn Cognito's request options into the browser's passkey prompt, and its answer into the JSON Cognito expects.

@@ -1,6 +1,6 @@
 {
   "name": "@neon1llc/portal",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -8,7 +8,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./portal.css": "./src/portal.css",
-    "./menukeys": "./src/menukeys.ts"
+    "./menukeys": "./src/menukeys.ts",
+    "./keys": "./src/keys.ts",
+    "./passkey": "./src/passkey.ts"
   },
   "peerDependencies": {
     "react": ">=18"
