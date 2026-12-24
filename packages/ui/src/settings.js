@@ -23,7 +23,7 @@ html.n1-settings-open { overflow: hidden; scrollbar-gutter: stable; }   /* the p
 .n1-settings[open] { display: flex; flex-direction: column; }
 .n1-settings.n1-shown { opacity: 1; translate: 0 0; scale: 1; }
 .n1-settings.n1-shown:not([open]) { opacity: 0; }
-.n1-settings::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity var(--t-base, .3s) var(--ease, ease); }
+.n1-settings::backdrop { background: rgb(0 0 0 / .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); /* a blur shows the page stepping back on a dark page, where a black wash cannot */ opacity: 0; transition: opacity var(--t-base, .3s) var(--ease, ease); }
 .n1-settings.n1-shown::backdrop { opacity: 1; }
 .n1-settings * { box-sizing: border-box; }
 .n1-settings:focus { outline: none; }
