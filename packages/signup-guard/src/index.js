@@ -2,7 +2,6 @@
 // The table holds neon1's blocked addresses, its own domain entries, the refreshed public lists, and review requests.
 // Plain JavaScript so admin's unbundled Lambda can import it too.
 
-import { gunzipSync, gzipSync } from "node:zlib";
 
 export const SECURITY_EMAIL = "security@neon1.tech";
 
@@ -68,6 +67,9 @@ const CHUNK = 350_000;
 // How long a warm function trusts what it read
 const LIST_MS = 60 * 60 * 1000;
 
+// Web streams rather than node:zlib, so an app that only reads MESSAGES still bundles for a browser
+const through = (parts, transform) => new Blob(parts).stream().pipeThrough(transform);
+
 /** The table: `db` is { get(pk, sk), put(item), remove(pk, sk), query(pk) } */
 export class Guard {
   constructor(db, { fallback, now = () => new Date() } = {}) {
@@ -109,7 +111,7 @@ export class Guard {
       const meta = await this.db.get("LIST", kind);
       if (meta) {
         const chunks = await Promise.all(Array.from({ length: meta.chunks }, (_, i) => this.db.get(`LIST#${kind}#${meta.version}`, String(i))));
-        if (chunks.every(Boolean)) set = new Set(gunzipSync(Buffer.concat(chunks.map((c) => Buffer.from(c.data)))).toString("utf8").split("\n"));
+        if (chunks.every(Boolean)) set = new Set((await new Response(through(chunks.map((c) => c.data), new DecompressionStream("gzip"))).text()).split("\n"));
       }
     } catch (error) {
       console.error(JSON.stringify({ level: "error", message: "signup guard list unreadable", kind, error: error?.name ?? "Error" }));
@@ -140,7 +142,7 @@ export class Guard {
           if (d && !NEVER.includes(d) && !FORWARDERS.includes(d)) found.add(d);
         }
         if (!found.size || (before && found.size < before.count * 0.8)) throw new Error(`only ${found.size} domains`);
-        const packed = gzipSync([...found].sort().join("\n"));
+        const packed = new Uint8Array(await new Response(through([[...found].sort().join("\n")], new CompressionStream("gzip"))).arrayBuffer());
         const version = this.now().toISOString();
         const chunks = Math.ceil(packed.length / CHUNK);
         for (let i = 0; i < chunks; i++) await this.db.put({ pk: `LIST#${kind}#${version}`, sk: String(i), data: packed.subarray(i * CHUNK, (i + 1) * CHUNK) });
