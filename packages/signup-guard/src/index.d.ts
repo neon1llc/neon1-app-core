@@ -8,6 +8,7 @@ export interface GuardStore {
   query(pk: string): Promise<any[]>;
 }
 export declare const SECURITY_EMAIL: string;
+export declare const APPEAL_NOT_SAVED: string;
 export declare const MESSAGES: Record<Refusal, string>;
 export declare const FORWARDERS: string[];
 export declare const NEVER: string[];

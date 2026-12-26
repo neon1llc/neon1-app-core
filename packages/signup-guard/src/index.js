@@ -13,6 +13,10 @@ export const MESSAGES = {
   forwarding: "Forwarding addresses can't be used here.",
 };
 
+// What a person reads when appeal() kept nothing. One wording for every reason, so it says no more about an address than
+// the sign-up form does
+export const APPEAL_NOT_SAVED = `Your request wasn't saved. Check that the email is the one that was refused, or write to ${SECURITY_EMAIL}.`;
+
 // Mail that forwards to a real inbox: privacy tools, allowed unless the owner switches forwarding off
 export const FORWARDERS = [
   "privaterelay.appleid.com", "duck.com", "mozmail.com", "simplelogin.com", "simplelogin.co", "simplelogin.fr",

@@ -11,6 +11,10 @@ Shared app packages for neon1, published through GitHub Packages.
 
 The packages are versioned separately. Changesets manages package release notes. See [docs/DESIGN.md](docs/DESIGN.md) for the shared design source.
 
+## Source
+
+This repository is a published copy. Development and package publishing happen in neon1's private source repository, and this copy is refreshed from its `main` branch. Changes made only here are overwritten.
+
 ## License
 
 This repository is source-available. Code is under FSL-1.1-ALv2 in `LICENSE-CODE`. Written text is CC BY-ND 4.0 in `LICENSE`. Brand marks remain reserved. Keep `NOTICE` with every copy.

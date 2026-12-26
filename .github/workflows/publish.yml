@@ -1,11 +1,8 @@
-# .github/workflows/publish.yml - Publishes each package whose version is not on GitHub Packages yet, when main changes.
-# A changed package with an unchanged version publishes nothing.
+# .github/workflows/publish.yml - Manual only here: packages are published from the private source repository.
+# A version already on GitHub Packages is skipped.
 
 name: publish
 on:
-  push:
-    branches: [main]
-    paths: ["packages/**"]
   workflow_dispatch:
 permissions:
   contents: read

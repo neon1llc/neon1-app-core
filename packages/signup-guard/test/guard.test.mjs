@@ -57,3 +57,14 @@ test("a review request is kept only for a refused address, and allowing it lifts
   await g.closeAppeal(request.id, "allowed", "owner");
   assert.equal(await g.check("a@mailinator.com"), undefined);
 });
+
+test("a request past the day's caps keeps nothing and says so", async () => {
+  const g = fresh();
+  for (let i = 0; i <= 50; i++) await g.block(`p${i}@example.test`, "owner");
+  assert.equal(await g.appeal({ name: "A", email: "p0@example.test" }, "1neon"), true);
+  assert.equal(await g.appeal({ name: "A", email: "p0@example.test" }, "1neon"), true);
+  assert.equal(await g.appeal({ name: "A", email: "p0@example.test" }, "1neon"), false);
+  for (let i = 1; i < 49; i++) await g.appeal({ name: "A", email: `p${i}@example.test` }, "1neon");
+  assert.equal(await g.appeal({ name: "A", email: "p50@example.test" }, "1neon"), false);
+  assert.equal((await g.overview()).appeals.length, 50);
+});
