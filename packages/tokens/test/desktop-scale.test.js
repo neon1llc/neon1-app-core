@@ -8,7 +8,7 @@ test("px becomes rem; hairlines, strings, urls, and comments stay", () => {
 });
 
 test("width queries follow the desktop size", () => {
-  assert.equal(scaleQuery("(max-width: 1040px)"), `(max-width: 1560.5px) and ${DESKTOP}, (max-width: 1040px) and (not (${DESKTOP}))`);
+  assert.equal(scaleQuery("(max-width: 1040px)"), `(max-width: 1279px) and ${DESKTOP}, (max-width: 1040px) and (not (${DESKTOP}))`);
   assert.equal(scaleQuery("(prefers-reduced-motion: reduce)"), "(prefers-reduced-motion: reduce)");
 });
 

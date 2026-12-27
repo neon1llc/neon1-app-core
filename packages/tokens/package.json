@@ -1,6 +1,6 @@
 {
   "name": "@neon1llc/tokens",
-  "version": "0.1.26",
+  "version": "0.1.27",
   "type": "module",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
