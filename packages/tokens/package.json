@@ -1,6 +1,6 @@
 {
   "name": "@neon1llc/tokens",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "type": "module",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -8,6 +8,7 @@
   "exports": {
     "./styles/neon1.css": "./src/styles/neon1.css",
     "./styles/doc.css": "./src/styles/doc.css",
+    "./tools/desktop-scale.mjs": "./src/tools/desktop-scale.mjs",
     "./brand/brand.json": "./src/brand/brand.json",
     "./email/header.html": "./src/email/header.html",
     "./styles/pairs.css": "./src/styles/pairs.css"

@@ -9,6 +9,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 - `@neon1llc/credits` 0.5.0: the owner can add to the free pool for a set time; the store reads the addition beside the pool, and the usual ceiling applies when it can't
 - ui 0.3.10 (0.3.9 was already published): the settings backdrop blurs the page so it steps back on a dark page too (R06); the per-site switch reads "use these settings only on <product>" (R08), one line at 375px at every Controls step, two clean lines at 320px
 
+- tokens 0.1.26: `./tools/desktop-scale.mjs` makes the desktop interface 1.5 times its written size (px to rem, a larger root, width queries to match), as a Vite plugin and a function for static builds. Phones and print are unchanged
 - tokens 0.1.25: a light side of a theme with an effects layer (Matrix) reports color-scheme dark on the root, which owns the canvas, scrollbars and overscroll over the always-dark rain, while the body and everything on it keep the light scheme (0 px difference on the live site)
 
 - `@neon1llc/ui` 0.3.9: Settings writes bright in lowercase, its own name
