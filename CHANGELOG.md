@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- ui 0.3.23: brings back what 0.3.13 to 0.3.22 and neon1.tech changed without a commit here: the panel's shared pieces (rows, inputs, links, the (i) and its note), and the sessions and preferences switches. Those two carry the time they were picked, so the newest choice wins on every neon1 host, an off written without a time always counts, and turning preferences back on restores the shared look
 - ui 0.3.12: in Settings, the light preview of a theme with effects (Matrix) no longer glows; the glow is the dark side's alone
 - ui 0.3.11: opening Settings no longer shifts a page sideways by a scrollbar's width on Linux and Windows. The scroll lock reserved a gutter even on a page that had no scrollbar; it now gives back only the width the lock actually freed
 - `@neon1llc/credits` 0.5.0: the owner can add to the free pool for a set time; the store reads the addition beside the pool, and the usual ceiling applies when it can't

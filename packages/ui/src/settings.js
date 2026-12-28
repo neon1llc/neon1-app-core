@@ -3,11 +3,19 @@
 // cookies, and "use here only" (the per-product override, see prefs.js). A portal adds rows of its own by putting elements with
 // data-n1-settings-row inside the tag.
 //
-// Use:  <n1-settings product="site" lowercase cookies></n1-settings>
+// Use:  <n1-settings product="site" noun="preferences" lowercase cookies></n1-settings>
 //       <button class="n1-settings-btn" data-n1-settings-open aria-label="settings">…gear…</button>      (gearSvg())
 // Any element with data-n1-settings-open opens it. The cookie row's button fires "n1:settings-cookies" on the document;
 // the product listens and opens its own consent choices.
-// Prior art: the native <dialog> modal pattern (focus held inside, Escape, inert page) as in Radix Dialog; GitHub's appearance
+//
+// The panel's pieces are shared: a product's other dialogs take them with installPanelStyles() and these classes, so they look
+// and behave as Settings does. panelHead() is the title line with its X. In .n1-settings-body each group after the first sits
+// under a rule; a <legend> is its label. .n1-rows holds rows one 44px pitch apart (.n1-use is a switch row), .n1-field a
+// labelled input, .n1-input the input, .n1-line an input with its button, and .n1-links a row of links with .sep between them.
+// An item that needs explaining takes infoButton() at its label and infoNote() right after it, wired by wireInfo(): one
+// small box that floats over the panel, opened by hover, keyboard focus, click, or tap. A control of a product's own
+// opens one the same way with data-n1-note, its note named by aria-controls.
+// Prior art: Inclusive Components' toggletips (a real button, pressed rather than hovered) for the (i); the native <dialog> modal pattern (focus held inside, Escape, inert page) as in Radix Dialog; GitHub's appearance
 // panel (a swatch per theme); Linear's single preferences surface. The title carries an edge-to-edge rule, targets are 44px
 // and inputs 16px so a phone never zooms.
 
@@ -32,10 +40,34 @@ html.n1-settings-open { overflow: hidden; }   /* the page keeps its scrollbar's 
 .n1-settings-head h2 { margin: 0; padding-top: var(--sp-0, .125rem); font-size: var(--fs-md, .9375rem); line-height: var(--lh-md); font-weight: 650; color: var(--text, inherit); }
 .n1-settings-x { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-pill, 999px); background: transparent; color: var(--text, inherit); cursor: pointer; }
 .n1-settings-x:hover { background: var(--accent-soft, rgb(0 0 0 / .06)); color: var(--accent, inherit); }
-.n1-settings-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: var(--pad-card, 1rem); display: grid; gap: var(--sp-5, 1.5rem); }
+.n1-settings-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: var(--pad-card, 1rem); display: grid; align-content: start; gap: var(--sp-5, 1.5rem); }
+.n1-settings-body > :not(:first-child) { border-top: 1px solid var(--line, rgb(0 0 0 / .14)); padding-top: var(--sp-5, 1.5rem); }
+.n1-settings-body > [hidden] { display: none; }
+/* A short screen cuts a panel off: a shade at the cut shows there is more, and goes once the end is reached (Lea Verou's scrolling shadows) */
+.n1-settings-body { background: linear-gradient(transparent, var(--panel, #fff) 70%) bottom / 100% 3rem no-repeat local, radial-gradient(farthest-side at 50% 100%, light-dark(rgb(0 0 0 / .22), rgb(255 255 255 / .16)), transparent) bottom / 100% .75rem no-repeat scroll; }
 .n1-settings fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-.n1-settings legend { float: left; width: 100%; padding: 0; margin: 0 0 var(--sp-2, .5rem); font-size: var(--fs-xs, .75rem); line-height: var(--lh-xs); font-weight: 600; color: var(--muted, inherit); letter-spacing: .02em; }
-.n1-settings legend + * { clear: both; }
+.n1-settings legend { float: left; width: 100%; padding: 0; margin: 0 0 var(--sp-4, 1rem); font-size: var(--fs-xs, .75rem); line-height: var(--lh-xs); font-weight: 600; color: var(--muted, inherit); letter-spacing: .02em; }
+.n1-settings legend ~ * { clear: both; }
+/* Rows and the slider bring their own room above, so their label adds none; what the last row adds below is taken back */
+.n1-settings legend:has(+ .n1-rows, ~ .n1-range) { margin-bottom: 0; }
+.n1-rows { margin: 0 0 calc(-1 * var(--sp-3, .75rem)); padding: 0; list-style: none; }
+.n1-rows > * { display: flex; align-items: center; min-height: 44px; }
+.n1-settings .n1-rows > .n1-use { padding: 0; border: 0; }
+.n1-field { display: grid; gap: var(--sp-1, .25rem); font-size: var(--fs-xs, .75rem); color: var(--muted, inherit); }
+.n1-input { width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 0 var(--sp-3, .75rem); border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-radius: var(--r-md, 8px); background: transparent; color: var(--text, inherit); font: inherit; font-size: max(1rem, 16px); }   /* 16px keeps a phone from zooming in */
+.n1-input[aria-invalid="true"] { border-color: var(--err, #c4251c); }
+.n1-line { display: flex; align-items: flex-end; gap: var(--sp-2, .5rem); }
+.n1-line > :first-child { flex: 1 1 auto; }
+.n1-line > .n1-btn { flex: none; }
+/* A row of links: lowercase, a backslash between, the footer's face and spacing */
+.n1-links { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; margin: 0; font: var(--fs-xs, .75rem) var(--mono, ui-monospace, monospace); color: var(--muted, inherit); }
+.n1-links .sep { margin: 0 .2em; }
+.n1-links :is(a, button) { margin: -14px 0; padding: 14px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+.n1-links button { color: var(--accent, inherit); }
+.n1-links :is(a, button):hover { color: var(--accent, inherit); text-decoration-color: currentColor; }
+.n1-settings :is(.n1-input, .n1-btn, .n1-links a, .n1-links button, .n1-settings-x):focus-visible { outline: 2px solid var(--focus, var(--accent, currentColor)); outline-offset: 2px; }
+.n1-input[aria-invalid="true"]:focus-visible { outline-color: var(--err, #c4251c) !important; }
+@media (max-width: 599px) { .n1-links { column-gap: var(--sp-1, .25rem); } }
 .n1-settings input[type=radio], .n1-settings input[type=checkbox] { position: absolute; top: 0; left: 0; opacity: 0; width: 1px; height: 1px; margin: 0; }
 .n1-sw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2, .5rem); }
 .n1-sw { position: relative; display: grid; gap: var(--sp-2, .5rem); justify-items: stretch; padding: var(--sp-2, .5rem); border: 1px solid var(--line, rgb(0 0 0 / .14)); border-radius: var(--r-md, 8px); cursor: pointer; font-size: var(--fs-sm, .8125rem); line-height: var(--lh-xs); color: var(--text, inherit); }
@@ -79,7 +111,22 @@ html.n1-settings-open { overflow: hidden; }   /* the page keeps its scrollbar's 
 .n1-row > span { font-size: var(--fs-ui, .875rem); }
 .n1-btn { min-height: 44px; padding: 0 var(--sp-4, 1rem); border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-radius: var(--r-md, 8px); background: transparent; color: var(--accent, inherit); font: 600 var(--fs-sm, .8125rem) / var(--lh-xs) var(--sans, system-ui, sans-serif); cursor: pointer; }
 .n1-btn:hover { background: var(--accent-soft, rgb(0 0 0 / .06)); border-color: var(--accent, currentColor); }
-.n1-use { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3, .75rem); min-height: 45px; padding-top: var(--sp-3, .75rem); border-top: 1px solid var(--line, rgb(0 0 0 / .14)); cursor: pointer; }
+.n1-use:has(:disabled) { opacity: .5; cursor: default; }
+.n1-i { flex: none; display: grid; place-items: center start; width: 44px; height: 44px; margin: 0; padding: 0 0 0 var(--sp-2, .5rem); border: 0; border-radius: var(--r-md, 8px); background: none; color: var(--accent, currentColor); font: inherit; cursor: pointer; }
+/* A capital's height, centered on the small letters of the label beside it */
+.n1-i svg { width: 12px; height: 12px; border-radius: 50%; translate: 0 .07em; }
+.n1-i[aria-expanded="true"] svg, .n1-i:hover svg { background: var(--accent-soft, rgb(0 0 0 / .06)); }
+.n1-i:focus-visible { outline: 2px solid var(--focus, var(--accent, currentColor)); outline-offset: -2px; }
+.n1-settings .n1-about { position: fixed; inset: auto; z-index: 2; box-sizing: border-box; width: min(17rem, calc(100vw - 1rem)); height: fit-content; margin: 0; padding: var(--sp-2, .5rem) var(--sp-3, .75rem); border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-left: 2px solid var(--accent, currentColor); border-radius: var(--r-md, 8px); background: var(--panel, #fff); box-shadow: var(--lift-deep, 0 8px 24px rgb(0 0 0 / .3)); color: var(--text, inherit); font: 400 var(--fs-sm, .8125rem) / var(--lh-md) var(--sans, system-ui, sans-serif); letter-spacing: normal; text-align: left; }
+.n1-settings .n1-about[hidden] { display: none; }
+/* A note's last line, such as how long something is kept, in the theme's color */
+.n1-settings .n1-about .n1-life { display: block; margin-top: var(--sp-1, .25rem); color: var(--accent, inherit); }
+.n1-settings legend .n1-i { position: relative; z-index: 1; display: inline-grid; margin: -14px 0; vertical-align: middle; }
+.n1-settings .n1-here { justify-content: flex-start; gap: 0; cursor: default; }
+.n1-here > span { font-size: inherit; }
+.n1-here > .n1-tap { margin-left: auto; display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+.n1-here > label:first-child { cursor: pointer; }
+.n1-use { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3, .75rem); min-height: 45px; padding-top: var(--sp-3, .75rem); border-top: 1px solid var(--line, rgb(0 0 0 / .14)); cursor: pointer; }
 .n1-use .n1-tr { position: relative; flex: none; width: 44px; height: 26px; border: 1px solid var(--line-strong, rgb(0 0 0 / .4)); border-radius: var(--r-pill, 99px); background: transparent; }
 .n1-use .n1-tr::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted, #666); transition: translate var(--t-base, .15s) var(--ease, ease); }
 .n1-use input:checked + .n1-tr { border-color: var(--accent, #000); background: var(--accent-soft, rgb(0 0 0 / .08)); }
@@ -91,10 +138,95 @@ html.n1-settings-open { overflow: hidden; }   /* the page keeps its scrollbar's 
 
 const T = {
   settings: "settings", only: "use these settings only on", close: "close", theme: "theme", mode: "mode", light: "light", dark: "dark", system: "system",
+  aboutControls: "size of buttons, menus, and fields", aboutContent: "size of page text and pictures",
+  aboutOnly: "keeps changes made here from following you to neon1's other apps",
   controls: "controls", content: "content", motion: "motion", full: "full", reduced: "reduced", cookies: "cookies", manage: "manage",
 };
 let sheet = null;
-const install = () => {
+/* The title line of a panel: the title, and the X that closes it */
+export const panelHead = (id, title, close) => `<div class="n1-settings-head"><h2 id="${id}">${title}</h2><button type="button" class="n1-settings-x" aria-label="${close}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+const INFO = '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 5.4v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6" cy="3.5" r=".8" fill="currentColor"/></svg>';
+/* The (i) beside a label, and the note it opens; `id` is the note's */
+export const infoButton = (id, label) => `<button type="button" class="n1-i" aria-expanded="false" aria-controls="${id}" aria-label="${label}">${INFO}</button>`;
+export const infoNote = (id, text) => `<p class="n1-about" id="${id}" hidden>${text}</p>`;
+/* One box open at a time, floating so nothing in the panel moves. A mouse or the keyboard's focus opens it, a click or
+   tap opens the same one and holds it, the pointer may rest on it, and Escape or a press elsewhere shuts it. Escape shuts
+   it before it shuts the dialog. Returns closeAll() */
+export const wireInfo = (root) => {
+  // A product may write its own buttons before this module has loaded; they get the glyph and their description here
+  for (const b of root.querySelectorAll(".n1-i")) { if (!b.firstChild) b.innerHTML = INFO; b.setAttribute("aria-describedby", b.getAttribute("aria-controls")); }
+  let open = null, held = false, timer = 0;
+  const OPENER = ".n1-i, [data-n1-note]";
+  // Only the (i) is a disclosure: a switch with a note of its own has no expanded state to say
+  const expanded = (b, on) => { if (b.matches(".n1-i")) b.setAttribute("aria-expanded", String(on)); };
+  const noteOf = (b) => root.querySelector(`[id="${b.getAttribute("aria-controls")}"]`);
+  const floats = typeof HTMLElement !== "undefined" && "popover" in HTMLElement.prototype;
+  const within = (el) => !!open && !!el && (open.contains(el) || noteOf(open).contains(el));
+  const hide = () => {
+    clearTimeout(timer);
+    if (!open) return;
+    const note = noteOf(open);
+    expanded(open, false);
+    if (floats && note.matches(":popover-open")) note.hidePopover();
+    note.hidden = true;
+    open = null; held = false;
+  };
+  // Under its (i)'s whole tap area, so it clears the row's own switch, or over it where the screen or the panel ends
+  // first; and always inside the panel's padding
+  const place = (b, note) => {
+    const at = b.getBoundingClientRect(), panel = (b.closest("dialog") || root).getBoundingClientRect(), view = window.visualViewport;
+    const top = view?.offsetTop || 0, height = view?.height || innerHeight;
+    const pad = parseFloat(getComputedStyle(root.querySelector(".n1-settings-body") || root).paddingLeft) || 16;
+    note.style.maxWidth = `${panel.width - pad * 2}px`;
+    // A switch's own note sits beside it, so it never covers the switch under it
+    if (!b.matches(".n1-i") && at.left - 8 - note.offsetWidth >= panel.left + pad) {
+      note.style.left = `${at.left - 8 - note.offsetWidth}px`;
+      note.style.top = `${at.top + (at.height - note.offsetHeight) / 2}px`;
+      return;
+    }
+    note.style.left = `${Math.max(panel.left + pad, Math.min(at.left, panel.right - pad - note.offsetWidth))}px`;
+    const under = at.bottom + 2;
+    note.style.top = `${under + note.offsetHeight > Math.min(top + height, panel.bottom) - 8 ? Math.max(top + 8, at.top - note.offsetHeight - 2) : under}px`;
+  };
+  const show = (b) => {
+    clearTimeout(timer);
+    if (open === b) return;
+    hide();
+    const note = noteOf(b);
+    note.hidden = false;
+    // The top layer keeps it clear of the dialog's own clipping and transform
+    if (floats) { note.popover = "manual"; note.showPopover(); }
+    expanded(b, true);
+    open = b;
+    place(b, note);
+  };
+  root.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const b = e.target.closest?.(OPENER);
+    if (b) show(b); else if (within(e.target)) clearTimeout(timer);
+  });
+  root.addEventListener("pointerout", (e) => {
+    if (e.pointerType !== "mouse" || held || !within(e.target) || within(e.relatedTarget)) return;
+    clearTimeout(timer);
+    timer = setTimeout(hide, 200);
+  });
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest?.(OPENER);
+    if (!b) return;
+    if (open === b && held) return hide();
+    show(b);
+    held = true;
+  });
+  root.addEventListener("focusin", (e) => { const b = e.target.closest?.(OPENER); if (b?.matches(":focus-visible")) show(b); });
+  root.addEventListener("focusout", (e) => { if (open && e.target === open && !within(e.relatedTarget)) hide(); });
+  root.addEventListener("pointerdown", (e) => { if (open && !within(e.target)) hide(); }, true);
+  root.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) { e.preventDefault(); e.stopPropagation(); hide(); } });
+  root.addEventListener("scroll", hide, true);
+  root.addEventListener("close", hide);
+  addEventListener("resize", hide);
+  return hide;
+};
+export const installPanelStyles = () => {
   if (sheet) return;
   try { sheet = new CSSStyleSheet(); sheet.replaceSync(CSS); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }
   catch { const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); sheet = s; }
@@ -102,12 +234,13 @@ const install = () => {
 // The name a product goes by in the dialog: "site settings", "use these settings only on site"
 const LABELS = { site: "site", "1neon": "1NEON", admin: "admin", bright: "bright" };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const sentence = (s) => `${cap(s)}.`;
 let uid = 0;
 
 export class N1Settings extends HTMLElement {
   connectedCallback() {
     if (this.dialog) return;
-    install();
+    installPanelStyles();
     this.lc = this.hasAttribute("lowercase");
     this.product = this.getAttribute("product") || "site";
     this.label = this.getAttribute("label") || LABELS[this.product] || this.product;
@@ -122,6 +255,7 @@ export class N1Settings extends HTMLElement {
     this.dialog.setAttribute("aria-labelledby", `${this.id0}-t`);
     this.dialog.tabIndex = -1;
     this.append(this.dialog);
+    this.closeInfo = wireInfo(this.dialog);
     this.dialog.addEventListener("close", () => this.#closed());
     this.dialog.addEventListener("click", (e) => { if (e.target === this.dialog) this.close(); });
     this.dialog.addEventListener("change", (e) => this.#changed(e));
@@ -142,16 +276,18 @@ export class N1Settings extends HTMLElement {
 
   #opener; #pop; #closing = false; #from = null; #viaBack = false; #pushed = false;
   t(k) { return this.lc ? T[k] : cap(T[k]); }
-  title() { const t = `${this.label} ${T.settings}`; return this.lc ? t : cap(t); }
+  // A product that calls these something else says so with `noun` ("preferences"), which is then the whole title
+  title() { const t = this.getAttribute("noun") || `${this.label} ${T.settings}`; return this.lc ? t : cap(t); }
+  only() { const t = this.getAttribute("noun") ? T.only.replace(T.settings, this.getAttribute("noun")) : T.only; return this.lc ? t : cap(t); }
 
   #build() {
     const id = this.id0, t = (k) => this.t(k);
     const half = (n, mode) => `<span class="n1-pv"${PAIRS[n].effects ? ` data-fx="${PAIRS[n].effects}"` : ""} data-pv="${n}.${mode}"><span class="n1-pv-bar"></span><span class="n1-pv-card"><b>Aa</b><i></i><u></u></span></span>`;
     const sw = THEMES.map((n) => `<label class="n1-sw"><input type="radio" name="${id}-theme" value="${n}"><span class="n1-chip" aria-hidden="true">${half(n, "light")}${half(n, "dark")}</span><span>${this.lc ? PAIRS[n].label : cap(PAIRS[n].label)}</span></label>`).join("");
-    const slider = (key, label, steps, min, max, step) => `<fieldset><legend>${t(label)}<span class="n1-scale-val" data-n1-val="${key}"></span></legend><div class="n1-range"><input type="range" name="${id}-${key}" min="${min}" max="${max}" step="${step}" aria-label="${t(label)}"><div class="n1-ticks" aria-hidden="true">${steps.map((v, i) => `<i${v % 50 === 0 ? ' class="long"' : ""} data-pos="${(i / (steps.length - 1) * 100).toFixed(4)}"></i>`).join("")}</div></div></fieldset>`;
+    const slider = (key, label, steps, min, max, step) => `<fieldset><legend>${t(label)}${infoButton(`${id}-about-${key}`, `about ${t(label)}`)}<span class="n1-scale-val" data-n1-val="${key}"></span></legend>${infoNote(`${id}-about-${key}`, sentence(T[label === "controls" ? "aboutControls" : "aboutContent"]))}<div class="n1-range"><input type="range" name="${id}-${key}" min="${min}" max="${max}" step="${step}" aria-label="${t(label)}"><div class="n1-ticks" aria-hidden="true">${steps.map((v, i) => `<i${v % 50 === 0 ? ' class="long"' : ""} data-pos="${(i / (steps.length - 1) * 100).toFixed(4)}"></i>`).join("")}</div></div></fieldset>`;
     const seg = (name, items) => `<div class="n1-seg">${items.map(([v, l]) => `<label><input type="radio" name="${id}-${name}" value="${v}"><span>${l}</span></label>`).join("")}</div>`;
     this.dialog.innerHTML = `
-      <div class="n1-settings-head"><h2 id="${id}-t">${this.title()}</h2><button type="button" class="n1-settings-x" aria-label="${t("close")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      ${panelHead(`${id}-t`, this.title(), t("close"))}
       <div class="n1-settings-body">
         <fieldset><legend>${t("theme")}</legend><div class="n1-sw-grid">${sw}</div></fieldset>
         <fieldset><legend>${t("mode")}</legend>${seg("mode", [["light", t("light")], ["dark", t("dark")], ["system", t("system")]])}</fieldset>
@@ -160,7 +296,7 @@ export class N1Settings extends HTMLElement {
         <fieldset><legend>${t("motion")}</legend>${seg("motion", [["full", t("full")], ["reduced", t("reduced")]])}</fieldset>
         ${this.hasAttribute("cookies") ? `<div class="n1-row"><span>${t("cookies")}</span><button type="button" class="n1-btn" data-n1-cookies>${t("manage")}</button></div>` : ""}
         <div class="n1-extras"></div>
-        <label class="n1-use"><span>${t("only")} ${this.label}</span><input type="checkbox" name="${id}-here"><span class="n1-tr" aria-hidden="true"></span></label>
+        <div><div class="n1-use n1-here"><label for="${id}-here">${this.only()} ${this.label}</label>${infoButton(`${id}-about-here`, `about ${this.only()} ${this.label}`)}<label class="n1-tap"><input type="checkbox" id="${id}-here" name="${id}-here"><span class="n1-tr" aria-hidden="true"></span></label></div>${infoNote(`${id}-about-here`, sentence(T.aboutOnly))}</div>
       </div>`;
     // Set through CSSOM, not style attributes, so a strict style-src policy allows the tick positions
     for (const i of this.dialog.querySelectorAll(".n1-ticks i")) i.style.setProperty("--p", `${i.dataset.pos}%`);
@@ -201,6 +337,7 @@ export class N1Settings extends HTMLElement {
     if (!this.dialog.firstChild) this.#build();
     this.#from = from || document.activeElement;
     this.#sync();
+    this.closeInfo();
     if (!this.dialog.open) {
       this.dialog.classList.remove("n1-shown");
       this.dialog.showModal();
