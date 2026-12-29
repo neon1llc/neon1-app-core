@@ -32,6 +32,8 @@ npm test
 
 This is a published copy. neon1 works in a private repository and refreshes this one from its `main` branch, so a change made only here is overwritten.
 
+Copied December 29, 2026.
+
 ## Read more
 
 - [Changelog](CHANGELOG.md)
