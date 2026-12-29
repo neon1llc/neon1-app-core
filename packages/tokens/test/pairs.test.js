@@ -28,3 +28,19 @@ for (const name of GENERATED) for (const mode of ["light", "dark"]) {
     assert.ok(contrast("#F2F8F2", d.band) >= 4.5 || mode === "dark", `${name}: band text on ${d.band}`);
   });
 }
+
+test("a floating piece casts gray on light and the side's own accent on dark", () => {
+  const css = build();
+  for (const name of GENERATED) for (const mode of ["light", "dark"]) {
+    const at = css.indexOf(`[data-pv="${name}.${mode}"]`), side = css.slice(at, css.indexOf("}", at));
+    const value = side.match(/--lift-float: ([^;]*);/)[1], accent = side.match(/--accent-rgb: ([^;]*);/)[1];
+    if (mode === "light") assert.equal(value, "var(--lift-1)");
+    else assert.equal(value.split(`rgb(${accent} /`).length - 1, 3, `${name}: every layer in ${accent}`);
+  }
+});
+
+test("Matrix's menu is dark in light mode only over the rain", async () => {
+  const css = await readFile(new URL("../src/styles/pairs.css", import.meta.url), "utf8");
+  const rules = css.match(/^:root\[data-pair="matrix"\][^{]*\.menu \{/gm);
+  assert.deepEqual(rules, [':root[data-pair="matrix"][data-pair-mode="light"][data-rain-screen] .menu {']);
+});

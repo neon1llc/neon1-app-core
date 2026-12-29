@@ -364,3 +364,139 @@ test("the stored addition is read beside the pool", async () => {
   assert.equal(await store.poolAdded("2026-12", new Date("2026-12-24T00:00:00Z")), 5);
   assert.equal(await store.poolAdded("2027-01", new Date("2027-01-01T00:00:00Z")), 0);
 });
+
+// A ledger over a table whose expired rows stay until `sweep`, as DynamoDB's do
+const tabled = (start: string) => {
+  let now = new Date(start);
+  const rows = new Map<string, any>();
+  const table = {
+    get: async (pk: string, sk: string) => rows.get(`${pk}|${sk}`),
+    put: async (item: any, guard?: any) => { const k = `${item.pk}|${item.sk}`; if (guard?.absent && rows.has(k)) return false; rows.set(k, structuredClone(item)); return true; },
+    query: async (pk: string, prefix = "") => [...rows.values()].filter((r) => r.pk === pk && r.sk.startsWith(prefix)),
+    byIndex: async (pk: string) => [...rows.values()].filter((r) => r.gsi1pk === pk),
+  };
+  const store = new KvCreditStore(table, () => now);
+  return {
+    rows, table, store, credits: new Credits(store, undefined, () => now), advance: (d: string) => { now = new Date(d); },
+    sweep: () => { for (const [k, r] of rows) if (r.ttl && r.ttl <= now.getTime() / 1000) rows.delete(k); },
+    ids: () => [...rows.values()].filter((r) => r.kind && !(r.ttl <= now.getTime() / 1000)).map((r) => r.id).sort(),
+  };
+};
+const CALL = costOf(HAIKU, 400_000, 200_000);
+
+test("entries end after seven years, and bought credit stays", async () => {
+  const l = tabled("2026-12-22T12:00:00Z");
+  await l.credits.purchase("a", "s1", 10_000_000, 600_000, "card");
+  await l.credits.adjustFee("a", "s1", 600_000, 590_000);
+  await l.credits.charge("a", "g1", CALL);
+  await l.credits.balance("free-only");
+  const paid = (await l.credits.balance("a")).paid;
+  assert.ok(paid > 0 && paid < 9_410_000);
+
+  // The month is not yet wholly seven years old
+  l.advance("2033-12-31T23:00:00Z");
+  assert.equal(await l.credits.retire(), 0);
+  l.advance("2034-01-01T00:05:00Z");
+  assert.ok((await l.credits.retire()) > 0);
+  // The same before and after the table removes the ended rows
+  for (const step of [() => {}, l.sweep]) {
+    step();
+    assert.deepEqual(l.ids().filter((id) => !id.includes("2034") ), ["carry:a:2026-12"]);
+    assert.equal((await l.credits.balance("a")).paid, paid);
+    const books = report(await l.credits.entriesSince("2026-12"), "2034-01");
+    assert.deepEqual([books.held, books.carried, books.margin], [paid, paid, 0]);
+    assert.equal(await l.credits.retire(), 0);
+  }
+  // The history starts from the carried balance and shows no line for it
+  const lines = statement(await l.credits.history("a"));
+  assert.deepEqual(lines.map((x) => x.kind), ["grant"]);
+  assert.equal(lines[0]!.balanceMicro, paid + 750_000);
+});
+
+test("a later carry takes in an earlier one, and an account with nothing left keeps nothing", async () => {
+  const l = tabled("2026-12-22T12:00:00Z");
+  await l.credits.purchase("a", "s1", 5_000_000, 500_000, "card");
+  l.advance("2027-02-10T00:00:00Z");
+  await l.credits.purchase("a", "s2", 5_000_000, 500_000, "card");
+  await l.credits.purchase("b", "s3", 5_000_000, 500_000, "card");
+  await l.credits.refund("b", "asked");
+  l.advance("2034-01-02T00:00:00Z");
+  await l.credits.retire();
+  // Two months were missed: the next run catches up
+  l.advance("2034-05-02T00:00:00Z");
+  await l.credits.retire();
+  assert.deepEqual([(await l.credits.balance("a")).paid, (await l.credits.balance("b")).paid], [9_000_000, 0]);
+  assert.deepEqual(l.ids().filter((id) => !id.startsWith("grant")), ["carry:a:2027-02"]);
+});
+
+test("credit refunded long ago never comes back, even when the runs stopped for years", async () => {
+  const l = tabled("2026-12-22T12:00:00Z");
+  await l.credits.purchase("a", "s1", 5_000_000, 500_000, "card");
+  l.advance("2028-01-10T00:00:00Z");
+  await l.credits.refund("a", "asked");
+  l.advance("2035-02-02T00:00:00Z");
+  await l.credits.retire();
+  for (const at of ["2035-02-03T00:00:00Z", "2036-06-01T00:00:00Z"]) {
+    l.advance(at);
+    l.sweep();
+    assert.equal((await l.credits.balance("a")).paid, 0);
+  }
+  assert.ok(!l.ids().some((id) => id.startsWith("buy") || id.startsWith("carry")));
+});
+
+test("a read in pages that overlaps the run never counts a purchase without its refund", async () => {
+  const l = tabled("2026-12-22T12:00:00Z");
+  await l.credits.purchase("a", "s1", 5_000_000, 500_000, "card");
+  await l.credits.refund("a", "asked");
+  l.advance("2034-01-02T00:00:00Z");
+  // The first page is from before the run, the rest from after it
+  const { query } = l.table;
+  const before = await query("CREDITS#a", "E#");
+  const first = before.filter((r) => r.sk.startsWith("E#buy")).map((r) => ({ ...r }));
+  assert.ok(first.length && before.length > first.length);
+  await l.credits.retire();
+  let reads = 0;
+  l.table.query = async (pk, prefix) => {
+    const rows = await query(pk, prefix);
+    return reads++ ? rows : [...first, ...rows.filter((r) => !r.sk.startsWith("E#buy"))];
+  };
+  assert.deepEqual((await l.store.forAccount("a")).filter((e) => e.bucket === "paid"), []);
+  assert.equal(reads, 3);
+});
+
+test("a run stopped after any write leaves the balance right, and the next run finishes", async () => {
+  for (const refunded of [false, true]) for (let stop = 1; stop < 12; stop++) {
+    const l = tabled("2026-12-22T12:00:00Z");
+    await l.credits.purchase("a", "s1", 5_000_000, 500_000, "card");
+    await l.credits.charge("a", "g1", CALL);
+    await l.credits.purchase("a", "s2", 20_000_000, 900_000, "card");
+    if (refunded) await l.credits.refund("a", "asked");
+    const paid = (await l.credits.balance("a")).paid;
+    l.advance("2034-01-02T00:00:00Z");
+    assert.equal(await l.credits.retire({ deadline: 0 }), 0);
+    let writes = 0;
+    const { append, expire } = l.store;
+    const cut = () => { if (++writes >= stop) throw new Error("cut short"); };
+    l.store.append = (e) => { cut(); return append.call(l.store, e); };
+    l.store.expire = (e, at) => { cut(); return expire.call(l.store, e, at); };
+    await l.credits.retire().catch(() => {});
+    Object.assign(l.store, { append, expire });
+    assert.equal((await l.credits.balance("a")).paid, paid, `stop ${stop}`);
+    l.sweep();
+    assert.equal((await l.credits.balance("a")).paid, paid, `swept, stop ${stop}`);
+    await l.credits.retire();
+    l.sweep();
+    assert.equal((await l.credits.balance("a")).paid, paid, `finished, stop ${stop}`);
+    assert.deepEqual(l.ids().filter((id) => !id.startsWith("grant")), paid ? ["carry:a:2026-12"] : []);
+  }
+});
+
+test("a long account stops at the deadline and goes on from there", async () => {
+  const l = tabled("2026-12-22T12:00:00Z");
+  for (let n = 0; n < 60; n++) await l.store.append({ id: `meter:${n}`, sub: "neo", kind: "meter" as never, bucket: "free", micro: 0, at: "2026-12-22T12:00:00.000Z", month: "2026-12" });
+  l.advance("2034-01-02T00:00:00Z");
+  const { expire } = l.store;
+  l.store.expire = async (e, at) => { await new Promise((r) => setTimeout(r, 60)); return expire.call(l.store, e, at); };
+  assert.equal(await l.credits.retire({ deadline: Date.now() + 30 }), 25);
+  assert.equal(await l.credits.retire(), 35);
+});

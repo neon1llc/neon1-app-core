@@ -4,13 +4,94 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- portal 0.4.4: a pressed menu button keeps its name and icon while the pointer is on it; the hover rule had outranked the pressed one since 0.4.0
+- tokens 0.1.52: one list of window widths with `tools/widths-check.mjs`, and the portals' layout rules as `tools/measure.js`. `styles/doc.css` and `brand/` are gone: the site owns both, and these copies had fallen behind
+- tokens 0.1.51: the line check reports a fold whose arrow falls to a row of its own
+- portal 0.4.3: a walkthrough ignores labels kept for screen readers alone
+- tokens 0.1.50: the Close all bar takes the theme's accent, as the other shared controls do; in Matrix's dark mode its arrow could hardly be seen in the apps
+- ui 0.3.41: a product's own border on inputs no longer draws a box around the Preferences sliders, which crowded their labels in 1NEON and admin
+- portal 0.4.2: an icon centered by its drawing is measured again when its size or its button changes, so a larger text size on an open page leaves it where a fresh load would
+- tokens 0.1.49: the line check waits until a page has its fonts and stops growing, says so when a font did not load, and takes two short lines beside a drawing as two lines
+- tokens 0.1.48: the line check also reports a fold that shows the browser's own triangle instead of the shared arrow
+- tokens 0.1.47: `./email/fact-mail`, the one layout for every product's email, moved here from 1NEON
+- ui 0.3.40: a page no longer keeps the few pixels it moves while being swapped out for the next one (Back landed 8px short)
+- tokens 0.1.46: one outbound arrow for every product (`.ext`, and the chat's links), where six style sheets drew it 13 times. `.n1-logo` stands on the line, `--ink-at` and `.ink-free` place a drawing the line doesn't cut in half, `tools/line-check.mjs` measures everything drawn beside words, and `tools/pins-check.mjs` says when a product falls behind the shared packages
+- portal 0.4.1: a walkthrough's thought keeps off buttons, takes a narrower box where words beside it leave less room, and goes once read when a dialog opens over what it was about
+- portal 0.4.0: `OutLink`, `RollButton`, `ink-center`, `rowcut`, `edge`, `card-grid`, and `menu.css`, which 1NEON and admin each kept a copy of
+- portal 0.3.5: the page makes room under the pointer for a walkthrough's thought, so on a short screen it no longer covers the label or heading a step is about
+- portal 0.3.4: in a walkthrough, the thought's box always sits right under or right over the pointer and moves with it, its two small circles leading to the tip. It used to be placed by what it should keep off, which could leave it far from the pointer. The pointer rests where the box covers least, and stays on its target when a phone's browser bars come and go
+- signup-guard 0.1.4: allowing a review request lets in that one address for a year instead of its whole domain, a name that starts with "+" is checked like any other, and the history expires after a year
+- ui 0.3.36: on an iPhone where the body scrolls, a reload of a page opened at a #card stays where you had scrolled
+- portal 0.3.3: the words and arrow on a walkthrough's Start, Back, and Next buttons sit in the middle of their buttons
+- portal 0.3.2: the close-all arrow no longer shows for a dropdown left open inside a closed one
+- ui 0.3.35: the preferences icon is the sliders (`gearSvg`), as neon1.tech and 1NEON draw it
+- tokens 0.1.44: no short accent line under a card's heading; a theme changes colors, not what is drawn
+- portal 0.3.1: in a walkthrough, an open dialog stands over the whole page (a card clipped it and the bars covered it), a dialog is closed before the next thing outside it, and nothing is pressed under a passing message or while switched off. The bar on a phone shows its whole title, and Exit takes a finger's width
+- portal 0.3.0: `./walkthrough`, one guided walkthrough player for every portal: a pointer, thoughts in a box, and a view that keeps each step in sight
+- credits 0.6.0: AI credit entries end after seven years. `retire()` carries each account's paid balance forward first, so nobody loses credit they bought; `current()` leaves out what a carry stands in for
+- ui 0.3.34: `prefs.startFrom(look)`, for a product that shows another look until a choice is saved: Settings opens on that look, and moving a size keeps it
+- portal 0.2.2: the close-all arrow adds no room in a group laid out with a gap
+- portal 0.2.1: `./close-all`, one arrow under a group of dropdowns that closes them all
+- ui 0.3.33: a page shown again from the browser's cache is put back on its spot (an iPhone showed it at the top)
+- ui 0.3.32: a page shown again from the browser's cache no longer writes over spots that pages seen since had saved
+- ui 0.3.31: a spot the page no longer reaches can open at the top (`orTop`)
+- ui 0.3.30: `scroll` and `scroll-react`, one scroll memory for every product: a spot per history entry, kept through Back, Forward, reload, and a tab brought back
+- tokens 0.1.43: `.n1-slab`, the wide arrow button, and `.n1-closeall`, the one under a group of dropdowns
+- tokens 0.1.42: `--cut` names the line a drawn thing is centered on, so a panel whose words start with capitals sets it once (`--cut: .5cap`)
+- ui 0.3.29: in a product whose settings dialog uses capitals (admin, 1NEON), its (i)s, switches, and X are centered on the capitals
+- ui 0.3.28: closing the settings dialog keeps the visitor where they were. The history step it takes back is silent to the page under it (`quietStep`), which had been restoring an older scroll spot
+- tokens 0.1.41: a page index's links stand on `--tap` too
+- tokens 0.1.40: `--tap`, the 24px floor of a mouse target, which no size setting or desktop scale shrinks. `--ctl-h`, `--ctl-h-sm`, and `--menu-row` stop at it
+- tokens 0.1.39: one rule, "The cut line", centers anything beside lowercase words on the middle of the letters with no neck or tail. New: `.ink-tap` (a 44px target in the row) and `.ink-before` (a drawn `::before`). Gone: `--ink-nudge` and `--ink-lift`. `--ink-arrow-lift-cap` now centers on the capitals exactly, so a product drops its own correction
+- ui 0.3.27: the settings dialog's switches and X sit on the cut line (they were 1 to 2.6px high); a switch is now drawn, and `wireInfo()` fills an empty `.n1-tr` (`.n1-on` is always on, with a lock)
+- tokens 0.1.38: the size audit excuses an icon sized from text at the smallest size
+- tokens 0.1.37: the 68px bar is a desktop's; a phone and a touch screen keep 64
+- tokens 0.1.36: `tools/scale-audit.mjs` allows a face drawn larger than its role on the frame's floor
+- tokens 0.1.35: `tools/scale-audit.mjs` waits for a drawn frame before each reading, so a busy machine can't read the last pair of sizes
+- ui 0.3.26: the settings dialog scrolls between two matching fixed bars, the title and "use these settings only on", each with an edge-to-edge rule; cookies come first; every group has an (i); a bar, a label, and a choice each have one text style. `panelFoot()` gives a product's own panel the same bar
+- ui 0.3.25: the (i) sits on its label's x-height midline through the shared `.ink-row` and `.ink-x`, and a mouse opens its note from the glyph alone; a tap keeps the whole 44px
+- tokens 0.1.34: `tools/scale-audit.mjs` knows a word drawn in two sizes that stands on the frame's 12px floor
+- tokens 0.1.33: on dark `--lift-float` is a glow around the piece, with no offset and no visible edge, instead of a shadow below it
+- ui 0.3.24: the settings dialog and its notes take `--lift-float` (tokens 0.1.32)
+- tokens 0.1.32: `--lift-float`, the shadow of what floats over the page (product pictures, sign-in cards, dialogs, pop-ups): the cards' gray on light, the theme's own accent fading into the ground on dark
+- tokens 0.1.31: one set of text roles for every kind of page
+  - a component names a role (`--t-ctl`, `--t-input`, `--t-note`, and `--t-h1` and `--t-h2` are new), and `data-type="reading"` or `"app"` on a page's `main` picks its sizes; `tools/size-check.mjs` fails on a step (`--fs-*`) in a product's font size
+  - the bar, the menus, and the footer's links are 15, drawn at 16px on a desktop, and small print is 13, drawn at 14; the bar is 68px, drawn at 72
+  - a control on the page is never smaller than the text beside it and at most a quarter larger, whatever the two sliders say; the frame's text stops at 12px
+  - the legal strip stands on the footer's columns from 701px, and keeps no room for Neo on a desktop; `--col-gap` is the space between columns everywhere
+- tokens 0.1.30: arrows and icons follow the size settings
+  - `--arr-fs` and `--arr-fs-sm` are set with the text sizes in each scope, so fold, pager, and dropdown arrows grow with the words beside them; they stayed at one size before
+  - a lucide icon takes `--k` from its scope by itself; a product keeps no icon rule of its own
+  - `tools/scale-audit.mjs` no longer reads an empty arrow as text under a title
+- tokens 0.1.29: what admin and bright needed to move onto the shared sizes
+  - `--col-in` is the padding that puts a full-width bar's or page's ends on the column
+  - `desktopScale({ base: 18 })` gives a product made for reading a larger rem on every screen, with no root size of its own
+  - a `<footer>` inside a page is content; only the page's own footer follows Controls
+  - `tools/scale-audit.mjs` waits until sizes settle, and skips folded details, clipped labels, and a waiting skip link
+- tokens 0.1.28: one desktop size and one set of side margins for every product
+  - `--side` keeps 1.5 to 2.5 inches clear at each side of a desktop window, and `--wrap` is the column inside it; no size setting changes either
+  - one root size (`desktop-scale.mjs`), a quarter smaller than before between the bar and the footer; the bar, menus, rails, and footer are a step larger (`--view-k`)
+  - text roles, one size each everywhere: `--t-group`, `--t-item`, `--t-body`, `--t-label`
+  - `--k` is the size of the scope an element sits in, for its icons and drawings, so text, icons, and spacing move together; a control on the page grows with the page's text
+  - the footer follows Controls; `--chrome-h` reads the same from inside the page
+  - `tools/scale-audit.mjs` checks a rendered page against these rules, and `tools/size-check.mjs` fails on a size written by hand
+- ui 0.3.23: the sessions and preferences choices carry the time they were picked, so the newest wins on every neon1 host, and an off written without a time always counts. Turning preferences back on restores the shared look. A product's own control opens a note with `data-n1-note`
+- ui 0.3.22: the layout choices 1NEON keeps count as display settings too
+- ui 0.3.21: `keeps` and `setKeeps` for the sessions and preferences switches; with preferences off, display settings last only as long as the tab
+- ui 0.3.20: an (i) box opens above its button when it would hang past the bottom of the panel
+- ui 0.3.19: the (i) is smaller, centered on the small letters of its label, with twice the gap
+- ui 0.3.18: a product can call Settings something else with `noun`, such as "preferences"
+- ui 0.3.17: an (i) note can end on a line of its own in the theme's color (`.n1-life`)
+- ui 0.3.16: the (i) box clears its row's switch and stays inside the panel's padding
+- ui 0.3.15: the (i) opens one floating box that moves nothing, by hover, keyboard focus, click, or tap
+- ui 0.3.14: Settings explains Controls, Content, and the per-product switch behind an (i), shared as `infoButton`, `infoNote`, and `wireInfo`
+- ui 0.3.13: Settings groups sit under rules with one label spacing, and its pieces are shared for every other dialog: `panelHead`, `installPanelStyles`, rows, fields, inputs, and link rows
+- `@neon1llc/signup-guard` 0.1.3: a public list can no longer refuse everyone under a registry suffix such as `co.uk`, and a list that grows by more than 20% in a day is held
 - ui 0.3.12: in Settings, the light preview of a theme with effects (Matrix) no longer glows; the glow is the dark side's alone
 - ui 0.3.11: opening Settings no longer shifts a page sideways by a scrollbar's width on Linux and Windows. The scroll lock reserved a gutter even on a page that had no scrollbar; it now gives back only the width the lock actually freed
 - `@neon1llc/credits` 0.5.0: the owner can add to the free pool for a set time; the store reads the addition beside the pool, and the usual ceiling applies when it can't
 - ui 0.3.10 (0.3.9 was already published): the settings backdrop blurs the page so it steps back on a dark page too (R06); the per-site switch reads "use these settings only on <product>" (R08), one line at 375px at every Controls step, two clean lines at 320px
 
-- tokens 0.1.27: the desktop size is 1.25 times, and width steps stop at 1280px so laptops keep their layouts
-- tokens 0.1.26: `./tools/desktop-scale.mjs` makes the desktop interface 1.25 times its written size (px to rem, a larger root, width queries to match), as a Vite plugin and a function for static builds. Phones and print are unchanged
 - tokens 0.1.25: a light side of a theme with an effects layer (Matrix) reports color-scheme dark on the root, which owns the canvas, scrollbars and overscroll over the always-dark rain, while the body and everything on it keep the light scheme (0 px difference on the live site)
 
 - `@neon1llc/ui` 0.3.9: Settings writes bright in lowercase, its own name

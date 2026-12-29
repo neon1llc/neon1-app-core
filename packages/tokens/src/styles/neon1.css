@@ -9,11 +9,11 @@
 /* Figtree is preloaded and used if it arrives within the first moments (font-display: swap); a slower load keeps the stand-in for that page view
    rather than swapping late and reflowing the page (the first-load check holds layout shift at 0). While it loads, Arial scaled to Figtree's widths and line metrics stands in, so text keeps its lines when Figtree arrives
    (no reflow, no line that wraps and then unwraps). Arial has two weights, each scaled to Figtree's at the weights it stands in for */
-@font-face { font-family: "Figtree Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 300 549; size-adjust: 100.3%; ascent-override: 93.6%; descent-override: 24.6%; line-gap-override: 0%; }
-@font-face { font-family: "Figtree Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 550 900; size-adjust: 95.8%; ascent-override: 99.2%; descent-override: 26.1%; line-gap-override: 0%; }
+@font-face { font-family: "Figtree Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); font-weight: 300 549; size-adjust: 100.3%; ascent-override: 93.6%; descent-override: 24.6%; line-gap-override: 0%; }
+@font-face { font-family: "Figtree Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 550 900; size-adjust: 95.8%; ascent-override: 99.2%; descent-override: 26.1%; line-gap-override: 0%; }
 @font-face { font-family: "JetBrains Mono"; src: url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
 /* While JetBrains Mono loads, Menlo (the monospace of macOS and iOS) scaled to its advance width (.6em) and line metrics stands in, so Matrix text and labels keep their boxes when it arrives */
-@font-face { font-family: "JetBrains Mono Fallback"; src: local("Menlo"), local("Menlo-Regular"); size-adjust: 99.65%; ascent-override: 102.4%; descent-override: 30.1%; line-gap-override: 0%; }
+@font-face { font-family: "JetBrains Mono Fallback"; src: local("Menlo"), local("Menlo-Regular"), local("DejaVu Sans Mono"); size-adjust: 99.65%; ascent-override: 102.4%; descent-override: 30.1%; line-gap-override: 0%; }
 
 /* Brand tokens: the Matrix code palette (dark layer), brand greens, and the type */
 :root {
@@ -52,7 +52,7 @@
    then headings. Helper, caption, and meta text never exceed 13, and a title is never below 15.
    Spacing: 2 4 8 12 16 24 32 48 on a 4px grid. Page-level fluid sizes (the hero's clamp()) are the only sizes outside the scale */
 :root {
-  --fs-xs: .75rem;      /* 12  captions, meta, badges, mono labels */
+  --fs-xs: max(.75rem, 9pt);      /* 12  captions, meta, badges, mono labels */
   --fs-sm: .8125rem;    /* 13  buttons, field labels, helper text */
   --fs-ui: .875rem;     /* 14  menu rows, table rows, secondary body */
   --fs-md: .9375rem;    /* 15  compact body, inputs, card and section titles */
@@ -65,31 +65,54 @@
   --pad-card: var(--sp-4); /* a card's inner padding, every side: one step on phones, a step more from 720px */
 }
 @media (min-width: 720px) { :root { --pad-card: var(--sp-5); } }
-/* Two sizes a person sets, both 50-150% in steps of 10. CONTROLS (--ctl-user): everything a person operates, its boxes, type and spacing: bars, rails, menus and
-   their rows, tabs, toolbars, buttons, fields, toggles, filter chips, pagination, launchers (Neo), the gear, the pill. CONTENT (--content-user): everything
-   that is read: headings and the text under them, cards (closed and opened, in a drawer, a side panel or a popover), table cells, lists, prose, media, labels
-   and help text, empty states, and the page's width. The root --fs-* and --sp-* stay at base. Three scopes re-declare them:
+/* Two sizes a person sets, both 50-150% in steps of 10. CONTROLS (--ctl-user): the frame and what a person operates: bars, rails, menus and
+   their rows, tabs, toolbars, buttons, fields, toggles, filter chips, pagination, launchers (Neo), the gear, the pill, and the footer, which is the bar's other end and takes its text size. CONTENT (--content-user): the page:
+   headings and the text under them, cards (closed and opened, in a drawer, a side panel or a popover), folds and their titles, table cells, lists, prose, media,
+   labels and help text, and empty states. The root --fs-* and --sp-* stay at base. Three scopes re-declare them:
      content   main, [data-content], dialog, [popover]   x --content-user  (any other overlay, drawer or panel drawn outside main needs [data-content])
-     controls  [data-ctl-scope], the portal frame (.top, .side, .tabbar, .menu) and the site's .n1-bar, menu/menubar/tablist/toolbar roles, and any button, .btn, field, tab, menu item or [data-ctl] inside content   x --ctl-user
+     controls  [data-ctl-scope], the portal frame (.top, .side, .tabbar, .menu) and the site's .n1-bar and footer, menu/menubar/tablist/toolbar roles, and any button, .btn, field, tab, menu item or [data-ctl] inside content   x --ctl-k
      exempt    [data-scale-exempt]                        both back to 1 (the settings dialog holds still while its sliders move)
+   Inside content --ctl-user is --ctl-in: a control on the page belongs to the text beside it. It is never smaller than that text's size, and Controls can make
+   it at most a quarter larger, so no pair of settings turns the page's order upside down. A button that is really a title or a row of text is content: mark it [data-content], or its subtitle can end up larger than it.
+   Text has roles, and a component names a role, never a step: --t-h1 and --t-h2 headings on a page, --t-group the title of a group of items, --t-item the title of
+   a card or a row and a lead line, --t-body running and supporting text, --t-ctl the words on a button, on a tab, in the bar and the menus, and the
+   footer's links, --t-input what is typed in a field (never under 16px on a touch screen), --t-note secondary text (a field's label, a table's rows, an index), --t-label a small label, hint, date, count, or small print.
+   A page's own title and the landing's section titles are the surface's own, larger than all of these.
+   A component multiplies a token by neither size: the scope it sits in already did.
+   --k is the size of the scope an element sits in, for a component's own drawing or icon size: calc(18px * var(--k, 1)).
    Heights come from the control scale below (--ctl-h, --chrome-h, --menu-row, --chrome-mark; --ctl-k is --view-k x --ctl-user for a product's own box sizes). */
-:root { --content-user: 1;
+:root { --content-user: 1; --fs-floor: 9pt; /* the frame's text never goes under 12px, whatever Controls says */
   --fs-xs-0: var(--fs-xs); --fs-sm-0: var(--fs-sm); --fs-ui-0: var(--fs-ui); --fs-md-0: var(--fs-md); --fs-base-0: var(--fs-base); --fs-lg-0: var(--fs-lg); --fs-xl-0: var(--fs-xl); --fs-2xl-0: var(--fs-2xl); --fs-3xl-0: var(--fs-3xl);
   --sp-0-0: var(--sp-0); --sp-1-0: var(--sp-1); --sp-2-0: var(--sp-2); --sp-3-0: var(--sp-3); --sp-4-0: var(--sp-4); --sp-5-0: var(--sp-5); --sp-6-0: var(--sp-6); --sp-7-0: var(--sp-7);
   --pad-card-0: var(--pad-card);
 }
 :where(main, [data-content], dialog, [role="dialog"], [popover]) {
+  --view-k: 1; --ctl-user: var(--ctl-in, 1); --k: var(--content-user, 1); --fs-floor: 0px;
   --fs-xs: calc(var(--fs-xs-0) * var(--content-user, 1)); --fs-sm: calc(var(--fs-sm-0) * var(--content-user, 1)); --fs-ui: calc(var(--fs-ui-0) * var(--content-user, 1)); --fs-md: calc(var(--fs-md-0) * var(--content-user, 1)); --fs-base: calc(var(--fs-base-0) * var(--content-user, 1)); --fs-lg: calc(var(--fs-lg-0) * var(--content-user, 1)); --fs-xl: calc(var(--fs-xl-0) * var(--content-user, 1)); --fs-2xl: calc(var(--fs-2xl-0) * var(--content-user, 1)); --fs-3xl: calc(var(--fs-3xl-0) * var(--content-user, 1));
   --sp-0: calc(var(--sp-0-0) * var(--content-user, 1)); --sp-1: calc(var(--sp-1-0) * var(--content-user, 1)); --sp-2: calc(var(--sp-2-0) * var(--content-user, 1)); --sp-3: calc(var(--sp-3-0) * var(--content-user, 1)); --sp-4: calc(var(--sp-4-0) * var(--content-user, 1)); --sp-5: calc(var(--sp-5-0) * var(--content-user, 1)); --sp-6: calc(var(--sp-6-0) * var(--content-user, 1)); --sp-7: calc(var(--sp-7-0) * var(--content-user, 1));
   --pad-card: calc(var(--pad-card-0) * var(--content-user, 1));
 }
-:where([data-ctl-scope], .n1-bar, .top, .side, .tabbar, .menu, [role="menu"], [role="menubar"], [role="tablist"], [role="toolbar"], :where(main, [data-content], dialog, [role="dialog"], [popover]) :where(button, input, select, textarea, summary, .btn, .icon-btn, [role="tab"], [role="button"], [role="menuitem"], [data-ctl])) {
-  --fs-xs: calc(var(--fs-xs-0) * var(--ctl-user, 1)); --fs-sm: calc(var(--fs-sm-0) * var(--ctl-user, 1)); --fs-ui: calc(var(--fs-ui-0) * var(--ctl-user, 1)); --fs-md: calc(var(--fs-md-0) * var(--ctl-user, 1)); --fs-base: calc(var(--fs-base-0) * var(--ctl-user, 1)); --fs-lg: calc(var(--fs-lg-0) * var(--ctl-user, 1)); --fs-xl: calc(var(--fs-xl-0) * var(--ctl-user, 1)); --fs-2xl: calc(var(--fs-2xl-0) * var(--ctl-user, 1)); --fs-3xl: calc(var(--fs-3xl-0) * var(--ctl-user, 1));
-  --sp-0: calc(var(--sp-0-0) * var(--ctl-user, 1)); --sp-1: calc(var(--sp-1-0) * var(--ctl-user, 1)); --sp-2: calc(var(--sp-2-0) * var(--ctl-user, 1)); --sp-3: calc(var(--sp-3-0) * var(--ctl-user, 1)); --sp-4: calc(var(--sp-4-0) * var(--ctl-user, 1)); --sp-5: calc(var(--sp-5-0) * var(--ctl-user, 1)); --sp-6: calc(var(--sp-6-0) * var(--ctl-user, 1)); --sp-7: calc(var(--sp-7-0) * var(--ctl-user, 1));
-  --pad-card: calc(var(--pad-card-0) * var(--ctl-user, 1));
+:where([data-ctl-scope], .n1-bar, footer:not(main *, dialog *), .top, .side, .tabbar, .menu, [role="menu"], [role="menubar"], [role="tablist"], [role="toolbar"], :where(main, [data-content], dialog, [role="dialog"], [popover]) :where(button, input, select, textarea, .btn, .icon-btn, [role="tab"], [role="button"], [role="menuitem"], [data-ctl]):not([data-content])) {
+  --k: var(--ctl-k, 1);
+  --fs-xs: max(var(--fs-floor, 0px), var(--fs-xs-0) * var(--ctl-k, 1)); --fs-sm: max(var(--fs-floor, 0px), var(--fs-sm-0) * var(--ctl-k, 1)); --fs-ui: max(var(--fs-floor, 0px), var(--fs-ui-0) * var(--ctl-k, 1)); --fs-md: max(var(--fs-floor, 0px), var(--fs-md-0) * var(--ctl-k, 1)); --fs-base: max(var(--fs-floor, 0px), var(--fs-base-0) * var(--ctl-k, 1)); --fs-lg: max(var(--fs-floor, 0px), var(--fs-lg-0) * var(--ctl-k, 1)); --fs-xl: max(var(--fs-floor, 0px), var(--fs-xl-0) * var(--ctl-k, 1)); --fs-2xl: max(var(--fs-floor, 0px), var(--fs-2xl-0) * var(--ctl-k, 1)); --fs-3xl: max(var(--fs-floor, 0px), var(--fs-3xl-0) * var(--ctl-k, 1));
+  --sp-0: calc(var(--sp-0-0) * var(--ctl-k, 1)); --sp-1: calc(var(--sp-1-0) * var(--ctl-k, 1)); --sp-2: calc(var(--sp-2-0) * var(--ctl-k, 1)); --sp-3: calc(var(--sp-3-0) * var(--ctl-k, 1)); --sp-4: calc(var(--sp-4-0) * var(--ctl-k, 1)); --sp-5: calc(var(--sp-5-0) * var(--ctl-k, 1)); --sp-6: calc(var(--sp-6-0) * var(--ctl-k, 1)); --sp-7: calc(var(--sp-7-0) * var(--ctl-k, 1));
+  --pad-card: calc(var(--pad-card-0) * var(--ctl-k, 1));
 }
+/* The roles, once for every scope above: each scope re-reads them from its own --fs-* */
+:where(:root, main, [data-content], dialog, [role="dialog"], [popover], [data-scale-exempt], [data-ctl-scope], .n1-bar, footer:not(main *, dialog *), .top, .side, .tabbar, .menu, [role="menu"], [role="menubar"], [role="tablist"], [role="toolbar"], :where(main, [data-content], dialog, [role="dialog"], [popover]) :where(button, input, select, textarea, .btn, .icon-btn, [role="tab"], [role="button"], [role="menuitem"], [data-ctl]):not([data-content])) {
+  --t-h1: var(--fs-3xl); --t-h2: var(--fs-2xl); --t-group: var(--fs-xl); --t-item: var(--fs-lg); --t-body: var(--fs-md); --t-ctl: var(--fs-md); --t-input: max(var(--input-floor, 0px), var(--fs-md)); --t-note: var(--fs-ui); --t-label: var(--fs-sm);
+  --arr-fs: var(--fs-lg); --arr-fs-sm: var(--fs-md);
+}
+/* The kind of page, named once on its main (or any part of it). Landing, forms, and the frame take the roles as they are. Reading (the Knowledge Center,
+   the blog, policies, a case study, bright) has larger running text; an app (1NEON, admin) has smaller titles, so a screen of cards stays quiet */
+:where([data-type="reading"], [data-type="reading"] [data-content]) { --t-body: var(--fs-base); }
+:where([data-type="app"], [data-type="app"] [data-content]) { --t-group: var(--fs-lg); --t-item: var(--fs-base); }
+/* An icon takes the size of the scope it sits in (--k), like the text beside it: 16px, or the size its component asks for */
+:where(svg.lucide) { --ico: 16px; width: calc(var(--ico) * var(--k, 1)); height: calc(var(--ico) * var(--k, 1)); }
+:where(svg.lucide[width="12"]) { --ico: 12px; } :where(svg.lucide[width="14"]) { --ico: 14px; } :where(svg.lucide[width="18"]) { --ico: 18px; } :where(svg.lucide[width="20"]) { --ico: 20px; }
+:where(svg.lucide[width="22"]) { --ico: 22px; } :where(svg.lucide[width="24"]) { --ico: 24px; } :where(svg.lucide[width="28"]) { --ico: 28px; }
 [data-scale-exempt] {
-  --ctl-user: 1; --content-user: 1;
+  --ctl-user: 1; --content-user: 1; --ctl-in: 1; --view-k: 1; --k: 1;
   --fs-xs: var(--fs-xs-0); --fs-sm: var(--fs-sm-0); --fs-ui: var(--fs-ui-0); --fs-md: var(--fs-md-0); --fs-base: var(--fs-base-0); --fs-lg: var(--fs-lg-0); --fs-xl: var(--fs-xl-0); --fs-2xl: var(--fs-2xl-0); --fs-3xl: var(--fs-3xl-0);
   --sp-0: var(--sp-0-0); --sp-1: var(--sp-1-0); --sp-2: var(--sp-2-0); --sp-3: var(--sp-3-0); --sp-4: var(--sp-4-0); --sp-5: var(--sp-5-0); --sp-6: var(--sp-6-0); --sp-7: var(--sp-7-0);
   --pad-card: var(--pad-card-0);
@@ -97,37 +120,57 @@
 [data-scale-exempt] :where(button, input, select, textarea, summary, [role="tab"], [role="button"], [role="menuitem"], [data-ctl]) { --fs-xs: var(--fs-xs-0); --fs-sm: var(--fs-sm-0); --fs-ui: var(--fs-ui-0); --fs-md: var(--fs-md-0); --fs-base: var(--fs-base-0); --fs-lg: var(--fs-lg-0); --sp-0: var(--sp-0-0); --sp-1: var(--sp-1-0); --sp-2: var(--sp-2-0); --sp-3: var(--sp-3-0); --sp-4: var(--sp-4-0); --sp-5: var(--sp-5-0); --pad-card: var(--pad-card-0); }
 
 /* One control scale for every surface. A control is 36px with a mouse and 44px (--hit) on a touch screen; --ctl-user is the person's own
-   multiplier (1, 1.12, 1.25) and --view-k grows the desktop chrome on a wide screen with a mouse. Both multiply the base, the touch
+   multiplier (.5 to 1.5) and --view-k draws the frame a step larger than the page on a desktop (1 inside the page). Both multiply the base, the touch
    floor is applied to the base first (and again after the multiplier, so a --ctl-user under 1 never takes a touch control under --hit), and round() keeps every size on an even pixel so centered icons never land on a half pixel.
+   --tap is the least a mouse target may measure, 24px (WCAG 2.5.8), at every size setting. It is written in points because the build turns px into
+   rem, which a desktop draws smaller. Use it for the floor of a small button or link, never a spacing step such as --sp-5.
    --chrome-h top bar, --chrome-mark its logo mark, --menu-row a menu or nav row, --page-max the content width */
-:root { --hit: 44px; --ctl-user: 1; --view-k: 1; --ctl-h-base: 36px; --ctl-h-sm-base: 32px; --chrome-h-base: 64px; --page-max-base: 1280px; --ctl-floor: 0px; }
-@media (min-width: 1200px) and (hover: hover) and (pointer: fine) { :root { --view-k: 1.0667; } }
-@media (min-width: 1600px) and (hover: hover) and (pointer: fine) { :root { --view-k: 1.1667; } }
-@media (min-width: 1900px) and (hover: hover) and (pointer: fine) { :root { --view-k: 1.25; } }
-@media (pointer: coarse) { :root { --ctl-h-base: var(--hit); --ctl-h-sm-base: var(--hit); --ctl-floor: var(--hit); } }
-:where(:root, [data-scale-exempt]) {
+:root { --hit: 44px; --tap: 18pt; --ctl-user: 1;
+  --ctl-in: clamp(var(--content-user, 1), var(--ctl-user), 1.25 * var(--content-user, 1)); /* a control on the page: see above */
+  --view-k: 1; --ctl-h-base: 36px; --ctl-h-sm-base: 32px; --chrome-h-base: 64px; --page-max-base: 1280px; --ctl-floor: var(--tap); --side: 1.5rem; --gut: 1.5rem; --dot-gap: 1.5rem; --col-gap: 3rem;
+  --wrap: min(80rem, 100vw - 2 * var(--side) + 2 * var(--gut));
+  --col-in: calc((100vw - var(--wrap)) / 2 + var(--gut)); }
+/* --wrap is the column every row shares (the bar, the page, the footer), its inner --gut at each side included. --gut is the column's own inner padding, the same at every size setting, so a page's left edge stays on the bar's. --side is the empty space kept at the left and right of the window, for the bar, the page, and the footer alike. On a desktop it is a real distance, at least 1.5
+   inches, and neither size setting can use it up. The text grows inside the column, never into the margins.
+   --col-gap is the space between two columns of the page. The footer's columns use it too, so they start where the page's do; it follows neither size setting.
+   --dot-gap is the space between two dots of the landing's background: a picture's own measure, so it does not shrink with the text */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) { :root { --side: clamp(1.5in, 13vw, 2.5in); --view-k: 1.125; --chrome-h-base: 68px; --dot-gap: 2rem; } }
+@media (pointer: coarse) { :root { --ctl-h-base: var(--hit); --ctl-h-sm-base: var(--hit); --ctl-floor: var(--hit); --input-floor: 16px; /* a phone zooms in on a smaller field */ } }
+:where(:root, main, [data-content], dialog, [role="dialog"], [popover], [data-scale-exempt]) {
   --ctl-k: calc(var(--view-k) * var(--ctl-user));
   --ctl-h: max(var(--ctl-floor), round(calc(var(--ctl-h-base) * var(--view-k) * var(--ctl-user)), 2px));
   --ctl-h-sm: max(var(--ctl-floor), round(calc(var(--ctl-h-sm-base) * var(--view-k) * var(--ctl-user)), 2px));
-  --chrome-h: round(calc(var(--chrome-h-base) * var(--view-k) * var(--ctl-user)), 2px);
-  --chrome-mark: round(calc(28px * var(--view-k) * var(--ctl-user)), 2px);
   --menu-row: max(var(--ctl-floor), round(calc(40px * var(--view-k) * var(--ctl-user)), 2px));
   --page-max: round(calc(var(--page-max-base) * var(--view-k) * var(--content-user, 1)), 20px); /* the page's width is content: it takes --content-user, never --ctl-user */
 }
-/* Icons and arrows beside text sit on the text's own midline, not the line box's: for lowercase that is the x-height midline (baseline + ½ex),
-   for capitals the cap-height midline (baseline + ½cap, .ink-cap). The line box centers on ascender-to-descender, which sits higher than
-   the little letters, so a box-centered icon reads high. --ink-h is the icon's drawn height (default 1em), --ink-nudge corrects an icon whose
-   ink is not centered in its own box (em, + is lower). Put .ink-row on a flex row (it aligns the row's items by baseline), .ink-x on the icon;
-   a CSS arrow in a ::after sets --ink-h and uses vertical-align: calc(.5ex - var(--ink-h) / 2 - var(--ink-nudge)) instead (.5cap for capitals). Measured on rendered ink in each repo's ink check. */
-:root { --ink-h: 1em; --ink-nudge: 0em; --ink-arrow-lift: calc(.5ex - .35em); --ink-arrow-lift-cap: calc(.5cap - .30em); } /* the lift for a .7em arrow (the site-wide NE arrow) as vertical-align */
+/* The bar is one height whoever asks: the page's own padding and scroll stops read it from inside the content scope, so only the root sets it */
+:root {
+  --chrome-h: round(calc(var(--chrome-h-base) * var(--view-k) * var(--ctl-user)), 2px);
+  --chrome-mark: round(calc(28px * var(--view-k) * var(--ctl-user)), 2px);
+}
+/* The cut line: the one rule for centering anything beside lowercase words, everywhere.
+   Take the lowercase letters with no neck (b d f h i k l t) and no tail (g j p q y), which are a c e m n o r s u v w x z, and cut them
+   in half. That line is the center for all lowercase text, and for every icon, bullet, switch, and arrow beside it. It is half an x-height (.5ex) over the baseline.
+   - .ink-row holds the words and what stands beside them, on one baseline
+   - .ink-tap is a 44px target in that row, one line tall in the words' own font, so it shares their baseline
+   - .ink-x is the drawn thing itself, --ink-h tall (and --ink-w wide, if not square). .ink-before draws it as the row's ::before
+   - --ink-arrow-lift is the same line as a vertical-align, for the .7em arrow that runs inside a sentence
+   - .ink-free is a drawn thing taller than its words: it takes no height in the row, so the words stay where they were
+   A drawing's ink sits in the middle of its own box; one that doesn't is fixed in the drawing. bright's b is the exception, a letter with a neck:
+   --ink-at is how far down its box the line crosses, the middle of its bowl. No product writes an offset of its own.
+   Words that start with a capital take the capitals' middle instead: .ink-cap and --ink-arrow-lift-cap, or --cut: .5cap on a whole panel of them. tools/line-check.mjs measures every drawn thing beside words in every product and fails on a miss */
+:root { --ink-h: 1em; --ink-arrow-lift: calc(.5ex - .35em); --ink-arrow-lift-cap: calc(.5cap - .35em); }
 .ink-row { display: inline-flex; align-items: baseline; }
-.ink-x, .ink-cap, .legal .n1-settings-btn svg, .legal :is(a.report-bug, a.report-feedback) svg { display: inline-block; flex: none; align-self: baseline; vertical-align: baseline; --ink-lift: calc(.5ex - var(--ink-h) / 2 - var(--ink-nudge)); width: var(--ink-w, var(--ink-h)); height: var(--ink-h); translate: 0 calc(-1 * var(--ink-lift)); }
-.ink-cap { --ink-lift: calc(.5cap - var(--ink-h) / 2 - var(--ink-nudge)); }
+.ink-tap { display: block; flex: none; min-width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; font: inherit; line-height: 44px; text-align: center; white-space: nowrap; }
+.ink-x, .ink-cap, .ink-before::before, .legal .n1-settings-btn svg, .legal :is(a.report-bug, a.report-feedback) svg { display: inline-block; flex: none; box-sizing: border-box; align-self: baseline; vertical-align: baseline; width: var(--ink-w, var(--ink-h)); height: var(--ink-h); translate: 0 calc(var(--ink-h) * (1 - var(--ink-at, .5)) - var(--cut, .5ex)); }
+.ink-free { margin-top: calc(-1 * var(--ink-h)); }
+.ink-before::before { content: ""; }
+.ink-cap { --cut: .5cap; }
 .legal .n1-settings-btn svg { --ink-h: 1.2em; }
-.legal :is(a.report-bug, a.report-feedback) svg { --ink-h: 14px; }
+.legal :is(a.report-bug, a.report-feedback) svg { --ink-h: calc(14px * var(--k, 1)); }
 /* Helper text: one style for every hint, caption, and status line under a control or inside a card. It is never larger than a
    card title, and a problem is the same line in red, not different text in the same place */
-.helper { margin: 0; font-size: var(--fs-sm); color: var(--muted, inherit); }
+.helper { margin: 0; font-size: var(--t-label); color: var(--muted, inherit); }
 .helper.warn { color: var(--red, #B3261E); }
 /* Headings set tight: body leading above a title reads as extra top padding in a card. Zero specificity, so any surface's own heading rule wins */
 :where(h1, h2, h3, h4) { line-height: 1.25; }
@@ -138,13 +181,16 @@
 /* Depth, two steps, the same on every surface: --lift-1 under a card that rests on the page, --lift-2 under one that answers the pointer
    or is the one thing to act on. Light casts a soft green-black shade; dark, where a shade can't be seen, lights the top edge over a deeper black. Three layers each (contact, near, far), after the
    layered shadows measured on stripe.com and oxide.computer.
-   No third step and no one-off card shadows. 1NEON reads the same names */
+   No one-off card shadows. 1NEON reads the same names */
 :root { --lift-1: 0 1px 2px rgb(18 36 26 / .06), 0 6px 14px -6px rgb(18 36 26 / .14), 0 18px 36px -20px rgb(18 36 26 / .24);
   --lift-2: 0 1px 2px rgb(18 36 26 / .07), 0 10px 20px -8px rgb(18 36 26 / .18), 0 28px 48px -22px rgb(18 36 26 / .3); }
 /* A dark side lights its top edge and Matrix's effects layer adds a neon glow: both live in the role tokens per side (shared/pairs.css) */
 /* A third step for a card that stands off a scrim or a busy ground, such as the menu's: a close contact shadow and a long deep one, in --deep-shadow-rgb
    (ink-green on the light looks, pure black on the dark ones and wherever a surface sets it). */
 :root { --deep-shadow-rgb: var(--ink-shadow-rgb); --lift-deep: 0 2px 4px rgb(var(--deep-shadow-rgb) / .15), 0 12px 20px -8px rgb(var(--deep-shadow-rgb) / .35); }
+/* What floats over the page: a product picture, a sign-in card, a dialog, a pop-up. Light is the cards' gray shade; a dark side glows in its
+   own accent, fading to nothing 120px out (shared/pairs.css). Not for a card or a button that rests on the page */
+:root { --lift-float: var(--lift-1); }
 /* --deep-shadow-rgb and the dark and effects variants of --lift-deep come per side from shared/pairs.css (the base above is the light side's, until it loads) */
 
 :root { --ease: cubic-bezier(.28, .11, .32, 1); --t-fast: .16s; --t-base: .3s; --t-slow: .45s; --t-open: .6s; --ease-open: cubic-bezier(.25, .8, .25, 1); }
@@ -198,27 +244,29 @@
 /* Home-screen apps draw under the status bar; keep the bar's content below it */
 .n1-bar { padding-top: env(safe-area-inset-top); box-sizing: content-box; }
 /* 1NEON pause notice: fixed above the fixed bar; frame.js sets --pause-h */
-.pause-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); justify-content: center; padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: var(--fs-sm); line-height: 1.4; text-align: center; }
+.pause-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); justify-content: center; padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: var(--t-label); line-height: 1.4; text-align: center; }
 :root.paused body { padding-top: var(--pause-h); }
 :root.paused .n1-bar { top: var(--pause-h); }
-.n1-inner { max-width: var(--wrap, 1200px); height: var(--chrome-h, 64px); margin: 0 auto; display: flex; align-items: center; gap: var(--sp-4);
-  padding: 0 max(var(--sp-5), env(safe-area-inset-right)) 0 max(var(--sp-5), env(safe-area-inset-left)); }
+.n1-inner { max-width: var(--wrap); height: var(--chrome-h, 64px); margin: 0 auto; display: flex; align-items: center; gap: var(--sp-4);
+  padding: 0 max(var(--gut), env(safe-area-inset-right)) 0 max(var(--gut), env(safe-area-inset-left)); }
 .n1-logo { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--glass-r); color: var(--neon);
-  text-decoration: none; font: 700 var(--fs-sm) var(--mono); letter-spacing: .06em; text-shadow: 0 0 8px rgb(var(--neon-rgb) / .45); }
+  text-decoration: none; font: 700 var(--t-ctl) var(--mono); letter-spacing: .06em; text-shadow: 0 0 8px rgb(var(--neon-rgb) / .45); }
 /* The logo's padding is its hover pill, so the pill hangs outside the page padding and the mark itself sits on the content's left line, as the menu button and 1NEON sit on the right one */
 .n1-logo { margin-left: calc(-1 * var(--sp-3)); }
-.n1-logo svg { width: round(calc(26px * var(--view-k) * var(--ctl-user)), 2px); height: round(calc(26px * var(--view-k) * var(--ctl-user)), 2px); }
+.n1-logo { min-height: calc(var(--chrome-mark) + 2 * var(--sp-2)); box-sizing: border-box; }
+.n1-logo svg { --ink-h: var(--chrome-mark); }
+.n1-logo .ink-row { gap: inherit; }
 
 /* Rain controls: three glass chips in the bottom-right corner. The row is as tall as Neo's 48px
    launcher and shares its bottom edge, so both corners sit on one line, clear of the home indicator */
 .rainctl { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 6;
-  height: round(calc(48px * var(--ctl-user, 1)), 2px); display: flex; align-items: center; gap: round(calc(8px * var(--ctl-user, 1)), 1px); transition: opacity .3s; }
-.rainctl button { position: relative; font: round(calc(var(--fs-xs) * var(--ctl-user, 1)), 1px) var(--mono); color: #84a98c; background: transparent; border: 1px solid rgba(0, 255, 65, .16);
-  border-radius: var(--glass-r); padding: round(calc(6px * var(--ctl-user, 1)), 1px) round(calc(12px * var(--ctl-user, 1)), 1px); cursor: pointer; }
+  height: round(calc(48px * var(--ctl-k, 1)), 2px); display: flex; align-items: center; gap: round(calc(8px * var(--ctl-k, 1)), 1px); transition: opacity .3s; }
+.rainctl button { position: relative; font: round(calc(var(--t-label) * var(--ctl-k, 1)), 1px) var(--mono); color: #84a98c; background: transparent; border: 1px solid rgba(0, 255, 65, .16);
+  border-radius: var(--glass-r); padding: round(calc(6px * var(--ctl-k, 1)), 1px) round(calc(12px * var(--ctl-k, 1)), 1px); cursor: pointer; }
 .rainctl button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; } /* 44px to hit at every Controls size */
 .rainctl button:hover, .rainctl button[aria-pressed="true"] { color: var(--glow); border-color: rgb(var(--neon-rgb) / .45); }
 /* The narrowest phones: tighter chips, so they stay clear of "ask Neo" while it shows its label */
-@media (max-width: 360px) { .rainctl { gap: round(calc(6px * var(--ctl-user, 1)), 1px); } .rainctl button { padding: round(calc(6px * var(--ctl-user, 1)), 1px) round(calc(9px * var(--ctl-user, 1)), 1px); } }
+@media (max-width: 360px) { .rainctl { gap: round(calc(6px * var(--ctl-k, 1)), 1px); } .rainctl button { padding: round(calc(6px * var(--ctl-k, 1)), 1px) round(calc(9px * var(--ctl-k, 1)), 1px); } }
 
 /* Glitch: two offset copies of a word, neon and white, torn into slices in short bursts, as if the
    signal dropped; the word itself stays put and readable. Still under reduced motion */
@@ -254,8 +302,9 @@
 /* The arrow's stroke, --arr-t, in em, is
    the bold stem (.156em) everywhere, whatever the weight of the text beside it, so every arrow on every surface matches. The
    head's arms are 45 degrees, and each is the same thickness as the shaft. A disclosure arrow (anything that opens or
-   closes) also has one of two sizes: --arr-fs on rows of reading text and larger, --arr-fs-sm in controls and small text. */
-:root { --arr-fs: var(--fs-lg); --arr-fs-sm: var(--fs-md); --arr-t: .156em; --arr-shape: polygon(0 50%, .37em calc(50% - .37em), calc(.37em + .7071 * var(--arr-t)) calc(50% - .37em + .7071 * var(--arr-t)),
+   closes) also has one of two sizes: --arr-fs on rows of reading text and larger, --arr-fs-sm in controls and small text.
+   Both are set with the text sizes in each scope above, so an arrow grows with the words beside it. */
+:root { --arr-t: .156em; --arr-shape: polygon(0 50%, .37em calc(50% - .37em), calc(.37em + .7071 * var(--arr-t)) calc(50% - .37em + .7071 * var(--arr-t)),
   calc(1.914 * var(--arr-t)) calc(50% - .5 * var(--arr-t)), 100% calc(50% - .5 * var(--arr-t)), 100% calc(50% + .5 * var(--arr-t)),
   calc(1.914 * var(--arr-t)) calc(50% + .5 * var(--arr-t)), calc(.37em + .7071 * var(--arr-t)) calc(50% + .37em - .7071 * var(--arr-t)), .37em calc(50% + .37em)); } /* kept for places that read it unchanged (1NEON); the rule below is the one that follows a place's own --arr-t */
 /* The shape is declared on each element that draws it, not once on :root: a var() inside a custom property is filled in where
@@ -274,6 +323,20 @@
 .req { margin-left: 3px; font: 700 1em/0 var(--sans); vertical-align: baseline; color: var(--req-color, currentColor); }
 /* The right-hand button of a pair (next): the same arrow, turned around by the independent rotate property so a hover nudge can still use transform */
 .arr-next { rotate: 180deg; }
+
+/* The outbound arrow, one drawing for every product: a link to another site (a.ext) ends in it, and so does a link in Neo's replies.
+   .ext-end holds the link's last word, so the word and the arrow never part at a line break. It sits on the cut line like any drawn thing:
+   the lowercase letters' middle, or the capitals' for a link whose words start with one (.cap). In a button it is centered as the words are.
+   It is whole pixels wide, or it draws a pixel smaller or larger depending on where it lands. --out-mask is the drawing, for the
+   menu's right arrow, which is the same one turned */
+:root { --out-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.8 12.2 12 4M5.2 4H12v6.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+a.cap { --cut: .5cap; }
+.ext-end { white-space: nowrap; }
+.ext-end::after, a.ext:not(:has(.ext-end))::after, .n1chat-ext::after, .n1chat-end::after { --ink-h: round(.7em, 1px); content: ""; display: inline-block; flex: none; width: var(--ink-h); height: var(--ink-h);
+  margin-left: .18em; vertical-align: baseline; translate: 0 calc(var(--ink-h) / 2 - var(--cut, .5ex)); background: currentColor; -webkit-mask: var(--out-mask); mask: var(--out-mask); transition: transform .15s ease; }
+.btn.ext:not(:has(.ext-end))::after { align-self: center; translate: none; }
+a.ext:is(:hover, :focus-visible) .ext-end::after, a.ext:is(:hover, :focus-visible)::after, a.n1chat-ext:is(:hover, :focus-visible)::after, a:is(:hover, :focus-visible) .n1chat-end::after { transform: translate(1px, -1px); }
+@media (prefers-reduced-motion: reduce) { .ext-end::after, a.ext::after, :is(.n1chat-ext, .n1chat-end)::after { transition: none; } }
 
 /* The expandable, one component for every site (neon1.tech's folds, questions, the Knowledge Center's index, 1NEON): put
    .n1-fold on a <details>. Its summary's ::after is the shared arrow, turning counterclockwise to point down as it opens and
@@ -307,6 +370,17 @@
 @media (prefers-reduced-motion: reduce) { .n1-fold > summary::after { transition: none; } }
 :root[data-motion="off"] .n1-fold > summary::after { transition: none; }
 
+/* The wide arrow button: a box with a card's surface, border, corners and shadow. The phone's service wheel has one
+   (css/svc-motion.css), and so does every group of dropdowns (js/close-all.js) */
+.n1-slab { display: grid; place-items: center; box-sizing: border-box; width: 100%; min-block-size: var(--sp-7); margin: 0; padding: 0; font-size: var(--t-body); color: var(--accent, var(--brand));
+  background: var(--surface); border: 1px solid rgb(var(--ink-rgb) / .1); border-radius: var(--r-md); box-shadow: var(--lift-1); cursor: pointer; transition: border-color .2s; }
+.n1-slab:hover { border-color: color-mix(in srgb, var(--accent, var(--brand)) 35%, transparent); }
+/* Under a group: the arrow points up and never turns. With nothing open the box has no height, border or gap, and can't be reached */
+.n1-closeall { block-size: 0; min-block-size: 0; border-width: 0; overflow: hidden; opacity: 0; visibility: hidden; }
+.n1-closeall[data-on] { block-size: var(--sp-7); border-width: 1px; margin-block-start: var(--sp-4); opacity: 1; visibility: visible; }
+.n1-closeall > .arr { rotate: 90deg; top: 0; }
+@media (prefers-reduced-motion: no-preference) { :root:not([data-motion="off"]) .n1-closeall { --d: var(--closeall-t, var(--t-open)); transition: block-size var(--d) var(--ease-open), margin var(--d) var(--ease-open), border-width var(--d) var(--ease-open), opacity var(--d) var(--ease-open), visibility var(--d), border-color .2s; } }
+
 /* Typing on a touch screen: the bar and Neo's button fade out and stay out (js/viewport.js sets the class; the button's own fade is in shared/chat.css) rather than blinking in and out as the phone pans between fields */
 @media (pointer: coarse) {
   .n1-bar { transition: opacity var(--t-base) var(--ease); }
@@ -324,11 +398,11 @@
 body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not([hidden])) .pi-rail, html.n1-typing .pi-rail { opacity: 0; visibility: hidden; }
 .pi-rail ol { list-style: none; margin: 0; padding: 0; }
 .pi-rail li { margin: 0; }
-.pi-rail .pi-link { position: relative; display: flex; justify-content: flex-end; align-items: center; min-width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; color: var(--muted); }
+.pi-rail .pi-link { position: relative; display: flex; justify-content: flex-end; align-items: center; min-width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; color: var(--muted); }
 .pi-stroke { display: block; width: 10px; height: 2px; border-radius: var(--r-xs); background: var(--pi-off); overflow: hidden; transition: width var(--t-base) var(--ease); }
 .pi-stroke i, .pi-line i { display: block; height: 100%; background: var(--pi-on); transform: scaleX(var(--p, 0)); transform-origin: left; }
 .pi-link[aria-current] .pi-stroke { width: 20px; }
-.pi-name { position: absolute; right: var(--sp-6); white-space: nowrap; max-width: min(60vw, 320px); overflow: hidden; text-overflow: ellipsis; font: var(--fs-xs)/1 var(--mono); padding: var(--sp-1) var(--sp-2); border-radius: var(--r-md);
+.pi-name { position: absolute; right: var(--sp-6); white-space: nowrap; max-width: min(60vw, 320px); overflow: hidden; text-overflow: ellipsis; font: var(--t-label)/1 var(--mono); padding: var(--sp-1) var(--sp-2); border-radius: var(--r-md);
   background: var(--bg, var(--page)); border: 1px solid var(--line); color: var(--text); opacity: 0; translate: 4px 0; pointer-events: none; transition: opacity var(--t-fast) var(--ease), translate var(--t-fast) var(--ease); }
 .pi-rail:is(:hover, :focus-within) .pi-name { opacity: 1; translate: 0; pointer-events: auto; }
 .pi-link[aria-current] .pi-name { color: var(--pi-on); }
@@ -359,7 +433,7 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 /* The theme choice: the legal strip's first line, ending on the same right edge as every other line of the footer (the bar's inner edge) */
 /* 32px under it, the room between the copyright lines and the report line (the strip's bottom padding less half the launcher row), the strip's 8px gap included */
 /* What's new sits at the left of that line, the theme choice at the right */
-.legal .foot-meta { flex: 0 0 100%; display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin: 0 0 var(--sp-5); font: var(--fs-xs) var(--mono); }
+.legal .foot-meta { flex: 0 0 100%; display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin: 0 0 var(--sp-5); font: var(--t-label) var(--mono); }
 .legal .n1-settings-btn { display: inline-flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 0 auto; padding: 0; padding-block: var(--sp-2); margin-block: calc(-1 * var(--sp-2)); border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); cursor: pointer; }
 /* The look words take a 24px tall hit area with no change to the line: padding out, margin back */
 .legal .n1-settings-btn:is(:hover, :focus-visible) { color: var(--glow); text-decoration-color: currentColor; }
@@ -367,10 +441,10 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
    launcher's own distance from the edge is also its distance above the line's last row, so at the end of any page it never covers text.
    "report bug \\ feedback" sits in the same strip at the right, centered on the launcher (see its rule below) */
 :root { --foot-gap: max(16px, env(safe-area-inset-bottom)); --foot-neo: 48px; }
-.legal { max-width: var(--wrap, 1200px); margin: 0 auto; display: flex; justify-content: space-between; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; /* 8px between wrapped lines, whether the line wrapped inside a group or between groups */
-  font: var(--fs-xs) var(--mono); color: var(--muted);
+.legal { max-width: var(--wrap); margin: 0 auto; display: flex; justify-content: space-between; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; /* 8px between wrapped lines, whether the line wrapped inside a group or between groups */
+  font: var(--t-label) var(--mono); color: var(--muted);
   /* The divider is drawn as a background, not a border, so it runs between the strip's side gutters (the bar's inner edges) like every line under it, not out to the box's edge */
-  --legal-gut-l: max(var(--sp-5), env(safe-area-inset-left)); --legal-gut-r: max(var(--sp-5), env(safe-area-inset-right));
+  --legal-gut-l: max(var(--gut), env(safe-area-inset-left)); --legal-gut-r: max(var(--gut), env(safe-area-inset-right));
   background: linear-gradient(var(--line), var(--line)) var(--legal-gut-l) 0 / calc(100% - var(--legal-gut-l) - var(--legal-gut-r)) 1px no-repeat;
   padding: var(--sp-4) var(--legal-gut-r) calc(var(--foot-gap) * 2 + var(--foot-neo)) var(--legal-gut-l); }
 @media (forced-colors: active) { .legal { background: none; border-top: 1px solid CanvasText; } }
@@ -390,7 +464,7 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 
 /* ---- "report bug \ feedback": two footer links at the legal line's bottom right, each opening its form in a new tab ----
    The footer's own mono face at its size, semibold, each with a small line drawing (a bug before "bug", a speech bubble before "feedback", under a plain "report"), so they read as items of the legal line and still stand out by weight and mark. The pair is placed against the footer (the nearest
-   positioned box) so its right edge lines up with the bar's inner right edge at every width: 24px in from the screen's edge, or from the content column's edge (--wrap, 1200px unless the site widens it)
+   positioned box) so its right edge lines up with the bar's inner right edge at every width: 24px in from the screen's edge, or from the content column's edge (--wrap)
    on a wide desktop. Vertically it is centered on Neo's launcher (the bottom offset is the launcher's middle). A drawing's gap
    to the text is the outbound arrow's gap to the text, .18em */
 .legal .report-links { position: absolute; right: max(24px, env(safe-area-inset-right)); bottom: calc(var(--foot-gap) + var(--foot-neo) / 2); translate: 0 50%; display: inline-flex; align-items: center; white-space: nowrap; }
@@ -398,9 +472,10 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 /* "report" leads both links, as a plain muted word, so the pair reads "report bug" or "report feedback", the drawings sitting alike before each name */
 .legal .report-links .report-lead { color: var(--muted); margin-right: .7em; }
 .legal a.report-bug, .legal a.report-bug.ext, .legal a.report-feedback, .legal a.report-feedback.ext { display: inline-flex; align-items: baseline; gap: .18em;
-  font: 600 var(--fs-xs) var(--mono); color: var(--glow); text-decoration: none; }
+  font: 600 var(--t-label) var(--mono); color: var(--glow); text-decoration: none; }
+/* The bug's legs weigh it down at the desktop's size, so it sits a hair lower than its box says */
 .legal :is(a.report-bug, a.report-feedback) svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-@media (min-width: 1200px) { .legal .report-links { right: max(24px, calc((100% - var(--wrap, 1200px)) / 2 + var(--sp-5))); } }
+.legal .report-links { right: max(env(safe-area-inset-right), calc((100% - var(--wrap)) / 2 + var(--gut))); }
 /* Staying-in-place links stay underlined, dimmed until hover */
 .legal a:not(.ext) { text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
 .legal a:not(.ext):is(:hover, :focus-visible) { text-decoration-color: currentColor; }
@@ -412,6 +487,16 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
   .legal :is(.policies, .owner) a { position: relative; }
   .legal :is(.policies, .owner) a::after { content: ""; position: absolute; inset: -13px -4px; }
 }
+/* From 701px the strip stands on the footer's four columns (.foot): news and the settings on the first two, the reports and the policies where the
+   contact column starts. On a desktop Neo's launcher stands in the side margin, so the strip keeps no room for it */
+@media (min-width: 701px) {
+  .legal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3) var(--col-gap); align-items: baseline; }
+  .legal .foot-meta { display: contents; }
+  .legal .whats-new { grid-area: 1 / 1; } .legal .n1-settings-btn { grid-area: 1 / 2; justify-self: start; margin-left: 0; font: var(--t-label) var(--mono); }
+  .legal .report-links { grid-area: 1 / 3 / auto / span 2; position: static; translate: none; justify-self: start; align-items: baseline; }
+  .legal .owner { grid-area: 2 / 1 / auto / span 2; } .legal .policies { grid-area: 2 / 3 / auto / span 2; }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) { .legal { padding-bottom: var(--sp-6); } }
 
 /* Focus rings are for the keyboard. While someone moves by Tab, arrows, or F6, html carries data-keys (1NEON's
    lib/keys.ts, neon1.tech's js/frame.js) and every :focus-visible ring shows as each place draws it. A tap, a click, or

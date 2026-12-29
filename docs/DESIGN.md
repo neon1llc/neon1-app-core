@@ -24,25 +24,75 @@ Every text size is a step. Steps are rem, so a person's own text-size setting sc
 
 | Step | Size | Use |
 |---|---|---|
-| `--fs-xs` | 12 | captions, meta, badges, mono labels |
-| `--fs-sm` | 13 | buttons, field labels, helper text |
-| `--fs-ui` | 14 | menu rows, table rows, secondary body |
-| `--fs-md` | 15 | compact body, inputs, card and section titles |
+| `--fs-xs` | 12 | the floor of the frame's text |
+| `--fs-sm` | 13 | labels, hints, small print |
+| `--fs-ui` | 14 | notes, table rows, field labels |
+| `--fs-md` | 15 | body, buttons, fields, the bar and the footer |
 | `--fs-base` | 16 | reading text |
-| `--fs-lg` | 18 | lead paragraphs |
-| `--fs-xl` | 20 | small headings, large numbers |
+| `--fs-lg` | 18 | item titles, lead lines |
+| `--fs-xl` | 20 | group titles |
 | `--fs-2xl` | 24 | headings |
 | `--fs-3xl` | 32 | display |
 
-Two rules. Helper, caption, and meta text never exceed 13. A card or section title is never below 15. The landing's headline sizes are fluid `clamp()` values and are the only sizes outside the scale. `scripts/scale.test.cjs` (run by `make logic`) fails on any other size written as a number.
+Components don't name steps: they name a role (below), and the kind of page decides the step. The landing's headline sizes are fluid `clamp()` values and are the only sizes outside the scale. `tools/size-check.mjs` fails on a number or a step in a product's `font-size`.
 
 ## Spacing scale
 
 `--sp-0` 2, `--sp-1` 4, `--sp-2` 8, `--sp-3` 12, `--sp-4` 16, `--sp-5` 24, `--sp-6` 32, `--sp-7` 48, on a 4px grid. The Knowledge Center, blog, feedback and report-a-bug pages, the chat window, and the not-found page use them. The landing's own spacing is still written in pixels, because its scroll-snapped views were tuned by eye; moving it onto the scale is open work.
 
-## Desktop scale and the content column
+## Size, margins, and text roles
 
-On the site only (`css/frame.css`), the root size grows with the window from 1440px: 16px there, 19px at 1920, 20px at most. Every step above is rem, so text and spacing grow together and keep their ratios. `--wrap` is the content column every row shares (the bar, sections, footer, legal line): 75rem, then 80rem from 1600px (1520px at 1920). `shared/neon1.css` reads it as `var(--wrap, 1200px)`, so 1NEON keeps 1200px. Sizes in px, such as the landing's 1NEON screens, keep their size. Measured on 2026-12-18 at 1920 against surgehq.ai (20px text), linear.app and stripe.com (18px, about 1200px), and kevinleary.net (23px).
+One set of rules for every product: neon1.tech, 1NEON, admin, bright, and the pages before sign-in. The tokens are in `neon1.css`; a product writes none of its own.
+
+**Side margins.** A desktop window keeps `--side` empty at the left and right: 1.5 inches at least, 2.5 at most (`clamp(1.5in, 13vw, 2.5in)`). The bar, the page, and the footer share one column inside it, `max-width: var(--wrap)` with `--gut` as its own padding, so their edges line up. No size setting changes the margins: text grows inside the column. Only a background, a picture behind the page, and what is fixed to a corner (Neo's launcher, a section rail) may stand in them. A portal's rail, or bright's subject index, stands in the left margin while the page's column stays in the middle of the window: pad a full-width bar or page with `--col-in`, less the rail's width at its start. Phones and touch screens keep `--gut` alone.
+
+**One root size.** `tools/desktop-scale.mjs` turns written px into rem at build time and sets the only root font size: 15px to a 1440px window, 16.7 at 1728, 17.8 at 1920, 18.75 at 2560. A product made for reading (bright) passes `base: 18`, which makes its rem an eighth larger on every screen. Never set another, and never grow a size with the window as well: before December 28, 2026 the site did both, and a third step on top, which made its text about twice the written size on a large screen.
+
+**The frame is a step larger than the page.** `--view-k` is 1.125 for bars, menus, rails, launchers, and the footer on a desktop, and 1 inside the page.
+
+**Text roles.** Text of the same kind has the same size wherever it stands:
+
+| Role | Token | Landing, forms, frame | Reading | App | For |
+|---|---|---|---|---|---|
+| Page title | the surface's own | fluid | fluid | 22 to 30 | one per page; the landing's section titles too |
+| Heading 1, 2 | `--t-h1`, `--t-h2` | 32, 24 | 32, 24 | 32, 24 | a large number, a dialog's or a panel's heading |
+| Group title | `--t-group` | 20 | 20 | 18 | the title over a set of items, a document's section |
+| Item title | `--t-item` | 18 | 18 | 16 | a card, a row, a lead line |
+| Body | `--t-body` | 15 | 16 | 15 | running text and the text under a title |
+| Control | `--t-ctl` | 15 | 15 | 15 | buttons, tabs, the bar, menu rows, the footer's links |
+| Field | `--t-input` | 15 | 15 | 15 | what is typed or picked; 16px at least on a touch screen |
+| Note | `--t-note` | 14 | 14 | 14 | a field's label, table rows, an index, secondary text |
+| Label | `--t-label` | 13 | 13 | 13 | hints, dates, counts, badges, small print |
+
+The kind of page is named once, on its `main`: `data-type="reading"` for the Knowledge Center, the blog, policies, case studies, and bright (on its larger root), `data-type="app"` for 1NEON and admin, nothing for the landing and forms. It changes only the sizes in its column, and components never ask which page they are on. A component names a role, never a step (`--fs-*`). Sizes are the written ones: a 1336px window draws 15 as 14, and the frame, an eighth larger, as 16. The reading size is the anchor Pradeep approved on December 28, 2026 (15px drawn in his window).
+
+**Window widths.** A layout changes only at a width on this list, in every product:
+
+| Up to | From | What starts or ends there |
+|---|---|---|
+| 360 | 361 | the smallest phones |
+| 400 | 401 | most phones held upright |
+| 520 | 521 | the largest phones |
+| 640 | 641 | the phone layout ends |
+| 760 | 761 | a small tablet held upright |
+| 900 | 901 | a tablet |
+| 1023 | 1024 | the desktop's size and side margins begin |
+| 1200 | 1201 | a laptop |
+| 1440 | 1441 | a wide window |
+
+Write `max-width` with the first number and `min-width` with the second, so no window gets both layouts or neither. A part that depends on its own room, not the window's, uses a container query with any width it needs. `tools/widths-check.mjs` holds the list, and each repo's baseline of older widths only shrinks.
+
+**A document is one width.** On a reading page the summary, the facts, the buttons, and the paragraphs share `--read` (38rem, about 80 characters). Tables, code, and figures may use the rest of the column.
+
+**Columns.** Two columns of a page, and the footer's four, are `--col-gap` apart, so contact in the footer starts where the page's right column does. On a phone the footer's lists stand in two columns under the name.
+
+A title is always larger than the text under it, at every pair of size settings. That holds by itself when both sit in one scope, so a button that is really a card's title or a row of text is marked `[data-content]`.
+
+**Icons and drawings** take the size of the scope they sit in: `calc(18px * var(--k, 1))`. A lucide icon does this by itself. Never multiply by `--ctl-user`, `--content-user`, or `--view-k` by hand. A small mark, dot, badge, or bar with a size in px does the same, or it falls out of step with the words beside it.
+
+**Checks.** `tools/size-check.mjs` fails on a font size, a step named in place of a role, a root size, or a page column written by hand, and on a second scaling; each repo's baseline only shrinks. `tools/scale-audit.mjs` measures rendered pages: the margins, title order, and what each size setting moves.
+
+Prior art: IBM Carbon (a productive 14px body for apps and an expressive 16px body for reading, one set of roles), GitHub Primer (16px for what people read, 14px for the interface, 12px captions), Radix Themes (one scaling factor on the root), Material 3 (type roles rather than sizes), GOV.UK Frontend (one width container for header, page, and footer), and Apple's readable content guide (text grows inside fixed margins).
 
 ## Sizes off the scale on purpose
 
@@ -73,7 +123,7 @@ In Matrix, the landing's rain section is fixed art with a black ground in both l
 
 ## Settings and themes
 
-One settings dialog (`<n1-settings>` in `@neon1llc/ui`) is the only place a person sets theme, mode, size, motion and cookies, in every product. A button with `data-n1-settings-open` opens it; the site puts a gear in the footer, the portals put one in the menu's top row beside the light/dark switch. Its title reads "<product> settings" and the override switch "only on <product>". The record is one cookie, `n1_look` on `Domain=neon1.tech` (`theme.mode.size.motion`, for example `harbor.dark.1125.f`; the size is 3 digits for a whole percent and 4 digits in tenths for a half step), and applies everywhere. A product's own "use here only" switch stores its own record under `neon1.prefs.<product>` and ignores the shared one until it is switched off.
+One settings dialog (`<n1-settings>` in `@neon1llc/ui`) is the only place a person sets theme, mode, size, motion and cookies, in every product. A button with `data-n1-settings-open` opens it; the site puts a gear in the footer, the portals put one in the menu's top row beside the light/dark switch. Its title reads "<product> settings" and the override switch "only on <product>". That switch sits in a fixed bar at the foot, the title bar's height and type, with an edge-to-edge rule on its inner side; the groups scroll between the two, cookies first, a rule between groups and none after the last. Every group's label has an (i). Text has three styles: the bars', the labels', and one for everything a person picks or reads back (options, buttons, percentages). The record is one cookie, `n1_look` on `Domain=neon1.tech` (`theme.mode.size.motion`, for example `harbor.dark.1125.f`; the size is 3 digits for a whole percent and 4 digits in tenths for a half step), and applies everywhere. A product's own "use here only" switch stores its own record under `neon1.prefs.<product>` and ignores the shared one until it is switched off.
 
 ### One rule: a theme is only a palette
 
@@ -104,14 +154,14 @@ Two sizes, both 50-150% in steps of 10 (longer ticks at 50, 100, 150). **Control
 |---|---|
 | Navbars and top bars, side rails, menu bars and menu rows | Page and section headings and the text under them |
 | Tab bars, toolbars, pagination, launchers (Neo), the gear, the pill | Cards, closed and opened (expanded, in an overlay, drawer, side panel, or a popover drawn outside `main`) |
-| Buttons, inputs, selects, toggles, chips used as filters | Table cell text, lists, prose, media |
-| Dialog chrome: title bar, close, footer buttons | Form labels and help text, empty states, the page's width |
+| Buttons, inputs, selects, toggles, chips used as filters | Table cell text, lists, prose, media, an icon that belongs to a card or a row |
+| Dialog chrome: close, footer buttons; the page's footer | Form labels and help text, empty states, fold titles |
 
-How it is built (`@neon1llc/tokens`, `neon1.css`): the root `--fs-*` and `--sp-*` stay at base. `main` and `[data-content]` re-declare them times `--content-user`; `[data-ctl-scope]` and any button, field, tab, menu item or `[data-ctl]` inside content re-declare them times `--ctl-user`. Heights come from `--ctl-h`, `--ctl-h-sm`, `--chrome-h`, `--chrome-mark` and `--menu-row`; a product's own box sizes multiply by `--ctl-k` (`--view-k` times `--ctl-user`), never by a bare px. Anything drawn outside `main` (a portaled popover, drawer or dialog body) takes `[data-content]`; a bar, rail or menu takes `[data-ctl-scope]`. The settings dialog carries `[data-scale-exempt]`: it takes neither size, so it holds still while a slider moves. Each product tests the classification: at controls 50 and 150 every control's box changes in step and no content font moves; at content 50 and 150 content type changes and no control moves.
+How it is built (`@neon1llc/tokens`, `neon1.css`): the root `--fs-*` and `--sp-*` stay at base, and each scope re-declares them. `main`, dialogs, popovers, and `[data-content]` multiply them by `--content-user`. Bars, rails, menus, the footer, `[data-ctl-scope]`, and any button, field, tab, menu item, or `[data-ctl]` inside content multiply them by `--ctl-k`. `--k` names the factor of the scope an element is in. A control on the page belongs to the text beside it: it is never smaller than the Content size, and Controls can make it at most a quarter larger, so no pair of settings puts a button under its own label's size or above its title's. The frame's text never goes under 12px. Heights come from `--ctl-h`, `--ctl-h-sm`, `--chrome-h`, `--chrome-mark`, and `--menu-row`. Anything drawn outside `main` (a portaled popover, drawer, or dialog body) takes `[data-content]`; a bar, rail, or menu takes `[data-ctl-scope]`. The settings dialog carries `[data-scale-exempt]`: it takes neither size, so it holds still while a slider moves.
 
 ## Shape and targets
 
-Corners: `--glass-r` 8 for panes and chips, 1NEON's `--r-sm` 10 for controls and `--r` 14 for cards. Primary touch targets are at least 44 by 44. Fields are 16px or larger on a touch screen. Focus is a 2px ring on `--focus`, offset 2.
+Corners: `--glass-r` 8 for panes and chips, 1NEON's `--r-sm` 10 for controls and `--r` 14 for cards. Primary touch targets are at least 44 by 44. A mouse target is at least `--tap`, 24 by 24, at every size setting; use it as the floor of a small button, checkbox, or link, since a spacing step or a written 24px shrinks on a desktop. Fields are 16px or larger on a touch screen. Focus is a 2px ring on `--focus`, offset 2.
 
 ## Wordmark
 
@@ -126,9 +176,30 @@ Where it is branding, the "1" keeps the surrounding size and weight, so it stand
 
 Markup is `<span class="wm"><span class="ne">neon</span><span class="one">1</span></span>` (the bare `.ne` and `.one` pair also works inside an element that sets the look). The properties `--wm-ne`, `--wm-ne-w`, `--wm-one`, `--wm-one-w` hold the numbers (`:root` has the mono set, and Sentinel's `data-site-style` or `data-style` switches to the Figtree set). Where a branded mark's face does not follow the look, say so on the wrapper: `.wm-sans` or `.wm-mono`. Color, glow, size and letter spacing come from the surrounding element. `make behavior` measures every pair on the page (the "1" height against the mean of the n, e, o heights within 0.5px, and the stems within 12%, in Sentinel light and Matrix dark). Print (the PDFs) and email set the name in their own styles.
 
+## The cut line
+
+Take the lowercase letters with no neck (b, d, f, h, i, k, l, and t have one) and no tail (g, j, p, q, and y have one). That leaves a, c, e, m, n, o, r, s, u, v, w, x, and z. Cut them directly in half. That horizontal cut is the line vertical centering happens on, for the text, its icons, and anything else beside it, for every fully lowercase word.
+
+It is written once, in `@neon1llc/tokens` (`neon1.css`, "The cut line"):
+
+- `.ink-row` holds the words and what stands beside them, on one baseline.
+- `.ink-x` is the drawn thing (an icon, a switch, an X, an arrow), `--ink-h` tall. `.ink-before` draws it as the row's `::before`, as a bullet.
+- `.ink-tap` is the 44px target around a drawn thing in that row.
+- `--ink-arrow-lift` is the same line for the small arrow that runs inside a sentence.
+- `--ink-at` is where the line crosses a drawing that isn't cut in half by it, as a share of its height (bright's b, .624: its bowl stands on the line, not its stem).
+- `.ink-free` lets a drawing stand taller than its words without making the row taller.
+
+A drawing's ink sits in the middle of its own box; one that doesn't is fixed in the drawing. No page, panel, or product writes an offset of its own (`top`, `margin-top`, `vertical-align`, `translate`) to line something up with words. Words with a capital are centered on the capitals instead (`.ink-cap`, `--ink-arrow-lift-cap`).
+
+The website's `scripts/ink-check.cjs` proves it on painted pixels, in Chrome's and Safari's engines.
+
+`@neon1llc/tokens/tools/line-check.mjs` measures it in each product's own tests. It opens the product's screens and finds everything drawn beside words by itself (icons, dots, arrows, logos, switches, `::before` and `::after`), so a new one is covered the day it is added, and it fails when one stands more than 0.75px off. It also fails on a fold that shows the browser's own triangle: every `<details>` takes `.n1-fold`. Two marks tell it what it can't see: `data-cut` on a drawing the line doesn't cut in half, and `data-off-line="why"` on one that isn't meant to stand on the line. A web font has its line measured too: `size-adjust`, `ascent-override`, or the file itself has to put the middle of its letters where the others have it.
+
+`pins-check.mjs` fails a product's tests when it holds one shared package in two versions, or has stayed on an old one for more than a week.
+
 ## Links
 
-A link that stays in the product is underlined thinly at 55% of its color and takes the full color on hover and focus. A link that leaves (`a.ext`, `a.out`) is bold, never underlined, and ends in the northeast arrow. Same in every look and mode.
+A link that stays in the product is underlined thinly at 55% of its color and takes the full color on hover and focus. A link that leaves (`a.ext`) is bold, never underlined, and ends in the northeast arrow. Same in every look and mode. The arrow is drawn in one place, `neon1.css`, for `.ext` and the chat's links. A product never draws or moves it: in React it writes `OutLink` (`@neon1llc/portal/out-link`), which also keeps the arrow with the last word and centers it on capitals (`.ext.cap`) or lowercase letters.
 
 ## Components that already inherit
 
@@ -166,7 +237,7 @@ Every control in Neo's window has a 44 by 44px hit area on a phone or a touch sc
 
 Neo starts from where you are: on a Knowledge Center or blog document page its first starting question is about that page, built in `js/neo.js` from the page's h1 and its breadcrumb's section (never the address), and the other three stay; 1NEON and every other page keep the four standard questions. Taken from Intercom's page-aware suggested replies.
 
-The landing layers by paint alone (`css/depth.css`): no motion, and nothing in print or forced colors. Its tokens are set per look: `--depth-edge` and `--depth-shade` under each section edge, `--depth-tint` for every other section, and `--depth-glow` behind headings. Cards take the two shared steps from `shared/neon1.css`, the same on the site, the Knowledge Center, and 1NEON: `--lift-1` at rest and `--lift-2` under a pointer or on the one thing to act on, over a surface a clear step lighter than the page (Sentinel `--surface` #FCFDFB light, #1A1412 dark). Each step is three layers (contact, near, far); dark looks light the top edge over a deeper black, in neon for the Matrix look. No third step and no one-off card shadows. Light looks cast shadows. A shadow can't be seen on a near-black ground, so dark looks lift the surface and light its edge, in neon for Matrix. `data-depth` on `<html>` picks `layered` (in use), `edge` (shade and cards only), or `glow` (light without sheets). After the layered shadows measured on stripe.com and oxide.computer, and the faint radial light on linear.app, on 2026-11-24.
+The landing layers by paint alone (`css/depth.css`): no motion, and nothing in print or forced colors. Its tokens are set per look: `--depth-edge` and `--depth-shade` under each section edge, `--depth-tint` for every other section, and `--depth-glow` behind headings. Cards take the two shared steps from `shared/neon1.css`, the same on the site, the Knowledge Center, and 1NEON: `--lift-1` at rest and `--lift-2` under a pointer or on the one thing to act on, over a surface a clear step lighter than the page (Sentinel `--surface` #FCFDFB light, #1A1412 dark). Each step is three layers (contact, near, far); dark looks light the top edge over a deeper black, in neon for the Matrix look. No one-off card shadows. What floats over the page (a product picture, a sign-in card, a dialog, a pop-up) takes `--lift-float` instead: the cards' gray on light, and on dark a glow in the theme's own accent, even on every side and fading to nothing 120px out. Light looks cast shadows. A shadow can't be seen on a near-black ground, so dark looks lift the surface and light its edge, in neon for Matrix. `data-depth` on `<html>` picks `layered` (in use), `edge` (shade and cards only), or `glow` (light without sheets). After the layered shadows measured on stripe.com and oxide.computer, and the faint radial light on linear.app, on 2026-11-24.
 
 ## The menu
 

@@ -4,7 +4,8 @@ import type { Cost } from "./prices.ts";
 import { costOf, worstCase } from "./prices.ts";
 
 // A hold sets money aside for a call in flight and moves no balance; holdEnd closes it
-export type Kind = "grant" | "usage" | "purchase" | "refund" | "adjustment" | "hold" | "holdEnd";
+// A carry is the paid balance at the end of a month whose entries have reached their age limit; it stands in for them
+export type Kind = "grant" | "usage" | "purchase" | "refund" | "adjustment" | "hold" | "holdEnd" | "carry";
 // Free credit comes from the monthly allowance and expires with the month; paid credit comes from money received
 export type Bucket = "free" | "paid";
 
@@ -31,6 +32,8 @@ export interface Gate {
 export interface CreditStore {
   // False when an entry with this id already exists
   append(entry: Entry): Promise<boolean>;
+  // Ends an entry: from `at` on it is no longer read, and the store removes it
+  expire(entry: Entry, at: Date): Promise<void>;
   forAccount(sub: string): Promise<Entry[]>;
   forMonth(month: string): Promise<Entry[]>;
   // Free-credit spend across all accounts in a month, against the global ceiling
@@ -69,6 +72,27 @@ export type Reserved =
 
 export const monthOf = (at: Date) => at.toISOString().slice(0, 7);
 
+// Entries are kept seven years, as payment records, counted from the end of their month
+export const KEEP_MONTHS = 84;
+// The ledger's first month; nothing is older
+const FIRST_MONTH = "2026-12";
+
+const addMonths = (month: string, n: number) => {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  return monthOf(new Date(Date.UTC(y, m - 1 + n, 1)));
+};
+
+// The entries that count: each account's latest carry, and what came after its month. What a carry stands in for is
+// ended after the carry is written, and must not count twice in between
+export function current<T extends Pick<Entry, "sub" | "kind" | "month">>(entries: readonly T[]): T[] {
+  const through = new Map<string, string>();
+  for (const e of entries) if (e.kind === "carry" && e.month > (through.get(e.sub) ?? "")) through.set(e.sub, e.month);
+  return entries.filter((e) => {
+    const last = through.get(e.sub) ?? "";
+    return e.month > last || (e.kind === "carry" && e.month === last);
+  });
+}
+
 export interface Balance {
   // Free credit left this month, before the global ceiling
   free: number;
@@ -83,7 +107,7 @@ export interface Balance {
 export function balanceOf(entries: readonly Entry[], month: string, poolLeft: number): Balance {
   let free = 0;
   let paid = 0;
-  for (const e of entries) {
+  for (const e of current(entries)) {
     if (e.bucket === "paid") paid += e.micro;
     else if (e.month === month) free += e.micro;
   }
@@ -110,7 +134,7 @@ export interface Line {
 
 // Newest first, one line per call even when free and paid credit both covered it, with the balance after each
 export function statement(entries: readonly Entry[]): Line[] {
-  const money = entries.filter((e) => e.kind !== "hold" && e.kind !== "holdEnd").sort((a, b) => a.at.localeCompare(b.at) || (a.kind === "grant" ? -1 : b.kind === "grant" ? 1 : 0));
+  const money = current(entries).filter((e) => e.kind !== "hold" && e.kind !== "holdEnd").sort((a, b) => a.at.localeCompare(b.at) || (a.kind === "grant" ? -1 : b.kind === "grant" ? 1 : 0));
   const lines: Line[] = [];
   const free = new Map<string, number>();
   const calls = new Map<string, Line>();
@@ -118,6 +142,8 @@ export function statement(entries: readonly Entry[]): Line[] {
   for (const e of money) {
     if (e.bucket === "paid") paid += e.micro;
     else free.set(e.month, (free.get(e.month) ?? 0) + e.micro);
+    // What older entries left is where the balance starts, not a line of its own
+    if (e.kind === "carry") continue;
     const balanceMicro = Math.max(0, paid) + Math.max(0, free.get(monthOf(new Date(e.at))) ?? 0);
     const gen = e.kind === "usage" && e.ref?.gen ? String(e.ref.gen) : undefined;
     const same = gen ? calls.get(gen) : undefined;
@@ -168,6 +194,51 @@ export class Credits {
       if (++m > 12) { m = 1; y++; }
     }
     return out;
+  }
+
+  // Ends the entries that have reached their age limit, a month at a time, and returns how many. Paid credit doesn't run
+  // out, so an account's paid balance is carried first and only then do the entries behind it go. Safe to repeat: run it
+  // often, and it catches up on up to a year of missed months. `deadline` (epoch ms) stops it, and the next run goes on
+  async retire({ deadline = Infinity }: { deadline?: number } = {}): Promise<number> {
+    const now = this.clock();
+    const last = addMonths(monthOf(now), -KEEP_MONTHS - 1);
+    let ended = 0;
+    const expire = async (entries: readonly Entry[]) => {
+      for (let i = 0; i < entries.length; i += 25) {
+        if (Date.now() >= deadline) return false;
+        const some = entries.slice(i, i + 25);
+        await Promise.all(some.map((e) => this.store.expire(e, now)));
+        ended += some.length;
+      }
+      return true;
+    };
+    for (let month = addMonths(last, -11); month <= last; month = addMonths(month, 1)) {
+      if (month < FIRST_MONTH) continue;
+      const old = await this.store.forMonth(month);
+      const paid = new Set(old.filter((e) => e.kind === "carry" || (e.bucket === "paid" && e.micro !== 0)).map((e) => e.sub));
+      if (!(await expire(old.filter((e) => !paid.has(e.sub))))) return ended;
+      for (const sub of paid) {
+        if (Date.now() >= deadline) return ended;
+        const carry = await this.carry(sub, month);
+        // All of what the carry stands in for, from missed months too. A carry of nothing is the last to go, so what
+        // it covers can't count again
+        const behind = (await this.store.forAccount(sub)).filter((e) => e.month <= carry.month && e.id !== carry.id);
+        if (!(await expire(behind)) || (carry.micro === 0 && !(await expire([carry])))) return ended;
+      }
+    }
+    return ended;
+  }
+
+  // The account's carry for a month or a later one, written if there is none yet
+  private async carry(sub: string, month: string): Promise<Entry> {
+    const counted = current(await this.store.forAccount(sub));
+    const have = counted.find((e) => e.kind === "carry");
+    if (have && have.month >= month) return have;
+    const micro = counted.filter((e) => e.bucket === "paid" && e.month <= month).reduce((sum, e) => sum + e.micro, 0);
+    const at = new Date(Date.parse(`${addMonths(month, 1)}-01T00:00:00Z`) - 1).toISOString();
+    const carry: Entry = { id: `carry:${sub}:${month}`, sub, kind: "carry", bucket: "paid", micro, at, month };
+    await this.store.append(carry);
+    return carry;
   }
 
   async history(sub: string): Promise<Entry[]> {
@@ -325,19 +396,22 @@ export interface Report {
   // Paid balance people still hold, and cash returned to them
   held: number;
   refunded: number;
-  // collected - fees - paidCost - held - refunded; zero when nothing is kept
+  // Paid balances carried from entries past their age limit
+  carried: number;
+  // collected + carried - fees - paidCost - held - refunded; zero when nothing is kept
   margin: number;
   calls: number;
 }
 
-// All-time totals for money; the free cost is for the given month only
+// Totals for money over every entry kept; the free cost is for the given month only
 export function report(entries: readonly Entry[], month: string): Report {
-  let collected = 0, fees = 0, paidCost = 0, freeCost = 0, held = 0, refunded = 0;
+  let collected = 0, fees = 0, paidCost = 0, freeCost = 0, held = 0, refunded = 0, carried = 0;
   const gens = new Set<string>();
   const byAccount = new Map<string, number>();
-  for (const e of entries) {
+  for (const e of current(entries)) {
     if (e.bucket === "paid") byAccount.set(e.sub, (byAccount.get(e.sub) ?? 0) + e.micro);
-    if (e.kind === "purchase") { collected += Number(e.ref?.charge ?? 0); fees += Number(e.ref?.fee ?? 0); }
+    if (e.kind === "carry") carried += e.micro;
+    else if (e.kind === "purchase") { collected += Number(e.ref?.charge ?? 0); fees += Number(e.ref?.fee ?? 0); }
     else if (e.kind === "adjustment") fees += Number(e.ref?.actualFee ?? 0) - Number(e.ref?.expectedFee ?? 0);
     else if (e.kind === "usage" && e.bucket === "paid") { paidCost -= e.micro; }
     else if (e.kind === "usage" && e.bucket === "free" && e.month === month) { freeCost -= e.micro; }
@@ -345,5 +419,5 @@ export function report(entries: readonly Entry[], month: string): Report {
     if (e.kind === "usage" && e.month === month && e.ref?.gen) gens.add(String(e.ref.gen));
   }
   for (const v of byAccount.values()) held += Math.max(0, v);
-  return { month, collected, stripeFees: fees, paidCost, freeCost, held, refunded, margin: collected - fees - paidCost - held - refunded, calls: gens.size };
+  return { month, collected, stripeFees: fees, paidCost, freeCost, held, refunded, carried, margin: collected + carried - fees - paidCost - held - refunded, calls: gens.size };
 }

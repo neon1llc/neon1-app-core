@@ -110,3 +110,42 @@ test("look.js flags match the palettes in pairs.js", async () => {
     assert.equal(!!PAIRS[t].rule, RULED.includes(t), `${t} rule`);
   }
 });
+
+test("preferences off moves display settings into the tab, leaves other things, and can be turned back on", async () => {
+  const { keeps, setKeeps, displayStore } = await import("../src/prefs.js");
+  const store = () => { const m = new Map(); return { m, get length() { return m.size; }, key: (i) => [...m.keys()][i], getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+  const jar = new Map();
+  const g = { localStorage: store(), sessionStorage: store(), location: { hostname: "localhost" }, document: { get cookie() { return [...jar].map(([k, v]) => `${k}=${v}`).join("; "); }, set cookie(s) { const [k, v] = s.split(";")[0].split("="); if (/Max-Age=0/.test(s)) jar.delete(k); else jar.set(k, v); } } };
+  jar.set("n1_look", "harbor.dark.100.f");
+  for (const k of ["neon1.prefs", "neon1.prefs.site", "neon1.mode", "1neon.motion", "neon1.fill.doc-1", "neon1.privacy"]) g.localStorage.setItem(k, "x");
+  assert.equal(keeps("preferences", g), true);
+  setKeeps("preferences", false, g);
+  assert.equal(keeps("preferences", g), false);
+  assert.equal(keeps("sessions", g), true);
+  assert.equal(displayStore(g), g.sessionStorage);
+  assert.deepEqual([...g.localStorage.m.keys()].sort(), ["neon1.fill.doc-1", "neon1.privacy", "neon1.privacy.keep"]);
+  assert.deepEqual([...jar.keys()], ["n1_keep"]);
+  setKeeps("sessions", false, g);
+  assert.match(jar.get("n1_keep"), /^sp\.\d+$/);
+  setKeeps("preferences", true, g);
+  setKeeps("sessions", true, g);
+  assert.match(jar.get("n1_keep"), /^on\.\d+$/);
+  assert.equal(keeps("sessions", g) && keeps("preferences", g), true);
+  assert.equal(g.localStorage.getItem("neon1.mode"), "x");
+});
+
+test("until a choice is saved, the look a product shows stands in for one, and the first change keeps it", () => {
+  const env = fakeEnv(), prefs = createPrefs({ product: "admin", env });
+  let look = { theme: "matrix", mode: "dark" };
+  prefs.startFrom(() => look);
+  assert.deepEqual(prefs.get(), { theme: "matrix", mode: "dark", scale: 100, content: 100, motion: "full" });
+  assert.equal(prefs.hasRecord(), false, "showing a look saves nothing");
+  prefs.set({ scale: 120 });
+  assert.deepEqual(prefs.get(), { theme: "matrix", mode: "dark", scale: 120, content: 100, motion: "full" });
+  look = { theme: "sentinel", mode: "light" };
+  assert.equal(prefs.get().theme, "matrix", "a saved choice wins");
+  const own = createPrefs({ product: "admin", env: fakeEnv() });
+  own.startFrom(() => ({ theme: "sentinel", mode: "system" }));
+  own.setOverride(true);
+  assert.equal(own.get().mode, "system", "use here only copies what is showing");
+});

@@ -1,20 +1,23 @@
 {
   "name": "@neon1llc/tokens",
-  "version": "0.1.27",
+  "version": "0.1.52",
   "type": "module",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
   "exports": {
     "./styles/neon1.css": "./src/styles/neon1.css",
-    "./styles/doc.css": "./src/styles/doc.css",
-    "./tools/desktop-scale.mjs": "./src/tools/desktop-scale.mjs",
-    "./brand/brand.json": "./src/brand/brand.json",
+    "./email/fact-mail": "./src/email/fact-mail.ts",
     "./email/header.html": "./src/email/header.html",
-    "./styles/pairs.css": "./src/styles/pairs.css"
-  },
-  "scripts": {
-    "build": "node --check src/brand/neon1-brand.mjs"
+    "./styles/pairs.css": "./src/styles/pairs.css",
+    "./tools/desktop-scale.mjs": "./src/tools/desktop-scale.mjs",
+    "./tools/line-check.mjs": "./src/tools/line-check.mjs",
+    "./tools/pins-check.mjs": "./src/tools/pins-check.mjs",
+    "./tools/scale-audit.mjs": "./src/tools/scale-audit.mjs",
+    "./tools/size-check.mjs": "./src/tools/size-check.mjs",
+    "./tools/radius-check.mjs": "./src/tools/radius-check.mjs",
+    "./tools/measure.js": "./src/tools/measure.js",
+    "./tools/widths-check.mjs": "./src/tools/widths-check.mjs"
   },
   "repository": {
     "type": "git",
