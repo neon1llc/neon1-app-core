@@ -43,6 +43,33 @@ export const SOURCES = {
   ],
 };
 
+// Which endings are a registry's ("co.uk"), not anyone's domain: the ICANN half of the Public Suffix List
+// (MPL-2.0). Its private half (free subdomain hosts) stays listable, since the throwaway lists mean it
+export const SUFFIXES = "https://publicsuffix.org/list/public_suffix_list.dat";
+const SECOND = new Set(["ac", "co", "com", "edu", "gob", "gov", "ne", "net", "or", "org"]);
+// The same without the list, for the bundled copy and anything stored before the refresh filtered it
+const registryShaped = (domain) => {
+  const labels = domain.split(".");
+  return labels.length === 2 && labels[1].length === 2 && SECOND.has(labels[0]);
+};
+// A list that grows by more than this in one day is held for a person to look at
+const GROWTH = 1.2;
+
+function registrySuffixes(text) {
+  const icann = text.split("===END ICANN DOMAINS===")[0];
+  const rules = new Set();
+  for (const line of icann.split("\n")) {
+    const rule = line.trim();
+    if (!rule || rule.startsWith("//")) continue;
+    // Unicode rules are compared in the ASCII form domains are stored in
+    const wild = rule.startsWith("*.");
+    rules.add((wild ? "*." : "") + new URL(`http://${wild ? rule.slice(2) : rule}`).hostname);
+  }
+  // A short, cut, or garbled file would let suffixes through
+  if (!text.includes("===END ICANN DOMAINS===") || rules.size < 1000 || !rules.has("co.uk")) throw new Error("no public suffix list");
+  return (domain) => rules.has(domain) || rules.has(`*.${domain.slice(domain.indexOf(".") + 1)}`);
+}
+
 const DOMAIN = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/;
 
 /** A domain as stored: lower case, no leading "@" or trailing dot, undefined if it isn't one */
@@ -56,7 +83,8 @@ export function normalizeEmail(value) {
   const email = String(value ?? "").trim().toLowerCase().replace(/\.$/, "");
   const at = email.lastIndexOf("@");
   if (at < 1) return "";
-  let local = email.slice(0, at).split("+")[0];
+  // With nothing before the "+", the whole name is the address: dropping it would leave nothing to check
+  let local = email.slice(0, at).split("+")[0] || email.slice(0, at);
   let domain = email.slice(at + 1);
   if (domain === "googlemail.com") domain = "gmail.com";
   if (domain === "gmail.com") local = local.replaceAll(".", "");
@@ -91,6 +119,7 @@ export class Guard {
     const domains = parents(address.slice(address.lastIndexOf("@") + 1));
     try {
       if (await this.db.get("BLOCK", address)) return "blocked";
+      if (await this.db.get("ALLOW", address)) return undefined;
       const own = (await Promise.all(domains.map((d) => this.db.get("DOMAIN", d)))).find(Boolean);
       if (own) return own.kind === "allow" ? undefined : own.kind;
       if (domains.some((d) => NEVER.includes(d))) return undefined;
@@ -101,7 +130,7 @@ export class Guard {
     }
     for (const kind of ["malicious", "temporary"]) {
       const set = await this.list(kind);
-      if (domains.some((d) => set.has(d))) return kind;
+      if (domains.some((d) => !registryShaped(d) && set.has(d))) return kind;
     }
     return undefined;
   }
@@ -129,23 +158,34 @@ export class Guard {
     return { blockForwarding: false, ...(await this.db.get("SETTINGS", "MAIN")) };
   }
 
-  /** Fetch the public lists and store them. A source that fails, or a result under 80% of the last one, keeps the last copy */
-  async refresh(fetchImpl = fetch) {
+  /** Fetch the public lists and store them. A source that fails, or a result under 80% or over 120% of the
+   * last one, keeps the last copy. `allowGrowth` accepts a larger list once a person has looked */
+  async refresh(fetchImpl = fetch, { allowGrowth = false } = {}) {
     const results = {};
+    const text = async (url) => {
+      const res = await fetchImpl(url, { signal: AbortSignal.timeout(30_000) });
+      if (!res.ok) throw new Error(`${res.status} from ${new URL(url).host}`);
+      return res.text();
+    };
+    let suffix, unfiltered;
+    try {
+      suffix = registrySuffixes(await text(SUFFIXES));
+    } catch (error) {
+      unfiltered = error;
+    }
     for (const [kind, urls] of Object.entries(SOURCES)) {
       const before = await this.db.get("LIST", kind);
       try {
-        const texts = await Promise.all(urls.map(async (url) => {
-          const res = await fetchImpl(url, { signal: AbortSignal.timeout(30_000) });
-          if (!res.ok) throw new Error(`${res.status} from ${new URL(url).host}`);
-          return res.text();
-        }));
+        // Without the suffix list, nothing new is taken in
+        if (unfiltered) throw unfiltered;
+        const texts = await Promise.all(urls.map(text));
         const found = new Set();
         for (const line of texts.join("\n").split("\n")) {
           const d = line.startsWith("#") ? undefined : cleanDomain(line);
-          if (d && !NEVER.includes(d) && !FORWARDERS.includes(d)) found.add(d);
+          if (d && !NEVER.includes(d) && !FORWARDERS.includes(d) && !suffix(d)) found.add(d);
         }
         if (!found.size || (before && found.size < before.count * 0.8)) throw new Error(`only ${found.size} domains`);
+        if (before && !allowGrowth && found.size > before.count * GROWTH) throw new Error(`grew to ${found.size} domains, held for review`);
         const packed = new Uint8Array(await new Response(through([[...found].sort().join("\n")], new CompressionStream("gzip"))).arrayBuffer());
         const version = this.now().toISOString();
         const chunks = Math.ceil(packed.length / CHUNK);
@@ -155,6 +195,8 @@ export class Guard {
         results[kind] = { count: found.size };
       } catch (error) {
         const message = String(error?.message ?? "failed").slice(0, 200);
+        // The daily run's answer goes nowhere, so the log is where an alarm can see it
+        console.error(JSON.stringify({ level: "error", message: "signup guard list not refreshed", kind, why: message }));
         if (before) await this.db.put({ ...before, error: message });
         results[kind] = { count: before?.count ?? 0, error: message };
       }
@@ -164,15 +206,21 @@ export class Guard {
 
   // --- The owner's lists -------------------------------------------------
 
+  // When a row the policy keeps for a year goes: the table's own expiry removes it
+  yearOn() {
+    return Math.floor(this.now() / 1000) + 365 * 24 * 3600;
+  }
+
   async log(action, subject, by, why) {
     const at = this.now().toISOString();
-    await this.db.put({ pk: "LOG", sk: `${at}#${Math.random().toString(36).slice(2, 8)}`, action, subject, by, why: why ?? "", at });
+    await this.db.put({ pk: "LOG", sk: `${at}#${Math.random().toString(36).slice(2, 8)}`, action, subject, by, why: why ?? "", at, ttl: this.yearOn() });
   }
 
   async block(email, by, why = "") {
     const address = normalizeEmail(email);
     if (!address) throw new Error("not an email address");
     await this.db.put({ pk: "BLOCK", sk: address, email: address, by, why, at: this.now().toISOString() });
+    await this.db.remove("ALLOW", address);
     await this.log("block", address, by, why);
     return address;
   }
@@ -181,6 +229,22 @@ export class Guard {
     const address = normalizeEmail(email);
     await this.db.remove("BLOCK", address);
     await this.log("unblock", address, by, why);
+  }
+
+  /** Let one address in for a year, whatever its domain is listed as; everyone else at that domain is still refused */
+  async allow(email, by, why = "") {
+    const address = normalizeEmail(email);
+    if (!address) throw new Error("not an email address");
+    await this.db.put({ pk: "ALLOW", sk: address, email: address, by, why, at: this.now().toISOString(), ttl: this.yearOn() });
+    await this.db.remove("BLOCK", address);
+    await this.log("allow", address, by, why);
+    return address;
+  }
+
+  async removeAllow(email, by, why = "") {
+    const address = normalizeEmail(email);
+    await this.db.remove("ALLOW", address);
+    await this.log("remove allow", address, by, why);
   }
 
   async setDomain(domain, kind, by, why = "") {
@@ -204,15 +268,15 @@ export class Guard {
   }
 
   async overview() {
-    const [blocked, domains, appeals, log, temporary, malicious, settings] = await Promise.all([
-      this.db.query("BLOCK"), this.db.query("DOMAIN"), this.db.query("APPEAL"), this.db.query("LOG"),
+    const [blocked, allowed, domains, appeals, log, temporary, malicious, settings] = await Promise.all([
+      this.db.query("BLOCK"), this.db.query("ALLOW"), this.db.query("DOMAIN"), this.db.query("APPEAL"), this.db.query("LOG"),
       this.db.get("LIST", "temporary"), this.db.get("LIST", "malicious"), this.settings(),
     ]);
     const meta = (m) => (m ? { count: m.count, at: m.at, error: m.error ?? null } : null);
     const plain = ({ pk: _p, sk: _s, ttl: _t, ...rest }) => rest;
     const newest = (rows) => rows.map((r) => ({ id: r.sk, ...plain(r) })).sort((a, b) => b.at.localeCompare(a.at));
     return {
-      blocked: newest(blocked), domains: newest(domains), appeals: newest(appeals), log: newest(log).slice(0, 100),
+      blocked: newest(blocked), allowed: newest(allowed), domains: newest(domains), appeals: newest(appeals), log: newest(log).slice(0, 100),
       lists: { temporary: meta(temporary), malicious: meta(malicious) }, blockForwarding: Boolean(settings.blockForwarding),
     };
   }
@@ -231,7 +295,7 @@ export class Guard {
     const at = this.now().toISOString();
     await this.db.put({
       pk: "APPEAL", sk: `${at}#${Math.random().toString(36).slice(2, 8)}`, at, email: address, kind, product, status: "open",
-      name: String(name).trim().slice(0, 80), note: String(note).trim().slice(0, 500), ttl: Math.floor(this.now() / 1000) + 365 * 24 * 3600,
+      name: String(name).trim().slice(0, 80), note: String(note).trim().slice(0, 500), ttl: this.yearOn(),
     });
     return true;
   }
@@ -239,9 +303,8 @@ export class Guard {
   async closeAppeal(id, status, by) {
     const row = await this.db.get("APPEAL", id);
     if (!row || !["allowed", "declined"].includes(status)) throw new Error("no such request");
-    // Allowing lifts the address's own block; a flagged domain stays flagged until the owner allows it
-    if (status === "allowed" && row.kind === "blocked") await this.unblock(row.email, by, "review request allowed");
-    if (status === "allowed" && row.kind !== "blocked") await this.setDomain(row.email.split("@")[1], "allow", by, "review request allowed");
+    // Allowing covers the person who asked, never the rest of a flagged domain
+    if (status === "allowed") await this.allow(row.email, by, "review request allowed");
     await this.db.put({ ...row, status, closedBy: by, closedAt: this.now().toISOString() });
   }
 }

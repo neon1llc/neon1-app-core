@@ -19,9 +19,11 @@ export declare class Guard {
   constructor(db: GuardStore, options?: { fallback?: (kind: "temporary" | "malicious") => Promise<Iterable<string>> | Iterable<string>; now?: () => Date });
   check(email: string): Promise<Refusal | undefined>;
   settings(): Promise<{ blockForwarding: boolean }>;
-  refresh(fetchImpl?: typeof fetch): Promise<Record<string, { count: number; error?: string }>>;
+  refresh(fetchImpl?: typeof fetch, options?: { allowGrowth?: boolean }): Promise<Record<string, { count: number; error?: string }>>;
   block(email: string, by: string, why?: string): Promise<string>;
   unblock(email: string, by: string, why?: string): Promise<void>;
+  allow(email: string, by: string, why?: string): Promise<string>;
+  removeAllow(email: string, by: string, why?: string): Promise<void>;
   setDomain(domain: string, kind: "temporary" | "malicious" | "allow", by: string, why?: string): Promise<string>;
   removeDomain(domain: string, by: string, why?: string): Promise<void>;
   setBlockForwarding(on: boolean, by: string): Promise<void>;

@@ -33,7 +33,6 @@ for (const root of roots) for (const f of files(root)) {
 const counts = new Map(); for (const x of found) counts.set(x.key, (counts.get(x.key) ?? 0) + 1);
 if (update) { writeFileSync(BASE, JSON.stringify(Object.fromEntries([...counts].sort()), null, 1) + "\n"); console.log(`radius baseline: ${found.length} corner(s) still to move, in ${counts.size} entries`); process.exit(0); }
 const base = existsSync(BASE) ? JSON.parse(readFileSync(BASE, "utf8")) : {};
-const over = found.filter((x, _, all) => (counts.get(x.key) ?? 0) > (base[x.key] ?? 0) && (x._seen = (x._seen ?? 0) + 1, true));
 const seen = new Map(); const bad = [];
 for (const x of found) { const n = (seen.get(x.key) ?? 0) + 1; seen.set(x.key, n); if (n > (base[x.key] ?? 0)) bad.push(x); }
 const fixed = Object.keys(base).filter((k) => (counts.get(k) ?? 0) < base[k]);

@@ -11,9 +11,8 @@
     "packages/signup-guard"
   ],
   "scripts": {
-    "lint": "node --check packages/tokens/src/brand/neon1-brand.mjs",
-    "test": "node --import tsx --test \"packages/*/test/*.test.*\"",
-    "build": "npm run build --workspace @neon1llc/tokens"
+    "lint": "for f in packages/tokens/src/tools/*.mjs packages/tokens/src/tools/*.js; do node --check $f || exit 1; done",
+    "test": "node --import tsx --test \"packages/*/test/*.test.*\""
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",

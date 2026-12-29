@@ -1,0 +1,27 @@
+/* packages/portal/src/menu.css - The menu foot's round buttons and its light or dark switch. The app's stylesheet sets the menu's
+ * own sizes: --so (the switch's height), --act-gap, --edge, --rail-in, --box. */
+
+/* A round icon button that says its name before it acts (RollButton): the first press rolls the name out to the left,
+   the icon keeps its place, and the second press does it. As tall as the light or dark switch */
+.roll-btn { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; flex: none; box-sizing: border-box; min-width: var(--so); height: var(--so); margin: 0; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--panel); color: var(--muted); cursor: pointer; transition: background var(--t-base) var(--ease), border-color var(--t-base) var(--ease), color var(--t-base) var(--ease); }
+.roll-btn::after { content: ""; position: absolute; inset: min(0px, calc((var(--so) - var(--hit)) / 2 - 1px)) calc(var(--act-gap) / -2 - 1px); } /* its tap area, up to halfway to the next */
+.roll-icon { flex: none; display: grid; place-items: center; width: calc(var(--so) - 2px); height: calc(var(--so) - 2px); }
+.roll-icon svg { width: calc(var(--so) * 4 / 7); height: calc(var(--so) * 4 / 7); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.roll-name { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; font: 600 min(var(--t-label), calc(var(--so) / 2)) var(--sans); transition: max-width var(--t-base) var(--ease), padding var(--t-base) var(--ease), opacity var(--t-base) var(--ease); }
+.roll-btn:disabled { cursor: default; opacity: .6; }
+/* Hover leaves a pressed button alone: its longer selector would outrank .armed and put accent words on the accent ground */
+.roll-btn:hover:not(:disabled, .armed) { border-color: var(--accent); color: var(--accent); }
+.roll-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.roll-btn.armed { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.roll-btn.armed .roll-name { max-width: 9em; padding-inline-start: calc(var(--so) * 5 / 14); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .roll-btn, .roll-name { transition: none; } }
+/* Open to its name, a button takes the room of the word neon1; the mark and the other button's place on the row stay */
+.side .menu-footer .site-end .lbl { transition: opacity var(--t-base) var(--ease); }
+.side.open .menu-footer:has(.roll-btn.armed) { gap: calc(var(--edge) * 1.5); }
+.side .menu-footer:has(.roll-btn.armed) .site-end { flex: 0 0 calc(var(--rail-in) + var(--box)); gap: 0; padding: 0; }
+.side .menu-footer:has(.roll-btn.armed) .site-end .lbl { width: 0; opacity: 0; overflow: hidden; }
+/* Touch: the switch keeps its look and gets an invisible tap area to 44px (the round buttons carry their own) */
+@media (pointer: coarse) {
+  .side .menu-theme-switch { position: relative; }
+  .side .menu-theme-switch::after { content: ""; position: absolute; inset: -9px; }
+}

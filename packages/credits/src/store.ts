@@ -28,6 +28,10 @@ export class MemoryCreditStore implements CreditStore {
     return true;
   }
 
+  async expire(entry: Entry, _at: Date) {
+    this.entries.delete(entry.id);
+  }
+
   async forAccount(sub: string) {
     return [...this.entries.values()].filter((e) => e.sub === sub).map((e) => structuredClone(e));
   }
@@ -64,24 +68,46 @@ export interface KvTable {
   byIndex(gsi1pk: string, prefix?: string): Promise<Record<string, unknown>[]>;
 }
 
-const strip = ({ pk: _a, sk: _b, gsi1pk: _c, gsi1sk: _d, version: _e, ...entry }: Record<string, unknown>) => entry as unknown as Entry;
+const strip = ({ pk: _a, sk: _b, gsi1pk: _c, gsi1sk: _d, version: _e, ttl: _f, ...entry }: Record<string, unknown>) => entry as unknown as Entry;
+
+const rowOf = (entry: Entry) => ({
+  pk: `CREDITS#${entry.sub}`, sk: `E#${entry.id}`, gsi1pk: `CMONTH#${entry.month}`, gsi1sk: `${entry.at}#${entry.id}`, ...entry,
+});
 
 export class KvCreditStore implements CreditStore {
-  constructor(private table: KvTable) {}
+  constructor(private table: KvTable, private clock: () => Date = () => new Date()) {}
 
   async append(entry: Entry) {
-    return this.table.put(
-      { pk: `CREDITS#${entry.sub}`, sk: `E#${entry.id}`, gsi1pk: `CMONTH#${entry.month}`, gsi1sk: `${entry.at}#${entry.id}`, ...entry },
-      { absent: true },
-    );
+    return this.table.put(rowOf(entry), { absent: true });
   }
 
+  // The same row with the table's expiry (`ttl`, epoch seconds) set, so an app needs no permission to delete. The time is
+  // always recent: DynamoDB leaves a row alone when its expiry is more than five years past
+  async expire(entry: Entry, at: Date) {
+    await this.table.put({ ...rowOf(entry), ttl: Math.floor(at.getTime() / 1000) });
+  }
+
+  // The table removes an expired row up to a few days late; it is never read in between
+  private over = (r: Record<string, unknown>) => typeof r.ttl === "number" && r.ttl <= this.clock().getTime() / 1000;
+
+  private kept(rows: Record<string, unknown>[]) {
+    return rows.filter((r) => !this.over(r)).map(strip);
+  }
+
+  // A long account is read in pages, and entries can end between two of them: a purchase seen without its refund. The
+  // carry is always written first, so once a read shows no newly ended row, it holds either the entries or their carry
   async forAccount(sub: string) {
-    return (await this.table.query(`CREDITS#${sub}`, "E#")).map(strip);
+    const seen = new Set<unknown>();
+    for (;;) {
+      const rows = await this.table.query(`CREDITS#${sub}`, "E#");
+      const ended = rows.filter(this.over).filter((r) => !seen.has(r.sk));
+      if (!ended.length) return rows.filter((r) => !seen.has(r.sk)).map(strip);
+      for (const r of ended) seen.add(r.sk);
+    }
   }
 
   async forMonth(month: string) {
-    return (await this.table.byIndex(`CMONTH#${month}`)).map(strip);
+    return this.kept(await this.table.byIndex(`CMONTH#${month}`));
   }
 
   async pool(month: string) {

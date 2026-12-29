@@ -7,10 +7,10 @@ import { THEMES, MODES, SCALE_MIN, SCALE_MAX, SCALE_STEP, SCALES, CONTENT_MIN, C
 export { THEMES, MODES, SCALE_MIN, SCALE_MAX, SCALE_STEP, SCALES, CONTENT_MIN, CONTENT_MAX, CONTENT_STEP, CONTENTS, snapScale, snapContent, MOTIONS };
 
 // Every theme is only a palette: ground, ink, accent for each side, with an optional blend (the two-stop gradient used on a few
-// accents: bar underline, card title rule, primary button, gear hover) and an optional `x` that pins roles the generator would
+// accents: bar underline, primary button, gear hover) and an optional `x` that pins roles the generator would
 // otherwise derive (Sentinel and Matrix pin the exact values they have always had). scripts/gen-pairs.mjs turns a side into the
 // one fixed set of role tokens (ground, surface, surface-2, ink, ink-soft, muted, rule, accent, accent-ink, accent-blend, focus,
-// err, warn, ok, glow, shadow). A component reads roles, never a theme's name. `rule` says the theme draws the blend as the bar underline and card title rule (the quiet themes do; Sentinel and Matrix keep their flat lines). `effects` names the opt-in layer a theme turns on
+// err, warn, ok, glow, shadow). A component reads roles, never a theme's name. `rule` says the theme draws the blend as the bar underline (the quiet themes do; Sentinel and Matrix keep their flat lines). `effects` names the opt-in layer a theme turns on
 // (rain, white rabbit, neon glow, mono type): the palette alone never changes layout.
 export const PAIRS = {
   sentinel: {

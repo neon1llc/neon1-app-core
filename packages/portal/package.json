@@ -1,6 +1,6 @@
 {
   "name": "@neon1llc/portal",
-  "version": "0.1.3",
+  "version": "0.4.4",
   "type": "module",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -10,7 +10,17 @@
     "./portal.css": "./src/portal.css",
     "./menukeys": "./src/menukeys.ts",
     "./keys": "./src/keys.ts",
-    "./passkey": "./src/passkey.ts"
+    "./passkey": "./src/passkey.ts",
+    "./close-all": "./src/close-all.tsx",
+    "./card-grid": "./src/card-grid.ts",
+    "./edge": "./src/edge.ts",
+    "./ink-center": "./src/ink-center.ts",
+    "./menu.css": "./src/menu.css",
+    "./out-link": "./src/out-link.tsx",
+    "./roll-button": "./src/roll-button.tsx",
+    "./rowcut": "./src/rowcut.ts",
+    "./walkthrough": "./src/walkthrough/index.ts",
+    "./walkthrough.css": "./src/walkthrough/walkthrough.css"
   },
   "peerDependencies": {
     "react": ">=18"
