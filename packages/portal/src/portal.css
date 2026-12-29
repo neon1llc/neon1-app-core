@@ -24,12 +24,12 @@
 /* Phones: the bar's controls that can wait fold into one disclosure; wider, they sit inline */
 .top-more > summary { list-style: none; cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
 .top-more > summary::-webkit-details-marker { display: none; }
-@media (min-width: 721px) {
+@media (width >= 721px) {
   .top-more { display: contents; }
   .top-more > summary { display: none; }
   .top-more-list { display: contents; }
 }
-@media (max-width: 720px) {
+@media (width <= 720px) {
   .top-more { position: relative; }
   .top-more-list { position: absolute; inset: 100% 0 auto auto; display: grid; gap: var(--sp-1, 4px); padding: var(--sp-2, 8px); background: var(--bg, canvas); border: 1px solid var(--line, currentColor); border-radius: var(--r-sm, 6px); z-index: 30; min-width: 12rem; }
 }

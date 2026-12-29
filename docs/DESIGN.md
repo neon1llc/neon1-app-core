@@ -64,7 +64,7 @@ One set of rules for every product: neon1.tech, 1NEON, admin, bright, and the pa
 | Note | `--t-note` | 14 | 14 | 14 | a field's label, table rows, an index, secondary text |
 | Label | `--t-label` | 13 | 13 | 13 | hints, dates, counts, badges, small print |
 
-The kind of page is named once, on its `main`: `data-type="reading"` for the Knowledge Center, the blog, policies, case studies, and bright (on its larger root), `data-type="app"` for 1NEON and admin, nothing for the landing and forms. It changes only the sizes in its column, and components never ask which page they are on. A component names a role, never a step (`--fs-*`). Sizes are the written ones: a 1336px window draws 15 as 14, and the frame, an eighth larger, as 16. The reading size is the anchor Pradeep approved on December 28, 2026 (15px drawn in his window).
+The kind of page is named once, on its `main`: `data-type="reading"` for the Knowledge Center, the blog, policies, case studies, and bright (on its larger root), `data-type="app"` for 1NEON and admin, nothing for the landing and forms. It changes only the sizes in its column, and components never ask which page they are on. A component names a role, never a step (`--fs-*`). Sizes are the written ones: a 1336px window draws 15 as 14, and the frame, an eighth larger, as 16. The reading size is the anchor, set on December 28, 2026 (15px drawn in a 1336px window).
 
 **Window widths.** A layout changes only at a width on this list, in every product:
 
@@ -80,7 +80,7 @@ The kind of page is named once, on its `main`: `data-type="reading"` for the Kno
 | 1200 | 1201 | a laptop |
 | 1440 | 1441 | a wide window |
 
-Write `max-width` with the first number and `min-width` with the second, so no window gets both layouts or neither. A part that depends on its own room, not the window's, uses a container query with any width it needs. `tools/widths-check.mjs` holds the list, and each repo's baseline of older widths only shrinks.
+Write `width <=` with the first number and `width >=` with the second, so no window gets both layouts or neither. A part that depends on its own room, not the window's, uses a container query with any width it needs. `tools/widths-check.mjs` holds the list, and each repo's baseline of older widths only shrinks.
 
 **A document is one width.** On a reading page the summary, the facts, the buttons, and the paragraphs share `--read` (38rem, about 80 characters). Tables, code, and figures may use the rest of the column.
 

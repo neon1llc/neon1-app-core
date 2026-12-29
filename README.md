@@ -32,7 +32,7 @@ npm test
 
 This is a published copy. neon1 works in a private repository and refreshes this one from its `main` branch, so a change made only here is overwritten.
 
-Copied December 29, 2026.
+Copied December 29, 2026: credits 0.6.0, portal 0.5.1, signup-guard 0.1.4, tokens 0.1.55, ui 0.3.41.
 
 ## Read more
 

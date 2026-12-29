@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // widths-check.mjs - Fails on a window width that is not on the shared list, so a phone layout starts at one width in every product.
 // Usage: node scripts/widths-check.mjs [--update] <dir-or-file>...   (a repo keeps scripts/widths-baseline.json for what is still to move; the list only shrinks)
-// A width N on the list is written max-width: Npx, and the other side of the same line is min-width: N+1px, so no window gets both or neither. Reads @media and
+// A width N on the list is written width <= Npx, and the other side of the same line is width >= N+1px, so no window gets both or neither (max-width and min-width count alike). Reads @media and
 // matchMedia; a container query answers to its own box and is left alone. A line may carry widths-ok: and why.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
@@ -13,9 +13,12 @@ export const WIDTHS = [360, 400, 520, 640, 760, 900, 1023, 1200, 1440];
 export function offList(line) {
   if (!/@media|matchMedia/.test(line) || /widths-ok:/.test(line)) return [];
   const out = [];
-  for (const query of line.matchAll(/@media[^{]*|matchMedia\([^;]*/g)) for (const [said, side, n, unit] of query[0].matchAll(/(min|max)-width:\s*([\d.]+)(px|rem|em)/g)) {
-    const w = unit === "px" ? +n : +n * 16;
-    if (!WIDTHS.includes(side === "max" ? w : w - 1)) out.push(said.replace(/\s+/g, " "));
+  const px = (n, unit) => unit === "px" ? +n : +n * 16, tidy = (said) => said.trim().replace(/\s+/g, " ");
+  for (const [query] of line.matchAll(/@media[^{]*|matchMedia\([^;]*/g)) {
+    for (const [said, side, n, unit] of query.matchAll(/(min|max)-width:\s*([\d.]+)(px|rem|em)/g)) if (!WIDTHS.includes(px(n, unit) - (side === "max" ? 0 : 1))) out.push(tidy(said));
+    // The range form, with the width on either side: width <= 640px, 641px <= width
+    for (const [said, sign, n, unit] of query.matchAll(/\bwidth\s*([<>]=?)\s*([\d.]+)(px|rem|em)/g)) if (!WIDTHS.includes(px(n, unit) - (sign === "<" || sign === ">=" ? 1 : 0))) out.push(tidy(said));
+    for (const [said, n, unit, sign] of query.matchAll(/([\d.]+)(px|rem|em)\s*([<>]=?)\s*width\b/g)) if (!WIDTHS.includes(px(n, unit) - (sign === ">" || sign === "<=" ? 1 : 0))) out.push(tidy(said));
   }
   return out;
 }
@@ -36,7 +39,7 @@ function main(args) {
   const base = existsSync(BASE) ? JSON.parse(readFileSync(BASE, "utf8")) : {}, seen = new Map();
   const bad = found.filter((x) => { const n = (seen.get(x.key) ?? 0) + 1; seen.set(x.key, n); return n > (base[x.key] ?? 0); });
   const fixed = Object.keys(base).filter((k) => (counts.get(k) ?? 0) < base[k]).length;
-  if (bad.length) { console.error(`widths: ${bad.length} not on the list (max-width ${WIDTHS.join(", ")}, or min-width one more):`); for (const x of bad.slice(0, 40)) console.error(`  ${x.at}  ${x.said}`); return 1; }
+  if (bad.length) { console.error(`widths: ${bad.length} not on the list (width <= ${WIDTHS.join(", ")}, or width >= one more):`); for (const x of bad.slice(0, 40)) console.error(`  ${x.at}  ${x.said}`); return 1; }
   console.log(`widths: ok (${found.length} still to move${fixed ? `; ${fixed} baseline entries shrank, run with --update` : ""})`);
   return 0;
 }

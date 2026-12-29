@@ -64,7 +64,7 @@
   --sp-0: .125rem; --sp-1: .25rem; --sp-2: .5rem; --sp-3: .75rem; --sp-4: 1rem; --sp-5: 1.5rem; --sp-6: 2rem; --sp-7: 3rem;
   --pad-card: var(--sp-4); /* a card's inner padding, every side: one step on phones, a step more from 720px */
 }
-@media (min-width: 720px) { :root { --pad-card: var(--sp-5); } }
+@media (width >= 720px) { :root { --pad-card: var(--sp-5); } }
 /* Two sizes a person sets, both 50-150% in steps of 10. CONTROLS (--ctl-user): the frame and what a person operates: bars, rails, menus and
    their rows, tabs, toolbars, buttons, fields, toggles, filter chips, pagination, launchers (Neo), the gear, the pill, and the footer, which is the bar's other end and takes its text size. CONTENT (--content-user): the page:
    headings and the text under them, cards (closed and opened, in a drawer, a side panel or a popover), folds and their titles, table cells, lists, prose, media,
@@ -134,7 +134,7 @@
    inches, and neither size setting can use it up. The text grows inside the column, never into the margins.
    --col-gap is the space between two columns of the page. The footer's columns use it too, so they start where the page's do; it follows neither size setting.
    --dot-gap is the space between two dots of the landing's background: a picture's own measure, so it does not shrink with the text */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) { :root { --side: clamp(1.5in, 13vw, 2.5in); --view-k: 1.125; --chrome-h-base: 68px; --dot-gap: 2rem; } }
+@media (width >= 1024px) and (hover: hover) and (pointer: fine) { :root { --side: clamp(1.5in, 13vw, 2.5in); --view-k: 1.125; --chrome-h-base: 68px; --dot-gap: 2rem; } }
 @media (pointer: coarse) { :root { --ctl-h-base: var(--hit); --ctl-h-sm-base: var(--hit); --ctl-floor: var(--hit); --input-floor: 16px; /* a phone zooms in on a smaller field */ } }
 :where(:root, main, [data-content], dialog, [role="dialog"], [popover], [data-scale-exempt]) {
   --ctl-k: calc(var(--view-k) * var(--ctl-user));
@@ -266,7 +266,7 @@
 .rainctl button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; } /* 44px to hit at every Controls size */
 .rainctl button:hover, .rainctl button[aria-pressed="true"] { color: var(--glow); border-color: rgb(var(--neon-rgb) / .45); }
 /* The narrowest phones: tighter chips, so they stay clear of "ask Neo" while it shows its label */
-@media (max-width: 360px) { .rainctl { gap: round(calc(6px * var(--ctl-k, 1)), 1px); } .rainctl button { padding: round(calc(6px * var(--ctl-k, 1)), 1px) round(calc(9px * var(--ctl-k, 1)), 1px); } }
+@media (width <= 360px) { .rainctl { gap: round(calc(6px * var(--ctl-k, 1)), 1px); } .rainctl button { padding: round(calc(6px * var(--ctl-k, 1)), 1px) round(calc(9px * var(--ctl-k, 1)), 1px); } }
 
 /* Glitch: two offset copies of a word, neon and white, torn into slices in short bursts, as if the
    signal dropped; the word itself stays put and readable. Still under reduced motion */
@@ -407,14 +407,14 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 .pi-rail:is(:hover, :focus-within) .pi-name { opacity: 1; translate: 0; pointer-events: auto; }
 .pi-link[aria-current] .pi-name { color: var(--pi-on); }
 /* Where the margin beside the content has room, the current name stays out */
-@media (min-width: 1560px) { .pi-rail .pi-link[aria-current] .pi-name { opacity: 1; translate: 0; } }
+@media (width >= 1560px) { .pi-rail .pi-link[aria-current] .pi-name { opacity: 1; translate: 0; } }
 .pi-rings { width: 20px; height: 20px; margin-right: 2px; flex: none; fill: none; stroke: var(--pi-off); stroke-width: 4; }
 .pi-rings circle { transition: stroke var(--t-slow) var(--ease); }
 .pi-rings circle.lit { stroke: var(--pi-on); }
 .pi-line { display: flex; gap: 2px; height: 3px; }
 .pi-line > div { flex: 1; background: var(--pi-off); overflow: hidden; }
 
-@media (max-width: 1199px), (pointer: coarse) {
+@media (width <= 1199px), (pointer: coarse) {
   .pi-rail { top: var(--pi-top, calc(env(safe-area-inset-top, 0px) + 63px)); left: 0; right: 0; translate: none; pointer-events: none; padding: 0; border: 0; border-radius: 0; background: none; }
   .pi-rail ol { display: flex; gap: 2px; align-self: stretch; }
   .pi-rail li { flex: 1; }
@@ -432,8 +432,8 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
 /* The look picker: two plain text buttons for the same choice as the bar's style switch, which only the landing's first screen shows */
 /* The theme choice: the legal strip's first line, ending on the same right edge as every other line of the footer (the bar's inner edge) */
 /* 32px under it, the room between the copyright lines and the report line (the strip's bottom padding less half the launcher row), the strip's 8px gap included */
-/* What's new sits at the left of that line, the theme choice at the right */
-.legal .foot-meta { flex: 0 0 100%; display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin: 0 0 var(--sp-5); font: var(--t-label) var(--mono); }
+/* What's new sits at the left of the first row, preferences at the right: each is a cell of the strip's grid, so their wrapper takes no box */
+.legal .foot-meta { display: contents; }
 .legal .n1-settings-btn { display: inline-flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 0 auto; padding: 0; padding-block: var(--sp-2); margin-block: calc(-1 * var(--sp-2)); border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); cursor: pointer; }
 /* The look words take a 24px tall hit area with no change to the line: padding out, margin back */
 .legal .n1-settings-btn:is(:hover, :focus-visible) { color: var(--glow); text-decoration-color: currentColor; }
@@ -441,7 +441,11 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
    launcher's own distance from the edge is also its distance above the line's last row, so at the end of any page it never covers text.
    "report bug \\ feedback" sits in the same strip at the right, centered on the launcher (see its rule below) */
 :root { --foot-gap: max(16px, env(safe-area-inset-bottom)); --foot-neo: 48px; }
-.legal { max-width: var(--wrap); margin: 0 auto; display: flex; justify-content: space-between; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; /* 8px between wrapped lines, whether the line wrapped inside a group or between groups */
+/* One room beside every backslash in the strip; each also has its own .2em from .sep below */
+/* The whole footer stands on these two halves, above the line (.foot) and below it: a left column and a right one, the column gap between them */
+:root { --foot-cols: repeat(2, minmax(0, 1fr)); }
+.legal { --sep-gap: var(--sp-2); }
+.legal { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-3); align-items: baseline; /* one gap between every row */
   font: var(--t-label) var(--mono); color: var(--muted);
   /* The divider is drawn as a background, not a border, so it runs between the strip's side gutters (the bar's inner edges) like every line under it, not out to the box's edge */
   --legal-gut-l: max(var(--gut), env(safe-area-inset-left)); --legal-gut-r: max(var(--gut), env(safe-area-inset-right));
@@ -449,33 +453,39 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
   padding: var(--sp-4) var(--legal-gut-r) calc(var(--foot-gap) * 2 + var(--foot-neo)) var(--legal-gut-l); }
 @media (forced-colors: active) { .legal { background: none; border-top: 1px solid CanvasText; } }
 .legal a { color: inherit; text-decoration: none; } .legal a:hover { color: var(--glow); }
-.legal .policies { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.legal :is(.policies, .whats-new) { display: flex; gap: var(--sep-gap); flex-wrap: wrap; align-items: baseline; }
 .legal .sep { opacity: .6; }
+.legal .whats-new { grid-area: 1 / 1; } .legal .n1-settings-btn { grid-area: 1 / 2; justify-self: end; margin-left: 0; font: var(--t-label) var(--mono); }
+.legal .owner { grid-area: 2 / 1 / auto / -1; } .legal .policies { grid-area: 3 / 1 / auto / -1; }
 /* A separator inside running text (the contact table): the footer's backslash, with room on both sides */
 .sep { font-family: var(--mono); opacity: .6; margin: 0 .2em; }
 /* The legal line sits among plain text, so its internal links are underlined, thinly and in the line's own gray, to tell them apart; internal links never carry an arrow */
 .legal a:not(.ext) { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* A line under a row's words is part of what that row is seen to take up: the row keeps room for it (measured on screen), so the next row
+   without one looks no closer to it than to the row below */
+.legal :is(.whats-new, .owner, .policies):has(a:not(.ext)) { padding-bottom: 3px; }
 /* The copyright line ends with the company's public state record: an internal link, so it carries no arrow */
 .legal .owner { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
 /* On touch, each legal link (what's new and saga too) is at least 24px tall to tap (WCAG 2.5.8); the matching negative margin leaves the layout as it was */
 @media (pointer: coarse) { .legal, .legal :is(.owner, .policies) { row-gap: 12px; } .legal :is(.owner, .policies, .whats-new) :is(a, button) { padding-block: 5px; margin-block: -5px; } }
 /* The backslashes stay at every width. A narrower line wraps between items, closing up the gap so each group holds one line */
-@media (max-width: 599px) { .legal .policies, .legal .owner { column-gap: var(--sp-1); } }
+@media (width <= 599px) { .legal { --sep-gap: var(--sp-1); } .legal .owner { column-gap: var(--sp-1); } }
 
 /* ---- "report bug \ feedback": two footer links at the legal line's bottom right, each opening its form in a new tab ----
    The footer's own mono face at its size, semibold, each with a small line drawing (a bug before "bug", a speech bubble before "feedback", under a plain "report"), so they read as items of the legal line and still stand out by weight and mark. The pair is placed against the footer (the nearest
    positioned box) so its right edge lines up with the bar's inner right edge at every width: 24px in from the screen's edge, or from the content column's edge (--wrap)
    on a wide desktop. Vertically it is centered on Neo's launcher (the bottom offset is the launcher's middle). A drawing's gap
    to the text is the outbound arrow's gap to the text, .18em */
-.legal .report-links { position: absolute; right: max(24px, env(safe-area-inset-right)); bottom: calc(var(--foot-gap) + var(--foot-neo) / 2); translate: 0 50%; display: inline-flex; align-items: center; white-space: nowrap; }
-.legal .report-links .sep { margin: 0 .5em; }
+.legal .report-links { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; justify-self: end; white-space: nowrap; }
+.legal .report-links .sep { margin: 0 calc(var(--sep-gap) + .2em); }
 /* "report" leads both links, as a plain muted word, so the pair reads "report bug" or "report feedback", the drawings sitting alike before each name */
 .legal .report-links .report-lead { color: var(--muted); margin-right: .7em; }
 .legal a.report-bug, .legal a.report-bug.ext, .legal a.report-feedback, .legal a.report-feedback.ext { display: inline-flex; align-items: baseline; gap: .18em;
   font: 600 var(--t-label) var(--mono); color: var(--glow); text-decoration: none; }
 /* The bug's legs weigh it down at the desktop's size, so it sits a hair lower than its box says */
 .legal :is(a.report-bug, a.report-feedback) svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.legal .report-links { right: max(env(safe-area-inset-right), calc((100% - var(--wrap)) / 2 + var(--gut))); }
+/* The drawings stand taller than the letters; kept out of the line's height, the reports' row is as tall as every other, so the rows stay evenly apart */
+.legal :is(a.report-bug, a.report-feedback) svg { margin-top: calc(var(--ink-h) / -2); }
 /* Staying-in-place links stay underlined, dimmed until hover */
 .legal a:not(.ext) { text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
 .legal a:not(.ext):is(:hover, :focus-visible) { text-decoration-color: currentColor; }
@@ -487,16 +497,19 @@ body:is(.case-open, .n1chat-open, .white-rabbit-on) .pi-rail, body:has(.menu:not
   .legal :is(.policies, .owner) a { position: relative; }
   .legal :is(.policies, .owner) a::after { content: ""; position: absolute; inset: -13px -4px; }
 }
-/* From 701px the strip stands on the footer's four columns (.foot): news and the settings on the first two, the reports and the policies where the
-   contact column starts. On a desktop Neo's launcher stands in the side margin, so the strip keeps no room for it */
-@media (min-width: 701px) {
-  .legal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3) var(--col-gap); align-items: baseline; }
-  .legal .foot-meta { display: contents; }
-  .legal .whats-new { grid-area: 1 / 1; } .legal .n1-settings-btn { grid-area: 1 / 2; justify-self: start; margin-left: 0; font: var(--t-label) var(--mono); }
-  .legal .report-links { grid-area: 1 / 3 / auto / span 2; position: static; translate: none; justify-self: start; align-items: baseline; }
-  .legal .owner { grid-area: 2 / 1 / auto / span 2; } .legal .policies { grid-area: 2 / 3 / auto / span 2; }
+/* On a phone it folds into one column. The reports take the last row, as tall as Neo's launcher and level with it, and keep clear of it */
+@media (width <= 700px) {
+  .legal { padding-bottom: var(--foot-gap); }
+  .legal .report-links { grid-area: 4 / 1 / auto / -1; min-height: var(--foot-neo); align-content: center; align-items: center; max-width: calc(100% - var(--foot-neo) - var(--sp-2)); }
 }
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) { .legal { padding-bottom: var(--sp-6); } }
+/* From 701px the strip is three even rows on the footer's two columns: news, the copyright, and the policies at the left; preferences on the
+   first row and the reports on the third at the right edge. On a desktop Neo's launcher stands in the side margin, so the strip keeps no room for it */
+@media (width >= 701px) {
+  .legal { grid-template-columns: var(--foot-cols); column-gap: var(--col-gap); }
+  .legal .owner { grid-area: 2 / 1; } .legal .policies { grid-area: 3 / 1; }
+  .legal .report-links { grid-area: 3 / 2; }
+}
+@media (width >= 1024px) and (hover: hover) and (pointer: fine) { .legal { padding-bottom: var(--sp-6); } }
 
 /* Focus rings are for the keyboard. While someone moves by Tab, arrows, or F6, html carries data-keys (1NEON's
    lib/keys.ts, neon1.tech's js/frame.js) and every :focus-visible ring shows as each place draws it. A tap, a click, or

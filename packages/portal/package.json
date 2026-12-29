@@ -1,6 +1,6 @@
 {
   "name": "@neon1llc/portal",
-  "version": "0.4.4",
+  "version": "0.5.1",
   "type": "module",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -20,7 +20,9 @@
     "./roll-button": "./src/roll-button.tsx",
     "./rowcut": "./src/rowcut.ts",
     "./walkthrough": "./src/walkthrough/index.ts",
-    "./walkthrough.css": "./src/walkthrough/walkthrough.css"
+    "./walkthrough.css": "./src/walkthrough/walkthrough.css",
+    "./load-line": "./src/load-line.tsx",
+    "./load-line.css": "./src/load-line.css"
   },
   "peerDependencies": {
     "react": ">=18"

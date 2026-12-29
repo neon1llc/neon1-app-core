@@ -34,6 +34,7 @@ Only root attributes on `.shell`, drawn by `portal.css`: `data-text` (18, 20, 22
 - `./rowcut`: the row height that has a scrolling menu's edge cut a row through the middle.
 - `./edge`: on an iPhone the page holds still and the body scrolls inside it.
 - `./card-grid`: Home's card packing, moves, and sizes.
+- `./load-line` with `./load-line.css`: the top bar's bottom line as a loading bar. `createLoadLine()` takes `begin()`, `track(piece)`, and `done()`; `<LoadLine>` draws it.
 
 ## Walkthroughs
 

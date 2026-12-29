@@ -77,6 +77,10 @@ export const gist = (s: string, n = 60) => { const t = s.replace(/\s+/g, " ").tr
 /** A short, scannable subject: what happened, then who or where. Details stay in the body */
 export const subjectOf = (what: string, who: string, n = 80) => gist(`${what}: ${who}`, n);
 
+// The space under each part: a line of one thing, a label and its text, a paragraph, and a block. Every part sets the space
+// under itself and none above, because mail apps disagree on whether two margins that meet add up
+const UNDER = { line: 4, label: 8, para: 16, block: 20 };
+const under = (n: number) => `margin:0 0 ${n}px`;
 // Each class has its light look inline; the style block below changes it for dark mode and narrow screens
 // A long name with no spaces must wrap inside the card, not widen it
 const WRAP = "word-break:break-word;overflow-wrap:anywhere";
@@ -101,17 +105,17 @@ export function cell(f: Fact) {
 
 /** What someone wrote, quoted in 16px, under its label when it has one */
 export const block = (k: string, v: string) =>
-  `${k ? `<p class="muted" style="margin:0 0 8px;${label()}">${esc(k)}</p>\n` : ""}<div class="quote ink" dir="auto" style="margin:0 0 22px;padding:12px 14px;background:${PAPER};border-left:3px solid ${BRAND};border-radius:4px;font:16px/1.55 ${SANS};color:${INK};white-space:pre-wrap;${WRAP}">${esc(v)}</div>`;
+  `${k ? `<p class="muted" style="${under(UNDER.label)};${label()}">${esc(k)}</p>\n` : ""}<div class="quote ink" dir="auto" style="${under(UNDER.block)};padding:12px 16px;background:${PAPER};border-left:3px solid ${BRAND};border-radius:4px;font:16px/1.55 ${SANS};color:${INK};white-space:pre-wrap;${WRAP}">${esc(v)}</div>`;
 
 // --- The figure: the one thing worth seeing -------------------------------------------------------------------------
 
 // A shaded rounded box that holds one figure
 const panel = (inner: string) =>
-  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="panel" style="margin:0 0 20px;background:${PAPER};border-radius:10px"><tr><td style="padding:16px 18px;border-radius:10px">${inner}</td></tr></table>`;
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="panel" style="${under(UNDER.block)};background:${PAPER};border-radius:10px"><tr><td style="padding:16px;border-radius:10px">${inner}</td></tr></table>`;
 
 /** A figure's note, muted, or in the warn color for something overdue or failed */
-const note = (text: string, tone?: "warn") =>
-  text ? `<div class="${tone ? "warn" : "muted"}" style="margin-top:4px;font:${tone ? 600 : 400} 15px/1.4 ${SANS};color:${tone ? WARN : MUTED};text-wrap:pretty;${WRAP}">${esc(text)}</div>` : "";
+const note = (text: string, tone?: "warn", gap = UNDER.line) =>
+  text ? `<div class="${tone ? "warn" : "muted"}" style="margin-top:${gap}px;font:${tone ? 600 : 400} 15px/1.4 ${SANS};color:${tone ? WARN : MUTED};text-wrap:pretty;${WRAP}">${esc(text)}</div>` : "";
 
 // An amount or a date, large, with its note
 const amount = (f: Extract<Figure, { kind: "amount" | "date" }>) =>
@@ -123,18 +127,18 @@ const progress = (f: Extract<Figure, { kind: "progress" }>) => {
   const seg = (i: number) => `<td class="${i < done ? "segon" : "segoff"}" height="8" style="height:8px;font-size:1px;line-height:8px;background:${i < done ? BRAND : TRACK};border-radius:4px">&nbsp;</td>`;
   const gap = `<td width="4" style="width:4px;font-size:1px;line-height:8px">&nbsp;</td>`;
   const row = Array.from({ length: of }, (_, i) => seg(i)).join(gap);
-  return panel(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed"><tr>${row}</tr></table>${note(f.note).replace("margin-top:4px", "margin-top:10px")}`);
+  return panel(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed"><tr>${row}</tr></table>${note(f.note, undefined, UNDER.label)}`);
 };
 
 // Health reads as a color and as its words; an unknown value gets no dot
 const HEALTH_DOT: Record<string, [string, string]> = { "on track": ["dotok", BRAND], "at risk": ["dotrisk", "#B45309"], "off track": ["dotoff", "#B42318"] };
 const dot = (v: string) => {
   const d = HEALTH_DOT[v.trim().toLowerCase()];
-  return d ? `<span class="${d[0]}" style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${d[1]};margin-right:7px;vertical-align:middle;font-size:0;line-height:0"></span>` : "";
+  return d ? `<span class="${d[0]}" style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${d[1]};margin-right:8px;vertical-align:middle;font-size:0;line-height:0"></span>` : "";
 };
 
 // A figure's table with a rule above it and space below
-const RULED = `border-top:1px solid ${LINE};margin:0 0 20px`;
+const RULED = `border-top:1px solid ${LINE};${under(UNDER.block)}`;
 // A ruled figure that runs straight into the facts shares its last rule with their first
 const JOINED = `border-top:1px solid ${LINE};margin:0`;
 
@@ -156,7 +160,7 @@ const list = (f: Extract<Figure, { kind: "list" }>, join = false) => {
   const rows = f.rows.map((r) => {
     const words = `${r.href ? `<a class="lk" href="${esc(r.href)}" style="color:${BRAND};text-decoration:underline">${esc(r.v)}</a>` : esc(r.v)}`;
     const tag = r.tag ? `<span class="pill muted" style="display:inline-block;border:1px solid ${LINE};border-radius:999px;padding:1px 9px;font:${r.mono ? `600 12px ${MONO}` : `600 12px ${SANS}`};color:${MUTED};white-space:nowrap">${esc(r.tag)}</span>` : "";
-    const under = r.note ? `<div class="muted" style="margin-top:2px;font:15px/1.45 ${SANS};color:${MUTED};text-wrap:pretty;${WRAP}">${esc(r.note)}</div>` : "";
+    const under = r.note ? `<div class="muted" style="margin-top:${UNDER.line}px;font:15px/1.45 ${SANS};color:${MUTED};text-wrap:pretty;${WRAP}">${esc(r.note)}</div>` : "";
     return `<tr>${tags ? `<td class="tg rule" width="1" style="width:1%;padding:11px 14px 11px 0;border-bottom:1px solid ${LINE};vertical-align:top;white-space:nowrap">${tag}</td>` : ""}<td class="${r.struck ? "muted" : "ink"} rule" style="padding:10px 0;border-bottom:1px solid ${LINE};font:16px/1.45 ${SANS};color:${r.struck ? MUTED : INK};vertical-align:top;${r.struck ? "text-decoration:line-through;" : ""}${WRAP}">${words}${under}</td></tr>`;
   }).join("");
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="rule" style="${join ? JOINED : RULED}">${rows}</table>`;
@@ -204,7 +208,7 @@ const STYLES = `
 [data-ogsc] .muted{color:#d5e0d8 !important}
 [data-ogsc] .brand,[data-ogsc] .lk{color:#8df78d !important}
 @media (max-width:480px){
-.pad{padding:18px 16px 16px !important}
+.pad{padding:20px 16px 16px !important}
 .k{display:block !important;padding:10px 0 0 !important;border-bottom:0 !important}
 .v{display:block !important;padding:2px 0 10px !important}
 .btn{display:block !important;text-align:center !important}
@@ -264,14 +268,14 @@ const wordmark = (kicker: string) =>
 
 /** The card around everything: the brand line, the title, then what the caller puts inside, then the small print */
 export function shell(m: Pick<FactMail, "kicker" | "title" | "sub" | "preheader" | "intro">, inner: string, footer: string) {
-  const intro = (m.intro ?? []).map((p) => `<p class="ink" style="margin:0 0 16px;font:16px/1.55 ${SANS};color:${INK};${WRAP}">${esc(p)}</p>`).join("");
+  const intro = (m.intro ?? []).map((p) => `<p class="ink" style="${under(UNDER.para)};font:16px/1.55 ${SANS};color:${INK};${WRAP}">${esc(p)}</p>`).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(m.title)}${m.sub ? ` · ${esc(m.sub)}` : ""}</title><style>${STYLES}</style></head>
 <body class="page" style="margin:0;background:${PAPER};font:15px/1.55 ${SANS};color:${INK}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${esc(m.preheader)}${"&#847;&zwnj;&nbsp;".repeat(40)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="page" style="background:${PAPER}"><tr><td align="center" style="padding:20px 10px 24px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="card" style="max-width:600px;background:#fff;border:1px solid ${LINE};border-radius:12px"><tr><td class="pad" style="padding:22px 24px 20px;text-align:left">
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px"><tr><td style="vertical-align:middle">${markHtml()}</td><td class="brand" style="vertical-align:middle;padding-left:8px;font-family:${MONO};color:${BRAND}">${wordmark(m.kicker)}</td></tr></table>
-<h1 class="ink" dir="ltr" style="margin:0 0 ${m.intro?.length || !m.sub ? 14 : 18}px;font:700 22px/1.3 ${SANS};color:${INK};text-wrap:balance;${WRAP}">${rich(m.title)}${m.sub ? ` <span class="muted" style="display:block;font:400 15px/1.4 ${SANS};color:${MUTED};margin-top:4px;${WRAP}"><bdi>${rich(m.sub)}</bdi></span>` : ""}</h1>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="card" style="max-width:600px;background:#fff;border:1px solid ${LINE};border-radius:12px"><tr><td class="pad" style="padding:24px 24px 20px;text-align:left">
+<table role="presentation" cellpadding="0" cellspacing="0" style="${under(UNDER.para)}"><tr><td style="vertical-align:middle">${markHtml()}</td><td class="brand" style="vertical-align:middle;padding-left:8px;font-family:${MONO};color:${BRAND}">${wordmark(m.kicker)}</td></tr></table>
+<h1 class="ink" dir="ltr" style="${under(UNDER.para)};font:700 22px/1.3 ${SANS};color:${INK};text-wrap:balance;${WRAP}">${rich(m.title)}${m.sub ? ` <span class="muted" style="display:block;font:400 15px/1.4 ${SANS};color:${MUTED};margin-top:${UNDER.line}px;${WRAP}"><bdi>${rich(m.sub)}</bdi></span>` : ""}</h1>
 ${intro}${inner}
 ${footer}
 </td></tr></table></td></tr></table></body></html>`;
@@ -285,23 +289,23 @@ const smallText = (l: SmallLine) => (typeof l === "string" ? l : l.map((p) => (t
 
 /** The footer's small print, each line its own paragraph so a screen reader reads them apart */
 export const small = (lines: SmallLine[]) =>
-  `<div class="muted rule" style="margin:14px 0 0;padding-top:12px;border-top:1px solid ${LINE};font:12px/1.65 ${SANS};color:${MUTED}">${lines.map((l) => `<p style="margin:0 0 4px;${WRAP}">${smallHtml(l)}</p>`).join("")}</div>`;
+  `<div class="muted rule" style="margin:0;padding-top:12px;border-top:1px solid ${LINE};font:12px/1.65 ${SANS};color:${MUTED}">${lines.map((l) => `<p style="${under(UNDER.line)};${WRAP}">${smallHtml(l)}</p>`).join("")}</div>`;
 
 /** The one primary action, left-aligned under the table, tall enough to tap */
 const button = (a: { label: string; url: string }) =>
-  `<p style="margin:0 0 20px"><a class="btn" href="${esc(a.url)}" style="display:inline-block;line-height:20px;background:${BRAND};color:#fff;text-decoration:none;padding:14px 22px 11px;min-height:20px;border-radius:8px;font:600 15px ${SANS};letter-spacing:.01em;${WRAP}">${esc(a.label)}</a></p>`;
+  `<p style="${under(UNDER.block)}"><a class="btn" href="${esc(a.url)}" style="display:inline-block;line-height:20px;background:${BRAND};color:#fff;text-decoration:none;padding:14px 22px 11px;min-height:20px;border-radius:8px;font:600 15px ${SANS};letter-spacing:.01em;${WRAP}">${esc(a.label)}</a></p>`;
 
 /** A sign-in code: one unbroken text node that selects whole on a tap or double click */
 const codeBox = (code: string, quiet?: string) =>
-  `<p style="margin:4px 0 ${quiet ? 10 : 22}px"><span class="code" style="display:inline-block;font:700 30px ${MONO};letter-spacing:.2em;color:${BRAND};background:#fff;border:1px solid rgba(3,87,4,.4);border-radius:10px;padding:14px 14px 14px 20px;-webkit-user-select:all;user-select:all">${code}</span></p>${quiet ? `<p class="muted" style="margin:0 0 22px;font:14px/1.5 ${SANS};color:${MUTED}">${esc(quiet)}</p>` : ""}`;
+  `<p style="${under(quiet ? UNDER.label : UNDER.block)}"><span class="code" style="display:inline-block;font:700 30px ${MONO};letter-spacing:.2em;color:${BRAND};background:#fff;border:1px solid rgba(3,87,4,.4);border-radius:10px;padding:14px 14px 14px 20px;-webkit-user-select:all;user-select:all">${code}</span></p>${quiet ? `<p class="muted" style="${under(UNDER.block)};font:14px/1.5 ${SANS};color:${MUTED}">${esc(quiet)}</p>` : ""}`;
 
 /** The HTML and plain text of one fact mail */
 export function factMail(m: FactMail) {
   const joined = Boolean(m.facts.length && (m.figure?.kind === "list" || m.figure?.kind === "changes") && !m.blocks?.length && !m.extraHtml);
   const table = m.facts.length
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="rule" style="${joined ? "margin:0 0 20px" : RULED}">${m.facts.map(cell).join("")}</table>`
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="rule" style="${joined ? under(UNDER.block) : RULED}">${m.facts.map(cell).join("")}</table>`
     : "";
-  const ask = m.ask ? `<p class="ink" style="margin:0 0 18px;font:15px/1.55 ${SANS};color:${INK}"><b>${esc(m.ask.lead)}</b> ${esc(m.ask.text)}</p>` : "";
+  const ask = m.ask ? `<p class="ink" style="${under(UNDER.block)};font:15px/1.55 ${SANS};color:${INK}"><b>${esc(m.ask.lead)}</b> ${esc(m.ask.text)}</p>` : "";
   // The reason and the settings link share one line
   const why: SmallLine = m.settingsUrl ? [...(typeof m.why === "string" ? [m.why] : m.why), " ", { label: "Notification settings", url: m.settingsUrl }] : m.why;
   const lines: SmallLine[] = [...(m.before ?? []), why, ...(m.more ?? [])];

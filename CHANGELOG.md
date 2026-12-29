@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## v0.1.0 (unreleased)
 
+- tokens 0.1.55: every email spaces its parts from one short scale, each part setting only the space under itself. It had fourteen different values
+- portal 0.5.1: the loading line empties at once instead of shrinking back
+- tokens 0.1.54: `styles/neon1.css` writes its width queries as ranges, as the site does. 0.1.53 put the footer strip on the footer's two columns
+- portal 0.5.0: `load-line`, the loading line on the top bar's bottom edge
 - portal 0.4.4: a pressed menu button keeps its name and icon while the pointer is on it; the hover rule had outranked the pressed one since 0.4.0
 - tokens 0.1.52: one list of window widths with `tools/widths-check.mjs`, and the portals' layout rules as `tools/measure.js`. `styles/doc.css` and `brand/` are gone: the site owns both, and these copies had fallen behind
 - tokens 0.1.51: the line check reports a fold whose arrow falls to a row of its own

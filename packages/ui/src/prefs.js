@@ -23,7 +23,7 @@ export const DEFAULTS = Object.freeze({ theme: "sentinel", mode: "light", scale:
 // (display settings). The choice is a small cookie every neon1 host and the sign-in server read, mirrored in localStorage.
 // With preferences off, nothing about the display outlives the tab: it goes to sessionStorage, and no cookie is written.
 export const KEEP_COOKIE = "n1_keep";
-export const KEEP_KEY = "neon1.privacy.keep";
+export const KEEP_KEY = "neon1.privacy.keep"; // gitleaks:allow a setting's name
 /** The keys that hold how things look; with preferences off they go to sessionStorage (displayStore) */
 export const DISPLAY = /^(neon1\.(prefs(\..+)?|theme(\..+)?|style|mode|rain|fill\.view|pill\.last)$|1neon\.(motion$|projects\.view|homeBoxes\.)|work-layout:|lens:)/;
 const CODES = { sessions: "s", preferences: "p" };
