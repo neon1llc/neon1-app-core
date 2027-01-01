@@ -1,0 +1,4 @@
+# .gitleaksignore - False alarms of the secret scan: the name of a browser storage key, and that name in a built catalog file
+7577bdff9e1fbbff310a128db6cb897f737a6cf4:packages/ui/src/prefs.js:generic-api-key:26
+e9c5887f5d526b82e9eb5e71d94df41e6b221dae:packages/ui/src/prefs.js:generic-api-key:26
+02febbd0b5819b86f92fa27787d44836f96c91c2:packages/ui/src/prefs.js:generic-api-key:26
